@@ -6,15 +6,10 @@ import avatarImg from '../assets/avatar.png';
 const profileEntry = await getEntry('profile', 'main');
 const profileData = profileEntry!.data;
 
-const location = profileData.contact.location;
 const bio = profileData.bio;
 ---
 
 <section class="animate-enter" aria-label="Profile introduction">
-  <div class="flex items-center justify-end mb-3">
-    <span class="text-xs font-mono text-tertiary">{location}</span>
-  </div>
-
   <div class="flex items-center gap-4 sm:gap-5 mb-3">
     <Image
       src={avatarImg}

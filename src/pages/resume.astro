@@ -182,11 +182,15 @@ const coreCompetencies = [
     <div class="header">
         <h1>{profile.name}</h1>
         <div class="contact-info">
-            {profile.contact.location} | 
-            <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a> | 
-            {profile.contact.phone} | 
-            <a href={profile.contact.github}>GitHub</a> | 
-            <a href={profile.contact.linkedin}>LinkedIn</a> | 
+            {profile.contact.location && `${profile.contact.location} | `}
+            <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+            {" | "}
+            {profile.contact.phone}
+            {" | "}
+            <a href={profile.contact.github}>GitHub</a>
+            {" | "}
+            <a href={profile.contact.linkedin}>LinkedIn</a>
+            {" | "}
             <a href="https://oferanmi.netlify.app/">Portfolio</a>
         </div>
     </div>

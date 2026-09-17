@@ -44,8 +44,7 @@ ${blogList}
 - [Contact Email](mailto:${profile.contact.email}): Can be contacted via email.
 - [GitHub](${profile.contact.github}): GitHub profile.
 - [LinkedIn](${profile.contact.linkedin}): LinkedIn profile.
-- [Twitter (X)](https://x.com/${profile.twitterHandle}): Twitter/X profile.
-- Location: ${profile.name} is a Product Engineer based in ${profile.contact.location}.
+- [Twitter (X)](https://x.com/${profile.twitterHandle}): Twitter/X profile.${profile.contact.location ? `\n- Location: ${profile.name} is a Product Engineer based in ${profile.contact.location}.` : ''}
 `;
 
   return new Response(content, {

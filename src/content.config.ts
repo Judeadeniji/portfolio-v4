@@ -12,7 +12,7 @@ const profile = defineCollection({
     contact: z.object({
       email: z.string(),
       phone: z.string(),
-      location: z.string(),
+      location: z.string().optional(),
       linkedin: z.string(),
       github: z.string(),
       cal: z.string().optional(),
