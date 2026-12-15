@@ -12,7 +12,9 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://oferanmi.vercel.app/',
+  // Defaults to production (Vercel); override per-deploy, e.g.
+  // SITE_URL=https://judeadeniji.github.io/ bun run build
+  site: process.env.SITE_URL ?? 'https://oferanmi.vercel.app/',
   markdown: {
     processor: satteri({ 
       features: { smartPunctuation: true, headingAttributes: true },
