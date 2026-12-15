@@ -13,14 +13,14 @@ const projects = allProjects
 ---
 
 <section id="open-source" class="text-left">
-  <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-xs text-tertiary sm:grid sm:grid-cols-12 sm:gap-x-8">
+  <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss">
     <span class="sm:col-span-8">open source</span>
     <span class="sm:col-span-4 sm:text-right">tooling & SDKs</span>
   </div>
 
   <div class="space-y-6">
     {projects.map((project) => (
-      <article class="grid grid-cols-12 gap-x-6 gap-y-1 sm:gap-x-8">
+      <article class="grid grid-swiss gap-y-1">
         <div class="order-2 col-span-12 min-w-0 sm:order-1 sm:col-span-8">
           <h3 class="break-words text-base font-medium text-foreground sm:text-lg">
             <a href={project.data.repo || project.data.live_url} target="_blank" rel="noopener noreferrer">{project.data.name}</a>
@@ -30,7 +30,7 @@ const projects = allProjects
           </p>
         </div>
 
-        <div class="order-1 flex col-span-12 min-w-0 flex-wrap gap-x-3 font-mono text-xs sm:order-2 sm:col-span-4 sm:block sm:space-y-1 sm:pt-1 sm:text-right">
+        <div class="order-1 flex col-span-12 min-w-0 flex-wrap gap-x-3 font-mono text-caption sm:order-2 sm:col-span-4 sm:block sm:space-y-1 sm:pt-1 sm:text-right">
           <p class="text-tertiary">{project.data.technologies.slice(0, 2).join(' / ')}</p>
           {project.data.repo && project.data.live_url && (
             <p>

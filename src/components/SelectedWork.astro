@@ -27,7 +27,7 @@ const projects = visibleExperience.map(e => ({
 
 <section id="selected-work" class="text-left">
   {!hideLabel && (
-    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-xs text-tertiary sm:grid sm:grid-cols-12 sm:gap-x-8">
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss">
       <span class="sm:col-span-8">selected work</span>
       {hasMore && (
         <a href="/work" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4 sm:justify-self-end">view all →</a>
@@ -37,22 +37,22 @@ const projects = visibleExperience.map(e => ({
 
   <div class="space-y-8">
     {projects.map((project) => (
-      <article class="grid grid-cols-12 gap-x-6 gap-y-2 text-left sm:gap-x-8">
+      <article class="grid grid-swiss gap-y-2 text-left">
         <div class="order-2 col-span-12 min-w-0 sm:order-1 sm:col-span-8">
           {/* The title is the typographic element and the link — no competing
               "read case study" row underneath. */}
-          <h2 class="break-words text-2xl font-medium leading-tight tracking-tight text-foreground sm:text-3xl">
+          <h2 class="break-words text-heading font-medium text-foreground">
             <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`}>{project.name}</a>
           </h2>
 
-          <div class="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground transition-colors prose prose-zinc prose-sm prose-p:my-0 dark:prose-invert sm:text-base" set:html={project.description}>
+          <div class="mt-2 max-w-prose text-body leading-relaxed text-muted-foreground transition-colors prose prose-zinc prose-sm prose-p:my-0 dark:prose-invert" set:html={project.description}>
           </div>
         </div>
 
         {/* Meta column on the same 12-column grid as the hero: role, period
             and the live-site link as tiny mono text in columns 9–12 on
             desktop; one compact line above the title on mobile. */}
-        <div class="order-1 flex col-span-12 min-w-0 flex-wrap gap-x-3 font-mono text-xs sm:order-2 sm:col-span-4 sm:block sm:space-y-1 sm:pt-2 sm:text-right">
+        <div class="order-1 flex col-span-12 min-w-0 flex-wrap gap-x-3 font-mono text-caption sm:order-2 sm:col-span-4 sm:block sm:space-y-1 sm:pt-2 sm:text-right">
           <p class="text-muted-foreground">{project.role}</p>
           <p class="text-tertiary">{project.period}</p>
           {project.url && (

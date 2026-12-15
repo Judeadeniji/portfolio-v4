@@ -41,13 +41,13 @@ const isBlog = pathname.startsWith('/blog');
   .mobile-menu.is-open .menu-link:nth-child(6) { transition-delay: 0.3s; }
 </style>
 
-<header class="flex items-center justify-between">
-  <a href="/" class="text-lg font-medium tracking-tight text-foreground hover:opacity-80 transition">
+<header class="flex items-center justify-between md:grid md:grid-swiss md:items-center">
+  <a href="/" class="text-lg font-medium tracking-tight text-foreground hover:opacity-80 transition md:col-span-6">
     {name}
   </a>
 
   {/* Desktop nav */}
-  <nav class="hidden md:flex items-center gap-5 text-sm font-mono text-muted-foreground" aria-label="Main navigation">
+  <nav class="hidden md:flex items-center gap-5 justify-self-end text-sm font-mono text-muted-foreground md:col-span-6" aria-label="Main navigation">
     <a href="/" class:list={["inline-flex items-center py-1.5 hover:text-foreground transition", isWork && "text-foreground"]}>Work</a>
     <a href="/about" class:list={["inline-flex items-center py-1.5 hover:text-foreground transition", isAbout && "text-foreground"]}>About</a>
     <a href="/blog" class:list={["inline-flex items-center py-1.5 hover:text-foreground transition", isBlog && "text-foreground"]}>Blog</a>

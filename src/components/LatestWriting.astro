@@ -15,16 +15,16 @@ const latestPosts = rawPosts
 
 {latestPosts.length > 0 && (
   <section id="writing" aria-label="Latest writing" class="text-left">
-    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-xs text-tertiary sm:grid sm:grid-cols-12 sm:gap-x-8">
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss">
       <span class="sm:col-span-8">writing</span>
       <a href="/blog" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4 sm:justify-self-end">
         all writings →
       </a>
     </div>
 
-    <div class="grid grid-cols-12 gap-x-6 gap-y-1 text-left sm:gap-x-8">
+    <div class="grid grid-swiss gap-y-1 text-left">
       {latestPosts.map((post, i) => (
-        <a href={`/blog/${post.id}`} class:list={["col-span-12 block min-w-0 break-words font-medium leading-snug text-foreground", i === 0 ? "py-2 text-xl sm:col-span-9 sm:py-3 sm:text-4xl" : "py-2 text-lg sm:col-span-8 sm:text-2xl"]}>
+        <a href={`/blog/${post.id}`} class:list={["col-span-12 block min-w-0 break-words font-medium text-foreground", i === 0 ? "py-2 text-heading sm:col-span-9 sm:py-3 sm:text-title" : "py-2 text-heading sm:col-span-8"]}>
           {post.data.title}
         </a>
       ))}

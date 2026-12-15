@@ -80,7 +80,7 @@ const articleSchema = {
     </div>
 
     <header class="mb-10">
-      <h1 class="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight leading-snug mb-3">{post.data.title}</h1>
+      <h1 class="text-title font-semibold text-foreground mb-3">{post.data.title}</h1>
       <div class="flex items-center gap-3 text-sm font-mono text-tertiary">
         <span>{readingTime} min read</span>
         <span>·</span>
@@ -91,7 +91,7 @@ const articleSchema = {
     {/* Table of Contents */}
     {headings.length > 0 && (
       <details class="group text-sm text-muted-foreground mb-10">
-        <summary class="font-mono text-xs text-tertiary hover:text-foreground cursor-pointer transition select-none inline-flex items-center gap-1">
+        <summary class="font-mono text-caption text-tertiary hover:text-foreground cursor-pointer transition select-none inline-flex items-center gap-1">
           <span>Table of Contents</span>
           <span class="group-open:rotate-180 transition-transform text-[9px]">▾</span>
         </summary>

@@ -4,10 +4,31 @@
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
+
+  /* One type ladder, five steps. Display is fluid so the headline stays a
+     poster element instead of a heading: it is the largest thing on the page
+     by a wide margin, with leading tighter than the body text. */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.45;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-heading: 1.75rem;
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.015em;
+  --text-title: 2.5rem;
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.02em;
+  --text-display: clamp(2.1rem, 1.25rem + 3.4vw, 4.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.03em;
 }
 
 :root {
   color-scheme: light dark;
+
+  /* Grid system: one 12-column modular grid and one gutter, shared by every
+     section so nothing drifts off the page structure. */
+  --gutter: 1.5rem;
 
   /* Light theme */
   --color-canvas: #FAF9F6;
@@ -45,6 +66,21 @@
   --color-tertiary: var(--color-tertiary);
 }
 
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+/* The grid as a system rather than a repeated class string: every section
+   asks for the same twelve columns and the same gutter, so the structure
+   cannot drift section by section. Display is left to Tailwind's `grid`
+   utility, which keeps the column definition independent of layout mode. */
+@utility grid-swiss {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
 body {
   background-color: var(--color-canvas);
   color: var(--color-foreground);
@@ -65,6 +101,19 @@ body {
 }
 
 @layer base {
+  /* Ragged right, but without a one-word orphan on the last line, and
+     without automatic hyphenation breaking the flush-left appearance. */
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   /* Accessible focus ring  visible on all interactive elements */
   a:focus-visible,
   button:focus-visible,
@@ -126,13 +175,11 @@ body {
   background: var(--color-muted);
   border: 1px solid var(--color-border);
   padding: 0.15rem 0.35rem;
-  border-radius: 0.25rem;
   color: var(--color-foreground);
 }
 
 .article-content pre {
   padding: 1rem;
-  border-radius: 0.5rem;
   overflow-x: auto;
   margin-bottom: 1.5rem;
   font-family: "JetBrains Mono", monospace;
@@ -230,18 +277,16 @@ html.dark .astro-code span {
   border-bottom: none;
 }
 
-/* Enter animation for page sections */
+/* Enter animation: opacity only. Swiss pages are still — no drift, no bounce. */
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(5px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
 .animate-enter {
-  animation: enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: enter 0.3s ease-out both;
 }

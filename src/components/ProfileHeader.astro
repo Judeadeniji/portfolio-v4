@@ -4,27 +4,34 @@ import avatarImg from '../assets/avatar.png';
 ---
 
 <section class="animate-enter text-left" aria-label="Profile introduction">
-  {/* Swiss modular grid (12 columns, one consistent gutter): the headline is
-      the poster-scale typographic element occupying columns 1–8, and the tiny
-      mono meta-column (photo, role, stack, jump links) sits flush-left in
-      columns 9–12. On mobile it collapses to the compact avatar-beside-
-      headline row with the stack lines hidden, so the hero stays short.
-      Separation is whitespace only — no rules or dividers. */}
-  <div class="flex flex-col gap-5 sm:grid sm:grid-cols-12 sm:gap-x-8">
-    <div class="flex items-center gap-4 sm:contents">
+  {/* Swiss modular grid (12 columns, one consistent gutter). The headline is
+      the poster element and owns columns 1–8 across two rows. Columns 9–12
+      are a single narrow marginalia field: photo in row 1, then role, stack
+      and jump links stacked beneath it in row 2, all sharing one right edge.
+      Keeping the photo inside that field rather than floating it above the
+      text means the small type can never collide with it as the display size
+      grows with the viewport. On mobile everything stacks flush left so the
+      headline sits on the page's true left edge. Whitespace is the only
+      separator — no rules, no dividers. */}
+  <div class="flex flex-col gap-5 sm:grid sm:grid-swiss sm:items-start sm:gap-y-4">
+    <div class="flex flex-col items-start gap-4 sm:contents">
       <Image
         src={avatarImg}
         alt="Profile photo"
         width={80}
         height={80}
-        class="h-12 w-12 shrink-0 border border-border object-cover sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:h-14 sm:w-14 sm:justify-self-end sm:self-start"
+        class="h-10 w-10 shrink-0 border border-border object-cover sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:h-14 sm:w-14 sm:justify-self-end"
       />
-      <h1 class="min-w-0 break-words text-balance text-left text-2xl font-semibold leading-tight tracking-tight text-foreground sm:col-span-8 sm:col-start-1 sm:row-start-1 sm:text-5xl sm:leading-[1.02] lg:text-6xl">
-        I build and ship full-stack web products from architecture to production.
+      {/* Optical margin: display type is nudged left by the side bearing of
+          its first glyph so the ink, not the bounding box, sits on the grid.
+          "full‑stack" uses a non-breaking hyphen so it never splits across
+          lines. */}
+      <h1 class="-ml-[0.03em] min-w-0 break-words text-left text-[1.75rem] font-semibold leading-tight text-foreground sm:col-span-8 sm:col-start-1 sm:row-span-2 sm:row-start-1 sm:text-display">
+        I build and ship full&#8209;stack web products from architecture to production.
       </h1>
     </div>
 
-    <div class="min-w-0 space-y-3 text-left font-mono text-xs sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:mt-[4.5rem] sm:space-y-4 sm:text-right">
+    <div class="min-w-0 space-y-3 text-left font-mono text-caption sm:col-span-4 sm:col-start-9 sm:row-start-2 sm:space-y-4 sm:text-right sm:[align-self:last_baseline]">
       <p class="text-muted-foreground">Product Engineer</p>
       <p class="hidden leading-relaxed text-tertiary sm:block">
         TypeScript · Node.js · Go<br />
