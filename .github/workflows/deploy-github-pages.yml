@@ -4,9 +4,15 @@ name: Build and deploy to judeadeniji.github.io
 # On main, publishes dist/ to Judeadeniji/judeadeniji.github.io (GitHub Pages),
 # preserving the sub-projects hosted there (atoke/, brace-docs/, snap-clone/, ...).
 #
-# Required secret: GH_DEPLOY_TOKEN
-#   A token allowed to push to Judeadeniji/judeadeniji.github.io.
-#   Recommended: fine-grained PAT limited to that repo, Contents = read/write.
+# Required secret: DEPLOY_SSH_KEY
+#   Private key of a write-enabled SSH deploy key on Judeadeniji/judeadeniji.github.io
+#   (deploy keys are scoped to that single repo — they cannot access anything else).
+#   Recreate it with:
+#     ssh-keygen -t ed25519 -f /tmp/id_ed25519 -N "" -C portfolio-v4-ci@judeadeniji.github.io
+#     gh api repos/Judeadeniji/judeadeniji.github.io/keys -X POST \
+#       -f title='portfolio-v4 CI deploy (Actions)' \
+#       -F key=@/tmp/id_ed25519.pub -F read_only=false
+#     gh secret set DEPLOY_SSH_KEY --repo Judeadeniji/portfolio-v4 < /tmp/id_ed25519
 #   If unset, the deploy job warns and skips (the build still runs).
 
 on:
@@ -87,18 +93,23 @@ jobs:
 
       - name: Publish to judeadeniji.github.io
         env:
-          GH_DEPLOY_TOKEN: ${{ secrets.GH_DEPLOY_TOKEN }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           SOURCE_SHA: ${{ github.sha }}
           SOURCE_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if [ -z "${GH_DEPLOY_TOKEN:-}" ]; then
-            echo "::warning::GH_DEPLOY_TOKEN secret is not set — skipping deploy. Add a token with Contents read/write on Judeadeniji/judeadeniji.github.io (see workflow header)."
+          if [ -z "${DEPLOY_SSH_KEY:-}" ]; then
+            echo "::warning::DEPLOY_SSH_KEY secret is not set — skipping deploy. Add the private key for the write-enabled deploy key on Judeadeniji/judeadeniji.github.io (see workflow header)."
             exit 0
           fi
 
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new"
+
           TARGET_DIR="${RUNNER_TEMP}/judeadeniji.github.io"
-          git clone --depth 1 "https://x-access-token:${GH_DEPLOY_TOKEN}@github.com/Judeadeniji/judeadeniji.github.io.git" "$TARGET_DIR"
+          git clone --depth 1 git@github.com:Judeadeniji/judeadeniji.github.io.git "$TARGET_DIR"
           cd "$TARGET_DIR"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
