@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import LogoMark from './LogoMark.astro';
 
 const profileEntry = await getEntry('profile', 'main');
 const profileData = profileEntry!.data;
@@ -42,8 +43,12 @@ const isBlog = pathname.startsWith('/blog');
 </style>
 
 <header class="flex items-center justify-between md:grid md:grid-swiss md:items-center">
-  <a href="/" class="text-lg font-medium tracking-tight text-foreground hover:opacity-80 transition md:col-span-5">
-    {name}
+  {/* Mobile: icon only — the name text would crowd the theme toggle and
+      menu button on a narrow bar; it returns at md where the full nav
+      appears. aria-label keeps the link named for assistive tech. */}
+  <a href="/" aria-label={name} class="inline-flex items-center gap-3 text-lg font-medium tracking-tight text-foreground hover:opacity-80 transition md:col-span-5">
+    <LogoMark class="h-8 w-8 shrink-0" />
+    <span class="hidden min-w-0 md:inline">{name}</span>
   </a>
 
   {/* Desktop nav. Flush left on the same column axis as the marginalia — the
@@ -105,18 +110,37 @@ const isBlog = pathname.startsWith('/blog');
     role="dialog"
     aria-label="Mobile navigation"
   >
-    <nav class="flex flex-col items-center justify-center h-full gap-8 text-lg font-sans font-medium text-muted-foreground">
-      <span class="menu-link text-lg font-medium tracking-tight text-foreground">{name}</span>
-      <a href="/" class:list={["menu-link inline-flex min-h-11 items-center hover:text-foreground transition", isWork && "text-accent"]}>Work</a>
-      <a href="/about" class:list={["menu-link inline-flex min-h-11 items-center hover:text-foreground transition", isAbout && "text-accent"]}>About</a>
-      <a href="/blog" class:list={["menu-link inline-flex min-h-11 items-center hover:text-foreground transition", isBlog && "text-accent"]}>Blog</a>
-      <a href={github} target="_blank" rel="noopener noreferrer" class="menu-link inline-flex min-h-11 items-center hover:text-foreground transition">GitHub</a>
-      <a href="/#contact" class="menu-link inline-flex min-h-11 items-center hover:text-foreground transition">Contact</a>
+    {/* Full-screen poster index (skill §9): massive flush-left type on the
+        gutter with mono numerals. Rows are separated by type and space
+        only — no divider rules (project decision). The stagger classes
+        and delay rules above are unchanged. */}
+    <nav class="flex h-full flex-col justify-center px-[var(--gutter)] font-sans" aria-label="Mobile navigation">
+      <span class="eyebrow menu-link mb-[var(--space-lg)]"><LogoMark class="h-6 w-6 shrink-0" />{name}</span>
+      <a href="/" class:list={["menu-link grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-muted-foreground transition-colors hover:text-foreground", isWork && "text-foreground"]}>
+        <span class="font-mono text-caption tabular-nums text-tertiary">01</span>
+        <span class="text-[clamp(2.5rem,11vw,4rem)] font-light leading-none tracking-[-0.03em]">Work</span>
+      </a>
+      <a href="/about" class:list={["menu-link grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-muted-foreground transition-colors hover:text-foreground", isAbout && "text-foreground"]}>
+        <span class="font-mono text-caption tabular-nums text-tertiary">02</span>
+        <span class="text-[clamp(2.5rem,11vw,4rem)] font-light leading-none tracking-[-0.03em]">About</span>
+      </a>
+      <a href="/blog" class:list={["menu-link grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-muted-foreground transition-colors hover:text-foreground", isBlog && "text-foreground"]}>
+        <span class="font-mono text-caption tabular-nums text-tertiary">03</span>
+        <span class="text-[clamp(2.5rem,11vw,4rem)] font-light leading-none tracking-[-0.03em]">Blog</span>
+      </a>
+      <a href={github} target="_blank" rel="noopener noreferrer" class="menu-link grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-muted-foreground transition-colors hover:text-foreground">
+        <span class="font-mono text-caption tabular-nums text-tertiary">04</span>
+        <span class="text-[clamp(2.5rem,11vw,4rem)] font-light leading-none tracking-[-0.03em]">GitHub <span aria-hidden="true" class="align-top font-mono text-caption">↗</span></span>
+      </a>
+      <a href="/#contact" class="menu-link grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-muted-foreground transition-colors hover:text-foreground">
+        <span class="font-mono text-caption tabular-nums text-tertiary">05</span>
+        <span class="text-[clamp(2.5rem,11vw,4rem)] font-light leading-none tracking-[-0.03em]">Contact</span>
+      </a>
     </nav>
     <button
       id="mobile-menu-close"
       type="button"
-      class="absolute top-4 right-4 inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground transition"
+      class="absolute top-6 right-[var(--gutter)] inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground transition"
       aria-label="Close menu"
     >
       <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -152,18 +176,32 @@ const isBlog = pathname.startsWith('/blog');
       document.body.style.overflow = '';
     }
 
+    function openMenu() {
+      menu.classList.add('is-open');
+      menuBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
     if (menuBtn && menu && closeBtn) {
       menuBtn.addEventListener('click', () => {
-        menu.classList.add('is-open');
-        menuBtn.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
+        if (menu.classList.contains('is-open')) {
+          closeMenu();
+        } else {
+          openMenu();
+        }
       });
 
       closeBtn.addEventListener('click', closeMenu);
 
+      // Any click inside the full-screen menu closes it. Links must match
+      // via closest('a'): the click lands on the label <span> inside the
+      // link, so checking e.target.tagName === 'A' never fires — which
+      // left the menu open over same-page anchors (/​#contact) and
+      // external links (GitHub, target=_blank). The nav/backdrop check
+      // covers taps on the empty space around the links. Navigation is
+      // not prevented; the menu just closes as it happens.
       menu.addEventListener('click', (e) => {
-        const target = e.target;
-        if (target === menu || target.tagName === 'A') {
+        if (e.target.closest('a') || e.target.closest('nav') || e.target === menu) {
           closeMenu();
         }
       });

@@ -1,5 +1,14 @@
 ---
 import { getEntry } from 'astro:content';
+import GlyphMatrix from './GlyphMatrix.astro';
+
+interface Props {
+  /** Section counter furniture, e.g. "04 / 04". Only the homepage numbers
+      its sections; /work and /about render Contact without one. */
+  counter?: string;
+}
+
+const { counter } = Astro.props;
 
 const profileEntry = await getEntry('profile', 'main');
 const profileData = profileEntry!.data;
@@ -8,19 +17,41 @@ const calLink = profileData.contact.cal || "#";
 ---
 
 <section id="contact" class="text-left">
-  <div class="mb-6 flex items-center gap-2 font-sans text-caption font-medium uppercase text-muted-foreground"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span>contact</div>
+  <div class="grid grid-swiss items-baseline gap-y-2 pt-[var(--space-md)]" data-reveal>
+    <p class="eyebrow col-span-8 sm:col-span-8"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />Contact</p>
+    {counter && (
+      <p class="col-span-4 text-right font-mono text-caption tabular-nums text-tertiary sm:col-span-4" aria-hidden="true">{counter}</p>
+    )}
+  </div>
 
-  <div class="grid grid-swiss gap-y-5">
-    <div class="col-span-12 min-w-0 space-y-2 sm:col-span-8">
-      <h2 class="break-words text-heading font-light text-foreground">Need something built?</h2>
-      <p class="max-w-[60ch] text-body text-muted-foreground">Let's discuss the requirements, technical approach, and what it would take to ship it.</p>
+  <div class="mt-[var(--space-lg)] grid grid-swiss items-end gap-y-[var(--space-md)]">
+    {/* The closing question at poster scale (skill §8.1): display token,
+        tight leading and tracking, lines rising from behind their masks. */}
+    <div class="col-span-12 min-w-0" data-reveal>
+      <h2
+        class="reveal-lines -ml-[0.03em] break-words font-light leading-[0.92] tracking-[-0.035em] text-foreground text-display"
+        aria-label="Need something built?"
+      >
+        <span class="reveal-line" style="--i:1" aria-hidden="true"><span>Need something</span></span>
+        <span class="reveal-line" style="--i:2" aria-hidden="true"><span>built<span class="text-accent">?</span></span></span>
+      </h2>
     </div>
-    <div class="col-span-12 flex min-w-0 flex-wrap items-center gap-3 sm:col-span-4 sm:pt-1">
-      <a href={`mailto:${email}`} class="inline-flex min-h-11 items-center font-mono text-sm text-muted-foreground transition hover:text-foreground">
-        email me
+
+    <div class="col-span-12 min-w-0 sm:col-span-6" data-reveal style="--i:2">
+      <p class="text-body leading-relaxed text-muted-foreground">Let's discuss the requirements, technical approach, and what it would take to ship it.</p>
+    </div>
+
+    {/* One arrow-in-circle pill (skill §8.2) for the booking action; the
+        address itself is the secondary link — specific, not "email me". */}
+    <div class="col-span-12 flex min-w-0 flex-wrap items-center gap-x-8 gap-y-4 sm:col-span-5 sm:col-start-8" data-reveal style="--i:3">
+      <a href={calLink} target="_blank" rel="noopener noreferrer" class="cta-arrow">
+        <span>Book a call</span>
+        <span class="arrow-circle" aria-hidden="true">
+          <GlyphMatrix glyph="arrow" class="glyph-xs on-canvas" />
+        </span>
       </a>
-      <a href={calLink} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center bg-foreground px-4 font-mono text-sm font-medium text-canvas transition hover:opacity-90">
-        book call ↗
+      <a href={`mailto:${email}`} class="link-grow inline-flex min-h-11 items-center break-words font-mono text-sm text-foreground">
+        {email}
       </a>
     </div>
   </div>

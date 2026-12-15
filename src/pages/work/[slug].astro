@@ -5,6 +5,7 @@ import { Image } from "astro:assets";
 import Footer from "../../components/Footer.astro";
 import SectionIndex from "../../components/SectionIndex.astro";
 import SwissFigure from "../../components/SwissFigure.astro";
+import GlyphMatrix from "../../components/GlyphMatrix.astro";
 import { projectPlate } from "../../lib/images";
 import type { RenderResult } from "astro:content";
 import type { MarkdownHeading } from "astro";
@@ -76,17 +77,17 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 ---
 
 <Layout title={`${title} | ${author.name}`} description={data.description} image={image} schema={articleSchema} ogType="article">
-  <div class="animate-enter flex flex-col gap-12">
+  <div class="flex flex-col gap-[var(--space-2xl)]">
     {/* Masthead: back link on the main axis, period on the marginalia axis.
         Both flush left — the period starts where columns 9–12 start. */}
-    <div class="flex flex-wrap items-baseline gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss">
-      <a href="/work" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-8">
+    <div class="flex flex-wrap items-baseline gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss" data-reveal>
+      <a href="/work" class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-8">
         ← work
       </a>
       <span class="sm:col-span-4">{data.period}</span>
     </div>
 
-    <header class="grid grid-swiss gap-y-4">
+    <header class="grid grid-swiss gap-y-4" data-reveal style="--i:1">
       <h1 class="-ml-[0.03em] col-span-12 min-w-0 break-words text-display font-light text-foreground sm:col-span-10 sm:row-start-1">
         {data.company}
       </h1>
@@ -106,7 +107,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
           <div>
             <dt class="sr-only">live site</dt>
             <dd>
-              <a href={data.url} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
+              <a href={data.url} target="_blank" rel="noopener noreferrer" class="link-grow inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
                 live site ↗
               </a>
             </dd>
@@ -133,7 +134,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
             return null;
           }
           return (
-            <figure class:list={["col-span-12 min-w-0", i > 0 && "sm:col-span-8"]}>
+            <figure class:list={["col-span-12 min-w-0", i > 0 && "sm:col-span-8"]} data-reveal>
               <div class="overflow-hidden bg-muted">
                 <Image
                   src={imageGlob[imagePath]()}
@@ -149,7 +150,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
         })}
       </div>
     ) : plate ? (
-      <SwissFigure {...plate} caption={`fig. 01 — ${plate.caption}`} />
+      <SwissFigure {...plate} reveal caption={`fig. 01 — ${plate.caption}`} />
     ) : null}
 
     {/* Case-study body: measure on the first seven columns, contents in the
@@ -165,8 +166,8 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 
     {/* Fallback if no MDX: numbered highlights, hanging numerals. */}
     {!Content && data.highlights && data.highlights.length > 0 && (
-      <section class="grid grid-swiss gap-y-3">
-        <h2 class="col-span-12 flex items-center gap-2 font-sans text-caption font-medium uppercase text-muted-foreground"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span>highlights</h2>
+      <section class="grid grid-swiss gap-y-3" data-reveal>
+        <h2 class="eyebrow col-span-12"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />highlights</h2>
         <ol class="col-span-12 space-y-3 text-body leading-relaxed text-muted-foreground sm:col-span-8">
           {data.highlights.map((highlight: string, i: number) => (
             <li class="grid grid-cols-[2rem_1fr] gap-x-2">
@@ -178,8 +179,8 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
       </section>
     )}
 
-    <div class="font-mono text-caption text-tertiary">
-      <a href="/work" class="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">← all work</a>
+    <div class="font-mono text-caption text-tertiary" data-reveal>
+      <a href="/work" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">← all work</a>
     </div>
   </div>
 

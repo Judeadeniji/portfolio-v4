@@ -1,0 +1,143 @@
+---
+/**
+ * Glyph matrix (after Nothing's dot-matrix LED glyphs): a glyph drawn in
+ * lit/unlit dots on a strict dot grid. Monochrome — lit dots take the
+ * accent ink, unlit dots sit at hairline contrast. Decorative by default
+ * (aria-hidden); the adjacent text always carries the meaning.
+ *
+ * Used sparingly, only where a glyph is functional:
+ *   - `signal` — availability status in the hero colophon
+ *   - digits ("404", "500") — error numerals on the error pages
+ *   - `arrow` — the arrow inside the arrow-in-circle CTAs
+ *   - `square` — the eyebrow marker: a pixel-outline square replacing the
+ *     old solid CSS block, inserted in markup wherever .eyebrow is used
+ *   - text (the name) — the footer signature strip: the full name in dots
+ *     edge to edge, scanned on as the footer scrolls in and rippling on
+ *     hover/focus; the link it sits in goes back to top
+ *
+ * Under .js-reveal the glyph lights dot-by-dot in reading order (one sweep,
+ * --d per dot) when it enters the viewport; with JS off or reduced motion
+ * it simply renders lit. Styles live in global.css (.glyph-matrix).
+ */
+interface Props {
+  /** Named glyph ("signal", "arrow"), a digit string ("404"), or text ("OA"). */
+  glyph: string;
+  class?: string;
+  /** Accessible name; omit for purely decorative use (aria-hidden). */
+  label?: string;
+}
+
+const GLYPHS: Record<string, string[]> = {
+  signal: [
+    "0000001",
+    "0000101",
+    "0010101",
+    "1010101",
+  ],
+  arrow: [
+    "00111",
+    "00011",
+    "00101",
+    "01000",
+    "10000",
+  ],
+  square: [
+    "111",
+    "101",
+    "111",
+  ],
+};
+
+/* 3×5 letterforms for text glyphs ("OA" in the footer). O is drawn round
+   (010/101/101/101/010) so it never reads as the digit 0. */
+const LETTERS: Record<string, string[]> = {
+  " ": ["0", "0", "0", "0", "0"],
+  A: ["010", "101", "111", "101", "101"],
+  B: ["110", "101", "110", "101", "110"],
+  C: ["011", "100", "100", "100", "011"],
+  D: ["110", "101", "101", "101", "110"],
+  E: ["111", "100", "110", "100", "111"],
+  F: ["111", "100", "110", "100", "100"],
+  G: ["011", "100", "101", "101", "011"],
+  H: ["101", "101", "111", "101", "101"],
+  I: ["111", "010", "010", "010", "111"],
+  J: ["001", "001", "001", "101", "010"],
+  K: ["101", "101", "110", "101", "101"],
+  L: ["100", "100", "100", "100", "111"],
+  M: ["101", "111", "101", "101", "101"],
+  /* Lowercase n form: the uppercase 3×5 N differs from M by one centre
+     dot and the two collide at strip size; the arch reads instantly.
+     The arch is stretched to full cap height (top row carries the
+     shoulder) so the letter matches its neighbours' size instead of
+     sitting at x-height. */
+  N: ["110", "101", "101", "101", "101"],
+  O: ["010", "101", "101", "101", "010"],
+  P: ["111", "101", "111", "100", "100"],
+  Q: ["010", "101", "101", "010", "001"],
+  R: ["111", "101", "110", "101", "101"],
+  S: ["011", "100", "010", "001", "110"],
+  T: ["111", "010", "010", "010", "010"],
+  U: ["101", "101", "101", "101", "111"],
+  V: ["101", "101", "101", "101", "010"],
+  W: ["101", "101", "101", "111", "101"],
+  X: ["101", "101", "010", "101", "101"],
+  Y: ["101", "101", "010", "010", "010"],
+  Z: ["111", "001", "010", "100", "111"],
+};
+
+const DIGITS: Record<string, string[]> = {
+  "0": ["111", "101", "101", "101", "111"],
+  "1": ["010", "110", "010", "010", "111"],
+  "2": ["111", "001", "111", "100", "111"],
+  "3": ["111", "001", "011", "001", "111"],
+  "4": ["101", "101", "111", "001", "001"],
+  "5": ["111", "100", "111", "001", "111"],
+  "6": ["111", "100", "111", "101", "111"],
+  "7": ["111", "001", "001", "010", "010"],
+  "8": ["111", "101", "111", "101", "111"],
+  "9": ["111", "101", "111", "001", "111"],
+};
+
+const { glyph, class: className = "", label } = Astro.props;
+
+function patternFor(name: string): string[] {
+  if (GLYPHS[name]) return GLYPHS[name];
+  if (/^\d+$/.test(name)) {
+    const digits = [...name].map((d) => DIGITS[d]);
+    const height = digits[0].length;
+    return Array.from({ length: height }, (_, r) =>
+      digits.map((d) => d[r]).join("0")
+    );
+  }
+  /* Text glyphs: uppercase letters in the 3×5 set, two blank columns
+     between characters (the footer signature strip) — one column merges
+     into the letterforms' own unlit dots and the word stops reading. */
+  const text = name.toUpperCase();
+  if (/^[A-Z ]+$/.test(text)) {
+    const letters = [...text].map((ch) => LETTERS[ch]);
+    const height = letters[0].length;
+    return Array.from({ length: height }, (_, r) =>
+      letters.map((l) => l[r]).join("00")
+    );
+  }
+  return [];
+}
+
+const rows = patternFor(glyph);
+const cols = Math.max(...rows.map((r) => r.length), 0);
+const cells = rows.flatMap((row) =>
+  Array.from({ length: cols }, (_, c) => row[c] === "1")
+);
+---
+
+<span
+  class:list={["glyph-matrix", className]}
+  style={`--glyph-cols:${cols}`}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+>
+  {cells.map((on, i) => (
+    <span aria-hidden="true" class:list={["glyph-dot", on && "on"]} style={`--d:${i}`}></span>
+  ))}
+</span>

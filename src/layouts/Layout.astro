@@ -8,6 +8,17 @@ interface Props {
     image?: string;
     schema?: Record<string, any>;
     ogType?: string;
+    /**
+     * Poster measure: the Swiss container runs to the skill's 1440px ceiling
+     * on the --gutter token, so the twelve columns get room to be a grid on
+     * every page. Article measures stay narrow inside it (60ch on cols 1–7,
+     * marginalia on 9–12). Defaults on; kept as a prop so a future
+     * reading-only page can opt back to the narrow measure.
+     */
+    wide?: boolean;
+    /** Regional lang subtag (en-NG) so hyphenation and pronunciation
+        dictionaries match the region the copy is written in. */
+    lang?: string;
 }
 
 const { 
@@ -15,7 +26,9 @@ const {
     description = "I build and ship full-stack web products from architecture to production.",
     image = "/og.png",
     schema,
-    ogType = "website"
+    ogType = "website",
+    wide = true,
+    lang = "en-NG"
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url);
@@ -38,14 +51,14 @@ const finalSchema = schema || defaultSchema;
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang={lang} class="scroll-smooth">
     <head>
         <meta charset="UTF-8" />
         <meta name="description" content={description} />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="color-scheme" content="light dark" />
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0a09" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="canonical" href={canonicalURL} />
         <meta name="generator" content={Astro.generator} />
@@ -87,8 +100,18 @@ const finalSchema = schema || defaultSchema;
                 }
             })();
         </script>
+
+        <!-- Motion opt-in (skill §8): reveal/cursor layer exists only
+             when the visitor has not asked for reduced motion. Runs in <head>
+             during parsing, before sections paint; without it every page
+             renders plain — no content is ever hidden waiting on JS. -->
+        <script is:inline>
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.add('swiss-site', 'js-reveal');
+            }
+        </script>
     </head>
-    <body class="bg-canvas text-left text-foreground min-h-screen selection:bg-foreground selection:text-canvas flex flex-col items-center antialiased">
+    <body class="bg-canvas text-left text-foreground min-h-dvh selection:bg-foreground selection:text-canvas flex flex-col items-center antialiased">
         <!-- Skip to content -->
         <a 
             href="#main-content" 
@@ -97,9 +120,20 @@ const finalSchema = schema || defaultSchema;
             Skip to content
         </a>
 
-        <div class="w-full max-w-5xl px-4 sm:px-6 pt-4 pb-16 flex flex-col gap-12 min-h-screen">
+        {/* Page fixtures (skill §8.5/§8.12): film grain over everything at
+            3%, the custom cursor dot. No ambient gradient layer (project
+            decision). All pointer-events-none and aria-hidden. */}
+        <div class="swiss-grain" aria-hidden="true"></div>
+        <div class="swiss-cursor" aria-hidden="true"></div>
+
+        <div class:list={[
+            "w-full flex flex-col gap-12 min-h-dvh",
+            wide
+                ? "relative isolate max-w-[1440px] px-[var(--gutter)] pt-6 sm:pt-10 pb-16"
+                : "max-w-5xl px-4 sm:px-6 pt-4 pb-16",
+        ]}>
             <Header />
-            <main id="main-content" class="flex-1 flex flex-col gap-16 sm:gap-20 lg:gap-24 text-left" tabindex="-1">
+            <main id="main-content" class="flex-1 flex flex-col gap-[var(--space-xl)] sm:gap-[var(--space-2xl)] text-left" tabindex="-1">
                 <slot />
             </main>
         </div>
@@ -125,6 +159,80 @@ const finalSchema = schema || defaultSchema;
                     setTheme(e.matches ? 'dark' : 'light');
                 }
             });
+        </script>
+
+        {/* Reveals + cursor (skill §8.6/§8.12). Kept as a plain inline script —
+            separate from the bundled Lenis module below — so a failed bundle can
+            never strand hidden content. IntersectionObserver over scroll-event
+            listeners, per the skill's banned-motion list; the cursor follows on
+            a rAF-throttled transform, ring expands over interactive elements via
+            delegation so dynamically present links (mobile menu) are covered.
+            Also tags article <pre>/<table> scrollers data-lenis-prevent so
+            Lenis lets code blocks and wide tables scroll sideways natively. */}
+        <script is:inline>
+            (function () {
+                var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (reduced) return;
+
+                document.querySelectorAll('.article-content pre, .article-content table')
+                    .forEach(function (el) { el.setAttribute('data-lenis-prevent', ''); });
+
+                var targets = document.querySelectorAll('[data-reveal], .reveal-lines, .glyph-matrix');
+                if ('IntersectionObserver' in window) {
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-visible');
+                                io.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+                    targets.forEach(function (el) { io.observe(el); });
+                } else {
+                    targets.forEach(function (el) { el.classList.add('is-visible'); });
+                }
+
+                var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+                if (!finePointer) return;
+                var cursor = document.querySelector('.swiss-cursor');
+                if (!cursor) return;
+                var lastX = 0, lastY = 0, pending = false;
+                window.addEventListener('mousemove', function (e) {
+                    lastX = e.clientX; lastY = e.clientY;
+                    if (pending) return;
+                    pending = true;
+                    requestAnimationFrame(function () {
+                        cursor.style.translate =
+                            (lastX - cursor.offsetWidth / 2) + 'px ' + (lastY - cursor.offsetHeight / 2) + 'px';
+                        cursor.classList.add('is-active');
+                        pending = false;
+                    });
+                }, { passive: true });
+                document.addEventListener('mouseover', function (e) {
+                    var hit = e.target.closest('a, button, summary, [role="button"]');
+                    cursor.classList.toggle('on-interactive', Boolean(hit));
+                });
+            })();
+        </script>
+
+        {/* Lenis smooth scroll (skill §13 step 0): low lerp is the Swiss
+            deliberateness — the page is leafed through, not dragged. Anchors are
+            Lenis's own so #contact / table-of-contents links glide instead of
+            jumping. Reduced-motion visitors never get the instance (and keep the
+            native CSS smooth-scroll from the layout). */}
+        <script type="module">
+            import Lenis from 'lenis';
+            import 'lenis/dist/lenis.css';
+
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.remove('scroll-smooth');
+                const lenis = new Lenis({ lerp: 0.08, duration: 1.2, anchors: true, stopInertiaOnNavigate: true });
+                function raf(time) {
+                    lenis.raf(time);
+                    requestAnimationFrame(raf);
+                }
+                requestAnimationFrame(raf);
+            }
         </script>
     </body>
 </html>

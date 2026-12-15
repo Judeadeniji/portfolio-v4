@@ -1,16 +1,16 @@
 ---
 import SwissFigure from "./SwissFigure.astro";
+import GlyphMatrix from "./GlyphMatrix.astro";
 import { IMAGES } from "../lib/images";
 ---
 
 <section id="about" class="text-left">
-  <div class="mb-6 flex items-center gap-2 font-sans text-caption font-medium uppercase text-muted-foreground">
-    <span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span>approach
-  </div>
+  <p class="eyebrow mb-[var(--space-lg)]" data-reveal><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />approach</p>
 
-  <div class="grid grid-swiss">
+  <div class="grid grid-swiss gap-y-[var(--space-xl)]">
     <div
       class="col-span-12 min-w-0 max-w-[60ch] space-y-4 text-body leading-relaxed text-muted-foreground sm:col-span-8"
+      data-reveal style="--i:1"
     >
       <p>
         I’m a product engineer who helps businesses build software that actually
@@ -33,6 +33,6 @@ import { IMAGES } from "../lib/images";
 
     {/* A plate under the text: a tiled facade is a modular grid at building
         scale — the same discipline the layout above is built on. */}
-    <SwissFigure {...IMAGES.tiledBuilding} class="mt-10 col-span-12" />
+    <SwissFigure {...IMAGES.tiledBuilding} reveal class="col-span-12" />
   </div>
 </section>

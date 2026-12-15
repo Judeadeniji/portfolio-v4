@@ -53,16 +53,18 @@
 }
 
 :root.dark {
-  /* Dark theme: stone-950 ground, stone-50 text at the same opacities. */
-  --color-canvas: #0c0a09;
-  --color-foreground: #fafaf9;
-  --color-muted: #1c1917;
-  --color-muted-foreground: rgba(250, 250, 249, 0.7);
-  --color-border: #292524;
-  --color-surface: #1c1917;
+  /* Dark theme: neutral black ground — leaned black rather than the warm
+     stone-950 brown, with neutral greys carrying surface and border and
+     neutral-50 text at the same opacities as light mode. */
+  --color-canvas: #0a0a0a;
+  --color-foreground: #fafafa;
+  --color-muted: #171717;
+  --color-muted-foreground: rgba(250, 250, 250, 0.7);
+  --color-border: #262626;
+  --color-surface: #171717;
   /* Monochrome accent, inverted: white on the dark ground. */
-  --color-accent: #fafaf9;
-  --color-tertiary: rgba(250, 250, 249, 0.55);
+  --color-accent: #fafafa;
+  --color-tertiary: rgba(250, 250, 250, 0.55);
 }
 
 /* Tailwind v4 theme mapping */
@@ -340,5 +342,442 @@ html.dark .astro-code span {
   .animate-enter,
   details[open] > div {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Site-wide Swiss layer (swiss-design skill §4/§6/§8/§9)
+
+   Everything above is the project's token system and is unchanged: IBM Plex
+   Sans/Mono, the stone palette at full/70/62 opacity, the monochrome accent
+   (the foreground itself — this project keeps its single accent discipline
+   with ink instead of the skill's red example), --gutter and grid-swiss.
+   This block only *adds* what the skill names on top of those tokens:
+   a named spacing scale for section rhythm, the film grain fixture,
+   the arrow-in-circle CTA, animated-underlined links and
+   titles, scroll reveals, and the custom cursor.
+
+   Motion is opt-in at runtime: an inline script in the layout head adds
+   `swiss-site` + `js-reveal` to <html> only when the visitor has not asked
+   for reduced motion, so no-JS and reduced-motion visits render the plain
+   page — on every page, not just the homepage.
+   ------------------------------------------------------------------------ */
+
+:root {
+  /* Modular spacing scale (skill §4): every homepage gap is one of these,
+     never a raw pixel value. Optical bias lives in component padding
+     (bottom slightly larger than top), not here. */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+  --space-3xl: 8rem;
+  --space-4xl: 12rem;
+}
+
+/* Eyebrow tag (skill §8.3): uppercase micro-label — never a pill border,
+   which would read as a button competing with the CTA. The marker is a
+   GlyphMatrix "square" (pixel-outline square in dots) inserted in the
+   markup wherever .eyebrow is used, replacing the old solid CSS block;
+   the mobile-menu eyebrow is the one exception (its LogoMark is the
+   icon). Unscoped (not gated on .swiss-site) so it renders identically
+   with JS off and under reduced motion. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+/* Glyph matrix (Nothing-inspired, used sparingly): a glyph drawn in lit and
+   unlit dots on a strict grid — symbols/patterns, flat monochrome, no
+   gradients. Lit dots take the accent ink; unlit dots sit at hairline
+   contrast like unlit LEDs. Only ever where the glyph carries meaning:
+   status (signal), error numerals (digits), the CTA arrow, and the footer
+   monogram (text). Sizes are the whole vocabulary: glyph-xs inside CTA
+   circles, glyph-sm for status, glyph-lg for error numerals, glyph-full
+   for the footer signature strip. Under .js-reveal a glyph lights dot-by-dot
+   in reading order, once, when it scrolls in (Layout observes
+   .glyph-matrix); no-JS/reduced-motion renders it fully lit. */
+.glyph-matrix {
+  --glyph-dot: 0.5rem;
+  --glyph-gap: 0.3rem;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--glyph-cols, 1), auto);
+  gap: var(--glyph-gap);
+  vertical-align: middle;
+}
+
+.glyph-dot {
+  width: var(--glyph-dot);
+  height: var(--glyph-dot);
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.glyph-dot.on {
+  background: var(--color-accent);
+}
+
+.glyph-matrix.glyph-xs {
+  --glyph-dot: 3px;
+  --glyph-gap: 2px;
+}
+
+.glyph-matrix.glyph-sm {
+  --glyph-dot: 0.24rem;
+  --glyph-gap: 0.16rem;
+}
+
+.glyph-matrix.glyph-lg {
+  --glyph-dot: 0.8rem;
+  --glyph-gap: 0.5rem;
+}
+
+/* Full-width size (footer signature strip): the pitch derives from the
+   --glyph-cols the component sets, so the whole word always spans the
+   container edge to edge at any viewport — cqw units against the band's
+   inline-size containment (.footer-glyph-band). The rem fallback keeps
+   older engines on a sane fixed pitch. */
+.glyph-matrix.glyph-full {
+  --glyph-dot: 0.55rem;
+  --glyph-gap: 0.32rem;
+  --glyph-dot: calc((100cqw / var(--glyph-cols, 98)) * 0.62);
+  --glyph-gap: calc((100cqw / var(--glyph-cols, 98)) * 0.38);
+  width: 100%;
+}
+
+.footer-glyph-band {
+  container-type: inline-size;
+}
+
+/* On-canvas variant: glyphs inside the accent CTA pill, where lit dots are
+   the canvas colour and unlit dots disappear entirely. */
+.glyph-matrix.on-canvas .glyph-dot {
+  background: transparent;
+}
+
+.glyph-matrix.on-canvas .glyph-dot.on {
+  background: var(--color-canvas);
+}
+
+/* One LED sweep on reveal. The pre-sweep state is a dim tint of the lit
+   colour, not off, so the glyph stays legible even if the observer script
+   never runs. */
+.js-reveal .glyph-matrix .glyph-dot.on {
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  transition: background-color 250ms linear calc(var(--d, 0) * 22ms);
+}
+
+.js-reveal .glyph-matrix.is-visible .glyph-dot.on {
+  background: var(--color-accent);
+}
+
+.js-reveal .glyph-matrix.on-canvas .glyph-dot.on {
+  background: color-mix(in oklab, var(--color-canvas) 30%, transparent);
+}
+
+.js-reveal .glyph-matrix.on-canvas.is-visible .glyph-dot.on {
+  background: var(--color-canvas);
+}
+
+/* Interactive glyphs (the footer monogram is a back-to-top link): on
+   hover/focus the lit dots lift in reading order — an LED ripple across
+   the letterforms, geometric motion only, no bounce. The per-dot delay
+   rides the same --d index as the reveal sweep. */
+.glyph-matrix.glyph-interactive .glyph-dot.on {
+  transition:
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1) calc(var(--d, 0) * 12ms),
+    background-color 250ms linear calc(var(--d, 0) * 22ms);
+}
+
+.footer-glyph-link:hover .glyph-matrix.glyph-interactive .glyph-dot.on,
+.footer-glyph-link:focus-visible .glyph-matrix.glyph-interactive .glyph-dot.on {
+  transform: translateY(-0.1875rem);
+}
+
+/* The full-width strip has ~490 cells: the standard 22ms/dot sweep would
+   take ten seconds. Scale the delay to the cell count's order — a fast
+   scan down the word on reveal, a quick ripple on hover. */
+.js-reveal .glyph-matrix.glyph-full .glyph-dot.on {
+  transition: background-color 250ms linear calc(var(--d, 0) * 2ms);
+}
+
+.glyph-matrix.glyph-full.glyph-interactive .glyph-dot.on {
+  transition:
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1) calc(var(--d, 0) * 1.5ms),
+    background-color 250ms linear calc(var(--d, 0) * 2ms);
+}
+
+.footer-glyph-link:hover .glyph-matrix.glyph-full .glyph-dot.on,
+.footer-glyph-link:focus-visible .glyph-matrix.glyph-full .glyph-dot.on {
+  transform: translateY(-2px);
+}
+
+/* No ambient gradient layer: the canvas stays flat colour (project
+   decision — the skill's radial-light pattern was removed; the only
+   "gradient" left in this file is the solid-stop background that draws
+   the flat link underline below). */
+
+/* Film grain (skill §8.5): flat colour gets the physical texture of paper.
+   SVG turbulence noise, one fixed element, multiply on light ground and
+   screen on dark — the blend flips with the substrate swap, per §6. */
+.swiss-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.03;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root.dark .swiss-grain {
+  mix-blend-mode: screen;
+  opacity: 0.035;
+}
+
+/* Arrow-in-circle CTA (skill §8.2/§9): the signature pill. The arrow sits
+   in its own circular wrapper at the right inner edge; on hover it moves
+   and rotates 45deg on the custom bezier (skill §8.4). Round shapes are
+   reserved for actions like this — nothing else on the page is a pill. */
+.cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  color: var(--color-canvas);
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 400ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.cta-arrow:hover {
+  opacity: 0.88;
+  text-decoration: none;
+}
+
+.cta-arrow .arrow-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--color-canvas) 14%, transparent);
+}
+
+.cta-arrow .arrow-circle svg,
+.cta-arrow .arrow-circle .glyph-matrix {
+  transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.cta-arrow:hover .arrow-circle svg,
+.cta-arrow:hover .arrow-circle .glyph-matrix {
+  transform: translate(2px, -2px) rotate(45deg);
+}
+
+/* Secondary link + display titles (skill §9): the underline grows from the
+   left on the custom bezier instead of appearing. Text-decoration is off —
+   the background *is* the underline. */
+.link-grow,
+.title-link {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition:
+    background-size 400ms cubic-bezier(0.32, 0.72, 0, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.title-link {
+  background-size: 0% 2px;
+  background-position: 0 96%;
+  transition:
+    background-size 550ms cubic-bezier(0.32, 0.72, 0, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link-grow:hover,
+.title-link:hover {
+  background-size: 100% 1px;
+}
+
+.title-link:hover {
+  background-size: 100% 2px;
+}
+
+/* Scroll reveals (skill §8.6): IntersectionObserver adds .is-visible; the
+   hidden state exists only under .js-reveal, which the inline script sets
+   solely when motion is welcome — so the no-JS page is fully rendered.
+   Stagger is per-element via --i, as the skill prescribes. */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms),
+    transform 700ms cubic-bezier(0.32, 0.72, 0, 1) calc(var(--i, 0) * 90ms);
+}
+
+.js-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Line-mask reveal (skill §8.6 agency-grade): each headline line rises from
+   behind its mask — geometric motion, no fade. The block layout is
+   unconditional so the no-JS headline still breaks into its deliberate
+   lines; only the masked transform is gated on .js-reveal. */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+}
+
+.reveal-line > span {
+  display: block;
+}
+
+.js-reveal .reveal-line > span {
+  transform: translateY(110%);
+  transition: transform 800ms cubic-bezier(0.32, 0.72, 0, 1)
+    calc(var(--i, 0) * 110ms);
+  will-change: transform;
+}
+
+.js-reveal .is-visible .reveal-line > span,
+.js-reveal .reveal-line.is-visible > span {
+  transform: translateY(0);
+}
+
+/* Custom cursor (skill §8.12): a small accent dot, lagging slightly,
+   expanding to a ring over interactive elements. Fine pointers only —
+   touch devices keep the native behaviour because the media query and
+   the script both refuse to engage there. */
+.swiss-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    width 200ms cubic-bezier(0.32, 0.72, 0, 1),
+    height 200ms cubic-bezier(0.32, 0.72, 0, 1),
+    background 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid transparent;
+}
+
+.swiss-cursor.is-active {
+  opacity: 1;
+}
+
+.swiss-cursor.on-interactive {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border-color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.swiss-site body,
+  html.swiss-site a,
+  html.swiss-site button,
+  html.swiss-site summary {
+    cursor: none;
+  }
+
+  /* The I-beam stays where text is edited (skill §8.12). */
+  html.swiss-site input,
+  html.swiss-site textarea,
+  html.swiss-site select,
+  html.swiss-site [contenteditable] {
+    cursor: text;
+  }
+}
+
+@media (hover: none) {
+  .swiss-cursor {
+    display: none;
+  }
+}
+
+/* Regional hyphenation (skill §5): the site opts into the Swiss print
+   tradition — hyphenate body copy, never display type. */
+html.swiss-site body {
+  font-optical-sizing: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 3 3;
+}
+
+html.swiss-site h1,
+html.swiss-site h2,
+html.swiss-site h3,
+html.swiss-site .eyebrow {
+  hyphens: none;
+}
+
+/* Print (skill §11): Swiss pages print cleanly — chrome off, ink restored. */
+@media print {
+  html.swiss-site .swiss-grain,
+  html.swiss-site .swiss-cursor,
+  html.swiss-site header {
+    display: none !important;
+  }
+
+  html.swiss-site body {
+    background: #fff;
+    color: #111;
+    hyphens: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal],
+  .js-reveal .reveal-line > span {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .js-reveal .glyph-matrix .glyph-dot.on {
+    background: var(--color-accent) !important;
+    transition: none !important;
+  }
+
+  .js-reveal .glyph-matrix.on-canvas .glyph-dot.on {
+    background: var(--color-canvas) !important;
+  }
+
+  .glyph-matrix.glyph-interactive .glyph-dot.on {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .swiss-cursor {
+    display: none !important;
+  }
+
+  html.swiss-site body,
+  html.swiss-site a,
+  html.swiss-site button {
+    cursor: auto !important;
   }
 }

@@ -25,7 +25,7 @@ const formatDate = (date: Date) =>
 const minutes = Math.max(1, Math.ceil((post.body || "").trim().split(/\s+/).length / 200));
 ---
 
-<article class="grid grid-swiss gap-y-2 sm:gap-y-3">
+<article class="grid grid-swiss gap-y-2 sm:gap-y-3" data-reveal style={`--i:${Math.min(index ?? 0, 3)}`}>
   {index !== undefined && (
     <span aria-hidden="true" class="col-span-3 min-w-0 text-[2.5rem] font-light leading-none tabular-nums text-accent sm:col-span-2 sm:text-title">
       {String(index + 1).padStart(2, "0")}
@@ -37,7 +37,7 @@ const minutes = Math.max(1, Math.ceil((post.body || "").trim().split(/\s+/).leng
       index !== undefined ? "col-span-9 sm:col-span-7 sm:col-start-3" : "col-span-12 sm:col-span-9",
     ]}
   >
-    <a href={`/blog/${post.id}`}>{post.data.title}</a>
+    <a href={`/blog/${post.id}`} class="title-link">{post.data.title}</a>
   </h2>
   <p
     class:list={[
@@ -54,6 +54,6 @@ const minutes = Math.max(1, Math.ceil((post.body || "").trim().split(/\s+/).leng
     ]}
   >
     <span>{formatDate(new Date(post.data.date))} · {minutes} min read · </span>
-    <a href={categoryHref(post.data.category)} class="inline-flex min-h-11 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-6" aria-label={`more writing in ${post.data.category}`}>{post.data.category}</a>
+    <a href={categoryHref(post.data.category)} class="link-grow inline-flex min-h-11 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-6" aria-label={`more writing in ${post.data.category}`}>{post.data.category}</a>
   </p>
 </article>

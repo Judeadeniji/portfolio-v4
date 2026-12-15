@@ -1,0 +1,39 @@
+---
+/**
+ * The site mark, drawn once as inline vector so it stays crisp at any
+ * display size — this is the high-resolution form of the favicon.
+ *
+ * A full-bleed ink square (the accent token) carrying the geometric F. and
+ * its square period in the canvas colour; both fills follow the theme
+ * tokens, so the mark inverts itself in dark mode exactly like the
+ * favicon's prefers-color-scheme pair. Square corners throughout — round
+ * shapes are reserved for actions in this system.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className = "h-8 w-8 shrink-0" } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 128 128"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect class="mark-field" width="128" height="128" />
+  <rect class="mark-glyph" x="26" y="26" width="20" height="76" />
+  <rect class="mark-glyph" x="26" y="26" width="66" height="20" />
+  <rect class="mark-glyph" x="26" y="54" width="44" height="18" />
+  <rect class="mark-glyph" x="72" y="82" width="20" height="20" />
+</svg>
+
+<style>
+  .mark-field {
+    fill: var(--color-accent);
+  }
+  .mark-glyph {
+    fill: var(--color-canvas);
+  }
+</style>

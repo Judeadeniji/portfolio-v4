@@ -52,10 +52,10 @@ const schema = {
   <CategoryNav posts={posts} />
 
   <div class="grid grid-swiss">
-    <SwissFigure {...IMAGES.code} class="col-span-12 sm:col-span-9 sm:col-start-4" />
+    <SwissFigure {...IMAGES.code} reveal class="col-span-12 sm:col-span-9 sm:col-start-4" />
   </div>
 
-  <div class="animate-enter space-y-8">
+  <div class="space-y-[var(--space-2xl)]">
     {posts.map((post, i) => <PostRow post={post} index={i} />)}
   </div>
 

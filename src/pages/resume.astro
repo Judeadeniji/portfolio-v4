@@ -4,22 +4,10 @@ import { getCollection } from 'astro:content';
 const profileCollection = await getCollection('profile');
 const profile = profileCollection[0].data;
 
-// We filter out any experience we don't want (if any) or just take them all.
-// The hardcoded resume only showed GoLodge, Testgraders, Hospio360. 
-// We will sort them by order.
 const experiences = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
-
-// For projects, we grab venndor, zEnv, and go-ytm. 
-// We'll just grab all projects from the collection and sort them by order, then maybe slice the top 3 or all of them.
-// The hardcoded resume only showed venndor, zEnv, and go-ytm. Let's filter to just those if others exist, or take all if that's what's wanted. 
-// Actually we can just take the top 3 or the specific ones. 
-// "venndor", "zEnv", "go-ytm".
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const projects = allProjects.filter(p => ["venndor", "zEnv", "go-ytm"].includes(p.data.name) || ["venndor", "zEnv", "go-ytm"].includes(p.data.name.toLowerCase()));
 
-// The Summary and Core Competencies can be kept as frontmatter constants or we can move them to profile.
-// The prompt says "use dynamic data", so we use the profile.
-// Since profile bio is different from resume summary, we'll keep the resume summary here for now, or just use the bio if it fits better. Wait, I will hardcode the summary in the frontmatter since we only have `bio` in profile which is different.
 const resumeSummary = "Product-focused Software Engineer bridging the gap between high-performance systems engineering and modern frontend architectures. Deeply experienced in the Go and TypeScript ecosystems. I specialize in building developer tools, secure infrastructure, and end-to-end full-stack products that prioritize both developer experience and end-user impact.";
 
 const coreCompetencies = [
@@ -30,188 +18,288 @@ const coreCompetencies = [
 ];
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NG">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
     <title>{profile.name} - Resume</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+        rel="stylesheet"
+    />
     <style is:inline>
+        /* The resume sits on the site's token system (stone canvas/ink at
+           full/70/62 opacity, IBM Plex Sans+Mono, monochrome accent) instead
+           of its own Inter/blue-grey palette. Flush left, square eyebrow
+           markers, separation by whitespace only — no divider rules. */
         :root {
-            --text-primary: #111827;
-            --text-secondary: #4b5563;
-            --border-color: #e5e7eb;
-            --bg-color: #ffffff;
+            --canvas: #fafaf9;
+            --foreground: #1c1917;
+            --muted-foreground: rgba(28, 25, 23, 0.7);
+            --tertiary: rgba(28, 25, 23, 0.62);
+            --accent: #1c1917;
+            --space-sm: 1rem;
+            --space-md: 1.5rem;
+            --space-lg: 2.5rem;
+            --space-xl: 4rem;
         }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --canvas: #0a0a0a;
+                --foreground: #fafafa;
+                --muted-foreground: rgba(250, 250, 250, 0.7);
+                --tertiary: rgba(250, 250, 250, 0.55);
+                --accent: #fafafa;
+            }
+        }
+
+        * { box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 13px;
-            line-height: 1.5;
-            color: var(--text-primary);
-            max-width: 800px;
+            font-family: "IBM Plex Sans", system-ui, sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--foreground);
+            background: var(--canvas);
+            max-width: 880px;
             margin: 0 auto;
-            padding: 40px;
-            background: var(--bg-color);
+            padding: clamp(var(--space-md), 5vw, var(--space-xl));
+            text-align: left;
         }
 
-        @media print {
-            body {
-                padding: 0;
-                margin: 0;
-                width: 100%;
-                font-size: 12px;
-            }
-            .no-print {
-                display: none !important;
-            }
-            a {
-                text-decoration: none !important;
-                color: var(--text-primary) !important;
-            }
+        ::selection {
+            background: var(--foreground);
+            color: var(--canvas);
         }
 
-        .header {
-            text-align: center;
-            margin-bottom: 24px;
+        a {
+            color: var(--foreground);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            text-decoration-color: transparent;
+            transition: text-decoration-color 200ms, color 200ms;
+        }
+
+        a:hover {
+            color: var(--muted-foreground);
+            text-decoration-color: currentColor;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--foreground);
+            outline-offset: 3px;
         }
 
         h1 {
-            font-size: 28px;
-            margin: 0 0 8px 0;
-            font-weight: 700;
-            letter-spacing: -0.5px;
+            font-size: clamp(2.75rem, 6vw, 4.5rem);
+            font-weight: 300;
+            letter-spacing: -0.035em;
+            line-height: 0.92;
+            margin: 0 0 var(--space-sm) 0;
         }
 
         .contact-info {
-            color: var(--text-secondary);
-            font-size: 12px;
-        }
-
-        .contact-info a {
-            color: var(--text-primary);
-            text-decoration: none;
-            border-bottom: 1px solid var(--border-color);
-            margin: 0 4px;
-            transition: border-color 0.2s;
-        }
-
-        .contact-info a:hover {
-            border-color: var(--text-primary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.25rem;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--tertiary);
         }
 
         h2 {
-            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.18em;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 4px;
-            margin-top: 28px;
-            margin-bottom: 16px;
-            font-weight: 600;
+            color: var(--muted-foreground);
+            margin: var(--space-xl) 0 var(--space-md) 0;
+        }
+
+        h2::before {
+            content: "";
+            flex: none;
+            width: 0.5rem;
+            height: 0.5rem;
+            background: var(--accent);
         }
 
         h3 {
-            font-size: 14px;
+            font-size: 1.125rem;
+            font-weight: 400;
+            letter-spacing: -0.01em;
             margin: 0;
-            font-weight: 600;
-            display: inline-block;
         }
 
-        p {
-            margin: 8px 0;
+        p { margin: 0; }
+
+        .summary { color: var(--muted-foreground); max-width: 65ch; }
+
+        .competencies {
+            display: grid;
+            gap: var(--space-sm);
+            margin: 0;
         }
 
-        ul {
-            margin: 6px 0 16px 0;
-            padding-left: 20px;
+        .competency { color: var(--muted-foreground); }
+
+        .competency strong {
+            color: var(--foreground);
+            font-weight: 500;
         }
 
-        li {
-            margin-bottom: 4px;
-            color: var(--text-secondary);
+        @media (min-width: 40rem) {
+            .competency {
+                display: grid;
+                grid-template-columns: 13rem 1fr;
+                gap: var(--space-sm);
+            }
         }
 
-        strong {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
+        .item { margin-bottom: var(--space-lg); }
+        .item:last-child { margin-bottom: 0; }
 
         .item-header {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: baseline;
-            margin-bottom: 4px;
+            gap: 0.25rem var(--space-md);
+            margin-bottom: 0.5rem;
         }
 
+        .item-title .company { color: var(--muted-foreground); }
+
         .item-meta {
-            font-style: italic;
-            color: var(--text-secondary);
-            font-size: 12px;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            color: var(--tertiary);
         }
 
         .project-tech {
-            font-style: italic;
-            color: var(--text-secondary);
-            font-size: 12px;
+            font-family: "IBM Plex Mono", monospace;
+            font-size: 0.75rem;
+            color: var(--tertiary);
         }
 
+        ul {
+            margin: 0;
+            padding-left: 1.25rem;
+            color: var(--muted-foreground);
+        }
+
+        li { margin-bottom: 0.35rem; }
+
+        .education { color: var(--muted-foreground); font-style: italic; }
+
+        /* The one pill on the page — an action, so the round shape is earned
+           (same arrow-in-circle idiom as the site's CTAs). Screen only. */
         .print-btn {
             position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #111;
-            color: white;
+            top: 1.25rem;
+            right: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-height: 2.75rem;
+            padding: 0.5rem 0.5rem 0.5rem 1.25rem;
             border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
+            border-radius: 9999px;
+            background: var(--foreground);
+            color: var(--canvas);
             font-family: inherit;
-            transition: opacity 0.2s;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 400ms cubic-bezier(0.32, 0.72, 0, 1);
         }
-        
-        .print-btn:hover {
-            opacity: 0.8;
+
+        .print-btn:hover { opacity: 0.88; }
+
+        .print-btn .arrow-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 1.6rem;
+            height: 1.6rem;
+            border-radius: 50%;
+            background: color-mix(in oklab, var(--canvas) 14%, transparent);
+        }
+
+        @media print {
+            :root {
+                --canvas: #ffffff;
+                --foreground: #1c1917;
+                --muted-foreground: rgba(28, 25, 23, 0.7);
+                --tertiary: rgba(28, 25, 23, 0.62);
+                --accent: #1c1917;
+            }
+
+            body {
+                padding: 0;
+                max-width: none;
+                font-size: 13px;
+            }
+
+            .no-print { display: none !important; }
+
+            a {
+                text-decoration: none !important;
+                color: var(--foreground) !important;
+            }
         }
     </style>
 </head>
 <body>
-    <button class="print-btn no-print" onclick="window.print()">Export as PDF</button>
+    <button class="print-btn no-print" onclick="window.print()">
+        <span>Export as PDF</span>
+        <span class="arrow-circle" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </span>
+    </button>
 
-    <div class="header">
+    <header>
         <h1>{profile.name}</h1>
         <div class="contact-info">
-            {profile.contact.location && `${profile.contact.location} | `}
+            {profile.contact.location && <span>{profile.contact.location}</span>}
             <a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
-            {" | "}
-            {profile.contact.phone}
-            {" | "}
+            <span>{profile.contact.phone}</span>
             <a href={profile.contact.github}>GitHub</a>
-            {" | "}
             <a href={profile.contact.linkedin}>LinkedIn</a>
-            {" | "}
             <a href="https://oferanmi.netlify.app/">Portfolio</a>
         </div>
-    </div>
+    </header>
 
     <h2>Summary</h2>
-    <p style="color: var(--text-secondary);">{resumeSummary}</p>
+    <p class="summary">{resumeSummary}</p>
 
     <h2>Core Competencies</h2>
-    <ul>
+    <div class="competencies">
         {coreCompetencies.map(comp => (
-            <li><strong>{comp.category}:</strong> {comp.tech}</li>
+            <p class="competency"><strong>{comp.category}</strong><span>{comp.tech}</span></p>
         ))}
-    </ul>
+    </div>
 
     <h2>Experience</h2>
 
     {experiences.map(exp => (
         <div class="item">
             <div class="item-header">
-                <div><h3>{exp.data.role}</h3> | <strong>{exp.data.company}</strong></div>
-                <div class="item-meta">{exp.data.period} | {exp.data.location}</div>
+                <h3 class="item-title">{exp.data.role} <span class="company">· {exp.data.company}</span></h3>
+                <div class="item-meta">{exp.data.period} · {exp.data.location}</div>
             </div>
             {exp.data.highlights && exp.data.highlights.length > 0 && (
                 <ul>
@@ -228,7 +316,7 @@ const coreCompetencies = [
     {projects.map(proj => (
         <div class="item">
             <div class="item-header">
-                <div><h3>{proj.data.name}</h3> <span class="project-tech">| {proj.data.technologies.join(', ')}</span></div>
+                <h3 class="item-title">{proj.data.name} <span class="project-tech">· {proj.data.technologies.join(', ')}</span></h3>
                 {proj.data.repo && <div class="item-meta"><a href={proj.data.repo}>GitHub</a></div>}
             </div>
             {proj.data.features && proj.data.features.length > 0 && (
@@ -242,7 +330,7 @@ const coreCompetencies = [
     ))}
 
     <h2>Education</h2>
-    <p style="color: var(--text-secondary); font-style: italic;">Self-Taught Engineer / Active Open-Source Contributor</p>
+    <p class="education">Self-Taught Engineer / Active Open-Source Contributor</p>
 
 </body>
 </html>

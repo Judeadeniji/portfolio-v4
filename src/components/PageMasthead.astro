@@ -21,17 +21,22 @@ const { title, meta = [], back, description } = Astro.props;
 const hasColophon = meta.length > 0 || Boolean(back);
 ---
 
-<header class="animate-enter grid grid-swiss gap-y-4">
-  <h1 class="-ml-[0.04em] col-span-12 min-w-0 break-words text-title font-light text-foreground sm:col-span-8 sm:row-start-1">
-    {title}
+<header class="grid grid-swiss gap-y-4">
+  {/* Type-as-architecture at page scale (skill §8.1/§8.6): the title rises
+      from behind its mask like the homepage hero, one deliberate line. */}
+  <h1
+    class="reveal-lines -ml-[0.04em] col-span-12 min-w-0 break-words text-title font-light text-foreground sm:col-span-8 sm:row-start-1"
+    aria-label={title}
+  >
+    <span class="reveal-line" aria-hidden="true"><span>{title}</span></span>
   </h1>
 
   {hasColophon && (
-    <div class="col-span-12 min-w-0 space-y-1 font-mono text-caption leading-relaxed text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:pt-2">
+    <div class="col-span-12 min-w-0 space-y-1 font-mono text-caption leading-relaxed text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:pt-2" data-reveal style="--i:2">
       {meta.map((line) => <p>{line}</p>)}
       {back && (
         <p>
-          <a href={back.href} class="inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
+          <a href={back.href} class="link-grow inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
             ← {back.label}
           </a>
         </p>
@@ -40,7 +45,7 @@ const hasColophon = meta.length > 0 || Boolean(back);
   )}
 
   {description && (
-    <p class="col-span-12 text-body leading-relaxed text-muted-foreground sm:col-span-8 sm:row-start-2">
+    <p class="col-span-12 text-body leading-relaxed text-muted-foreground sm:col-span-8 sm:row-start-2" data-reveal style="--i:3">
       {description}
     </p>
   )}

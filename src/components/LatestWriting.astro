@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { categoryHref } from "../lib/categories";
+import GlyphMatrix from "./GlyphMatrix.astro";
 
 // The writing pillar of the portfolio, given poster-like typographic weight:
 // titles set large on the same 12-column grid as the hero and the work rows.
@@ -11,27 +12,48 @@ const latestPosts = rawPosts
   .filter(p => p.data.featured)
   .sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf())
   .slice(0, 2);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+
+const readMinutes = (body: string | undefined) =>
+  Math.max(1, Math.ceil((body || "").trim().split(/\s+/).length / 200));
 ---
 
 {latestPosts.length > 0 && (
   <section id="writing" aria-label="Latest writing" class="text-left">
-    <div class="mb-6 flex flex-wrap items-baseline gap-x-6 font-sans text-caption font-medium uppercase text-muted-foreground sm:grid sm:grid-swiss">
-      <span class="flex items-center gap-2 sm:col-span-8"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span><span>writing</span></span>
-      <a href="/blog" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4">
-        all writings →
-      </a>
+    <div class="mb-[var(--space-lg)] grid grid-swiss items-start gap-y-2 pt-[var(--space-md)]" data-reveal>
+      <p class="eyebrow col-span-8 sm:col-span-8"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />Writing</p>
+      <div class="col-span-4 flex min-w-0 flex-col items-end gap-1 sm:col-span-4">
+        <span class="font-mono text-caption tabular-nums text-tertiary" aria-hidden="true">03 / 04</span>
+        <a href="/blog" class="link-grow inline-flex min-h-6 items-center font-sans text-caption font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">
+          all writings →
+        </a>
+      </div>
     </div>
 
-    <div class="grid grid-swiss gap-y-4 text-left">
+    <div class="space-y-[var(--space-xl)]">
       {latestPosts.map((post, i) => (
-        <div class:list={["col-span-12 min-w-0 sm:col-span-9", i === 1 && "sm:col-span-8"]}>
-          <a href={`/blog/${post.id}`} class:list={["block min-w-0 break-words font-light text-foreground", i === 0 ? "py-2 text-heading sm:py-3 sm:text-title" : "py-2 text-heading"]}>
-            {post.data.title}
-          </a>
-          <p class="font-mono text-caption leading-relaxed text-tertiary">
-            <a href={categoryHref(post.data.category)} class="inline-flex min-h-6 items-center transition-colors hover:text-foreground" aria-label={`more writing in ${post.data.category}`}>{post.data.category} →</a>
+        <article
+          class="grid grid-swiss gap-y-3"
+          data-reveal
+          style={`--i:${i}`}
+        >
+          {/* Asymmetric occupation (skill §4/§8.7): the first title takes
+              nearly the full measure; the second starts four columns in —
+              the one deliberate break in this section. Descriptions sit on
+              the same axis at reading measure inside their container. */}
+          <h2 class:list={["min-w-0 break-words font-light text-foreground", i === 0 ? "col-span-12 text-heading sm:col-span-10 sm:text-title" : "col-span-12 text-heading sm:col-span-7 sm:col-start-4"]}>
+            <a href={`/blog/${post.id}`} class="title-link">{post.data.title}</a>
+          </h2>
+          <div class:list={["col-span-12 min-w-0 sm:col-span-6", i === 1 && "sm:col-start-4"]}>
+            <p class="text-body leading-relaxed text-muted-foreground">{post.data.description}</p>
+          </div>
+          <p class:list={["col-span-12 min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:col-span-6", i === 1 && "sm:col-start-4"]}>
+            <span>{formatDate(new Date(post.data.date))} · {readMinutes(post.body)} min read · </span>
+            <a href={categoryHref(post.data.category)} class="link-grow inline-flex min-h-11 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-6" aria-label={`more writing in ${post.data.category}`}>{post.data.category} →</a>
           </p>
-        </div>
+        </article>
       ))}
     </div>
   </section>

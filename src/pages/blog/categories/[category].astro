@@ -49,7 +49,7 @@ const schema = {
     back={{ href: "/blog/categories", label: "categories" }}
   />
 
-  <div class="animate-enter space-y-8">
+  <div class="space-y-[var(--space-2xl)]">
     {posts.map((post, i) => <PostRow post={post} index={i} />)}
   </div>
 

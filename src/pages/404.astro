@@ -1,20 +1,35 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Footer from "../components/Footer.astro";
+import GlyphMatrix from "../components/GlyphMatrix.astro";
 ---
 
 <Layout title="404: Not Found | Oluwaferanmi Adeniji">
-  <div class="animate-enter grid grid-swiss gap-y-6">
-    <p class="col-span-12 font-mono text-caption text-tertiary">error 404</p>
-    <h1 class="col-span-12 min-w-0 break-words text-display font-light text-foreground">
-      Page not found.
+  <div class="grid grid-swiss gap-y-[var(--space-md)]">
+    <p class="eyebrow col-span-12" data-reveal><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />error 404</p>
+    {/* The error code as a glyph matrix: numerals in lit dots, the one
+        decorative glyph on the page. The eyebrow above carries the text. */}
+    <div class="col-span-12">
+      <GlyphMatrix glyph="404" class="glyph-lg" />
+    </div>
+    <h1
+      class="reveal-lines -ml-[0.03em] col-span-12 min-w-0 break-words text-display font-light leading-[0.92] tracking-[-0.035em] text-foreground"
+      aria-label="Page not found."
+    >
+      <span class="reveal-line" style="--i:1" aria-hidden="true"><span>Page not</span></span>
+      <span class="reveal-line" style="--i:2" aria-hidden="true"><span>found<span class="text-accent">.</span></span></span>
     </h1>
-    <p class="col-span-12 text-body leading-relaxed text-muted-foreground sm:col-span-8">
+    <p class="col-span-12 text-body leading-relaxed text-muted-foreground sm:col-span-8" data-reveal style="--i:3">
       The page you're looking for doesn't exist.
     </p>
-    <a href="/" class="col-span-12 inline-flex min-h-11 items-center font-mono text-caption text-muted-foreground transition-colors hover:text-foreground">
-      ← home
-    </a>
+    <div class="col-span-12" data-reveal style="--i:4">
+      <a href="/" class="cta-arrow">
+        <span>Back home</span>
+        <span class="arrow-circle" aria-hidden="true">
+          <GlyphMatrix glyph="arrow" class="glyph-xs on-canvas" />
+        </span>
+      </a>
+    </div>
   </div>
 
   <Footer />

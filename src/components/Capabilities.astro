@@ -1,38 +1,41 @@
 ---
+import GlyphMatrix from "./GlyphMatrix.astro";
+
+const capabilities = [
+  {
+    title: "0-to-1 Web Applications",
+    body: "Taking product specs from concept to production. Relational schemas, authentication, user role hierarchies, and core user workflows.",
+  },
+  {
+    title: "Backend APIs & Background Workers",
+    body: "Relational schema design (PostgreSQL, SQLite), REST/RPC endpoints, scheduled cron jobs, transactional email triggers, and webhook listeners.",
+  },
+  {
+    title: "Data-Dense Dashboards & UIs",
+    body: "Responsive, accessible interfaces for complex operations: virtualized data tables, multi-parameter filtering, and media handling.",
+  },
+  {
+    title: "Refactoring & Performance",
+    body: "Legacy codebase modernizations, schema migrations, query performance optimization, and transitioning static sites to full-stack platforms.",
+  },
+];
 ---
 
 <section id="capabilities" class="text-left">
-  <div class="mb-6 flex items-center gap-2 font-sans text-caption font-medium uppercase text-muted-foreground">
-    <span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span><span>what i build</span>
-  </div>
+  <p class="eyebrow mb-[var(--space-lg)]" data-reveal><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />what i build</p>
 
-  <div class="grid grid-swiss gap-y-6">
-    <div class="col-span-12 sm:col-span-6">
-      <span class="mb-1 block text-base font-medium text-foreground">0-to-1 Web Applications</span>
-      <p class="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
-        Taking product specs from concept to production. Relational schemas, authentication, user role hierarchies, and core user workflows.
-      </p>
-    </div>
-
-    <div class="col-span-12 sm:col-span-6">
-      <span class="mb-1 block text-base font-medium text-foreground">Backend APIs & Background Workers</span>
-      <p class="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
-        Relational schema design (PostgreSQL, SQLite), REST/RPC endpoints, scheduled cron jobs, transactional email triggers, and webhook listeners.
-      </p>
-    </div>
-
-    <div class="col-span-12 sm:col-span-6">
-      <span class="mb-1 block text-base font-medium text-foreground">Data-Dense Dashboards & UIs</span>
-      <p class="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
-        Responsive, accessible interfaces for complex operations: virtualized data tables, multi-parameter filtering, and media handling.
-      </p>
-    </div>
-
-    <div class="col-span-12 sm:col-span-6">
-      <span class="mb-1 block text-base font-medium text-foreground">Refactoring & Performance</span>
-      <p class="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
-        Legacy codebase modernizations, schema migrations, query performance optimization, and transitioning static sites to full-stack platforms.
-      </p>
-    </div>
+  {/* Numbered capabilities on the grid (skill §7): mono numerals carry the
+      order, titles set at heading scale — no card chrome, separation is
+      whitespace alone. */}
+  <div class="grid grid-swiss gap-y-[var(--space-xl)]">
+    {capabilities.map((cap, i) => (
+      <div class="col-span-12 sm:col-span-6" data-reveal style={`--i:${i}`}>
+        <span aria-hidden="true" class="mb-2 block font-mono text-caption tabular-nums text-accent">{String(i + 1).padStart(2, "0")}</span>
+        <h3 class="mb-2 break-words text-heading font-light text-foreground">{cap.title}</h3>
+        <p class="max-w-[60ch] text-body leading-relaxed text-muted-foreground">
+          {cap.body}
+        </p>
+      </div>
+    ))}
   </div>
 </section>

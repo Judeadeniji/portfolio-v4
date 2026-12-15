@@ -1,53 +1,104 @@
 ---
 import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
 import avatarImg from '../assets/avatar.png';
 import SwissFigure from './SwissFigure.astro';
+import GlyphMatrix from './GlyphMatrix.astro';
 import { IMAGES } from '../lib/images';
+
+const profileEntry = await getEntry('profile', 'main');
+const { name, bio } = profileEntry!.data;
+const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, '');
 ---
 
-<section class="animate-enter text-left" aria-label="Profile introduction">
-  {/* Swiss poster logic: the headline is the composition, so it spans the full
-      twelve columns and its rag reaches the right margin. Everything smaller
-      sits beneath it on the same flush-left axis — a colophon block, not a
-      right-hand rail. A rail of three-word lines can't fill its columns, and
-      an unfilled rail is what reads as "shrunk to the left".
-      "full‑stack" uses a non-breaking hyphen so it never splits. */}
-  <div class="flex flex-col gap-8 sm:gap-10">
-    <h1 class="-ml-[0.03em] min-w-0 break-words text-[2.5rem] font-light leading-[0.95] text-foreground sm:text-display">
-      I build and ship full&#8209;stack web products from architecture to production<span class="text-accent">.</span>
+<section class="text-left" aria-label="Profile introduction">
+  <div class="flex flex-col gap-[var(--space-xl)]">
+    {/* Eyebrow + section counter (skill §7/§8.3): the micro-label sets the
+        register before the poster type speaks; the counter in the far
+        corner is the Swiss publication furniture. Square block, no pill. */}
+    <div class="grid grid-swiss items-baseline" data-reveal>
+      <p class="eyebrow col-span-9 sm:col-span-8">
+        <GlyphMatrix glyph="square" class="glyph-xs shrink-0" />
+        {name} — Product Engineer
+      </p>
+      <p class="col-span-3 text-right font-mono text-caption tabular-nums text-tertiary sm:col-span-4" aria-hidden="true">
+        01 / 04
+      </p>
+    </div>
+
+    {/* Type-as-architecture (skill §8.1): the headline is set as a tower of
+        deliberate lines at viewport scale, each rising from behind its mask
+        (§8.6). The full sentence is the accessible name; "full‑stack" keeps
+        its non-breaking hyphen so the word never splits across lines. */}
+    <h1
+      class="reveal-lines -ml-[0.03em] text-[clamp(2.75rem,10vw,10rem)] font-light leading-[0.92] tracking-[-0.035em] text-foreground"
+      aria-label="I build and ship full-stack web products from architecture to production."
+    >
+      <span class="reveal-line" style="--i:1" aria-hidden="true"><span>I build and ship</span></span>
+      <span class="reveal-line" style="--i:2" aria-hidden="true"><span>full&#8209;stack</span></span>
+      <span class="reveal-line" style="--i:3" aria-hidden="true"><span>web products</span></span>
+      <span class="reveal-line" style="--i:4" aria-hidden="true"><span>from architecture</span></span>
+      <span class="reveal-line" style="--i:5" aria-hidden="true"><span>to production<span class="text-accent">.</span></span></span>
     </h1>
 
-    <div class="flex flex-row items-start gap-4 sm:grid sm:grid-swiss">
+    {/* Colophon row: portrait on the first columns, the bio set as a
+        heading-scale statement across the middle measure, and the working
+        facts — availability, stack, place — as mono marginalia on the
+        last columns. One vertical axis, everything flush left. */}
+    <div class="grid grid-swiss gap-y-6">
       <Image
         src={avatarImg}
-        alt="Profile photo"
+        alt={`Portrait of ${name}`}
         width={192}
         height={192}
-        class="aspect-square w-24 shrink-0 object-cover sm:col-span-2 sm:row-start-1 sm:w-full sm:mt-1"
+        data-reveal
+        style="--i:2"
+        class="col-span-4 aspect-square w-full object-cover min-w-0 sm:col-span-2 sm:mt-1"
       />
-      <div class="min-w-0 space-y-2 font-mono text-caption sm:col-span-10 sm:col-start-3 sm:row-start-1">
-        <p class="font-sans text-body font-medium uppercase tracking-wide text-foreground">Product Engineer</p>
-        {/* One continuous line per idea: the stack runs the width of the
-            column instead of stacking into a narrow three-word rail. */}
-        <p class="leading-relaxed text-tertiary">
+      <div class="col-span-12 min-w-0 sm:col-span-6 sm:col-start-3" data-reveal style="--i:3">
+        <p class="text-heading font-light leading-[1.15] text-foreground">{bioLine}</p>
+      </div>
+      <div class="col-span-12 min-w-0 sm:col-span-3 sm:col-start-10" data-reveal style="--i:4">
+        <p class="flex items-center gap-2 font-mono text-caption uppercase text-foreground">
+          {/* Status glyph (glyph matrix): availability as lit signal bars —
+              the one functional glyph in the hero, decorative next to the
+              text that carries the meaning. */}
+          <GlyphMatrix glyph="signal" class="glyph-sm shrink-0" />
+          Available for work
+        </p>
+        <p class="mt-3 font-mono text-caption leading-relaxed text-tertiary">
           TypeScript · Node.js · Go · React · Next.js · Hono · PostgreSQL · SQLite · Docker
         </p>
-        <nav class="flex flex-wrap gap-x-5 pt-2" aria-label="Portfolio highlights">
-          <a href="#selected-work" class="inline-flex min-h-6 items-center text-foreground">
-            see selected work ↓
-          </a>
-          <a href="#writing" class="inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
-            read latest writing ↓
-          </a>
-        </nav>
+        <p class="mt-2 font-mono text-caption leading-relaxed text-tertiary">
+          Lagos, Nigeria — remote
+        </p>
       </div>
+    </div>
+
+    {/* Actions (skill §8.2/§9): one arrow-in-circle pill as the primary
+        move, the rest as text links whose underlines grow. Round shapes
+        belong to actions only — the eyebrow above stays flat. */}
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-4" data-reveal style="--i:4">
+      <a href="#selected-work" class="cta-arrow">
+        <span>See selected work</span>
+        <span class="arrow-circle" aria-hidden="true">
+          <GlyphMatrix glyph="arrow" class="glyph-xs on-canvas" />
+        </span>
+      </a>
+      <a href="#writing" class="link-grow inline-flex min-h-11 items-center font-medium text-foreground">
+        Read latest writing
+      </a>
+      <a href="/about" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
+        About
+      </a>
     </div>
 
     {/* The poster needs a photograph, not only type: a facade is the grid
         drawn by an architect instead of a typesetter — columns, rows and
-        repetition, read at building scale. Full measure, monochrome. */}
+        repetition, read at building scale. Set into cols 4–12, the one
+        disciplined break in this section's rows (skill §8.7). */}
     <div class="grid grid-swiss">
-      <SwissFigure {...IMAGES.towers} eager class="col-span-12 sm:col-span-9 sm:col-start-4" />
+      <SwissFigure {...IMAGES.towers} eager reveal class="col-span-12 sm:col-span-9 sm:col-start-4" />
     </div>
   </div>
 </section>

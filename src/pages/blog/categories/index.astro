@@ -44,18 +44,18 @@ const schema = {
     description="Browse all blog post categories."
   />
 
-  <div class="animate-enter space-y-8">
-    {categories.map(cat => (
-      <article class="grid grid-swiss gap-y-2 sm:items-baseline">
+  <div class="space-y-[var(--space-2xl)]">
+    {categories.map((cat, i) => (
+      <article class="grid grid-swiss gap-y-2 sm:items-baseline" data-reveal style={`--i:${Math.min(i, 3)}`}>
         <h2 class="col-span-12 min-w-0 break-words text-heading font-light text-foreground sm:col-span-8">
-          <a href={cat.href}>{cat.name}</a>
+          <a href={cat.href} class="title-link">{cat.name}</a>
         </h2>
         <span class="col-span-12 font-mono text-caption tabular-nums text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1">
           {cat.count} {cat.count === 1 ? "post" : "posts"}
         </span>
         {cat.latest && (
           <p class="col-span-12 min-w-0 text-body leading-relaxed text-muted-foreground sm:col-span-8 sm:row-start-2">
-            latest · <a href={`/blog/${cat.latest.id}`} class="transition-colors hover:text-foreground">{cat.latest.data.title}</a>
+            latest · <a href={`/blog/${cat.latest.id}`} class="link-grow transition-colors hover:text-foreground">{cat.latest.data.title}</a>
           </p>
         )}
       </article>

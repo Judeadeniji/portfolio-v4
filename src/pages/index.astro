@@ -39,9 +39,11 @@ const schema = {
 ---
 
 <Layout title={`${name} | Portfolio`} description={description} schema={schema}>
+  {/* Motion fixtures, reveals, cursor and Lenis live in the layout now —
+      every page gets the same Swiss layer (see Layout.astro). */}
   <ProfileHeader />
   <SelectedWork limit={3} />
   <LatestWriting />
-  <Contact />
+  <Contact counter="04 / 04" />
   <Footer />
 </Layout>

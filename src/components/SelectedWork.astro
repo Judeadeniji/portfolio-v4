@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { markdownToHtml } from "satteri";
 import { Image } from "astro:assets";
 import { projectPlate } from "../lib/images";
+import GlyphMatrix from "./GlyphMatrix.astro";
 
 interface Props {
   /** Show only the first N entries (by `order`). Omit to show all. */
@@ -33,24 +34,36 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 
 <section id="selected-work" class="text-left">
   {!hideLabel && (
-    <div class="mb-6 flex flex-wrap items-baseline gap-x-6 font-sans text-caption font-medium uppercase text-muted-foreground sm:grid sm:grid-swiss">
-      <span class="flex items-center gap-2 sm:col-span-8"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span><span>selected work</span></span>
-      {hasMore && (
-        <a href="/work" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4">view all →</a>
-      )}
+    /* Section furniture (skill §4/§7): the eyebrow names the section, the
+       counter and the archive link close the row on the far columns —
+       flush left text, right-aligned furniture only. Separation between
+       sections is whitespace alone; no hairline rules (project decision). */
+    <div class="mb-[var(--space-lg)] grid grid-swiss items-start gap-y-2 pt-[var(--space-md)]" data-reveal>
+      <p class="eyebrow col-span-8 sm:col-span-8"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />Selected work</p>
+      <div class="col-span-4 flex min-w-0 flex-col items-end gap-1 sm:col-span-4">
+        <span class="font-mono text-caption tabular-nums text-tertiary" aria-hidden="true">02 / 04</span>
+        {hasMore && (
+          <a href="/work" class="link-grow inline-flex min-h-6 items-center font-sans text-caption font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">view all →</a>
+        )}
+      </div>
     </div>
   )}
 
-  <div class="space-y-12">
+  <div class="space-y-[var(--space-2xl)] sm:space-y-[var(--space-3xl)]">
     {projects.map((project, i) => {
       const localImage = project.image ? imageGlob[`/src/assets/${project.image}`] : undefined;
       return (
-      <article class="grid grid-swiss gap-y-3 text-left">
+      <article
+        class:list={["grid grid-swiss gap-y-3 text-left", i > 0 && "pt-[var(--space-xl)]"]}
+        data-reveal
+        style={`--i:${Math.min(i, 2)}`}
+      >
         <div class="order-2 col-span-12 min-w-0 sm:order-1 sm:col-span-8">
           {/* The title is the typographic element and the link — no competing
-              "read case study" row underneath. */}
+              "read case study" row underneath. Its underline grows from the
+              left (skill §9) instead of fading in. */}
           <h2 class="break-words text-heading font-light text-foreground">
-            <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`}>{project.name}</a>
+            <a href={`/work/${project.slug}`} class="title-link" aria-label={`read case study: ${project.name}`}>{project.name}</a>
           </h2>
 
           <div class="mt-2 max-w-[60ch] text-body leading-relaxed text-muted-foreground transition-colors prose prose-zinc prose-sm prose-p:my-0 dark:prose-invert" set:html={project.description}>
@@ -77,17 +90,17 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
             one exists, a photographic plate where it does not. The caption
             says which, in mono, under the frame. */}
         {(localImage || project.plate) && (
-          <figure class="order-3 col-span-12 min-w-0">
+          <figure class="order-3 col-span-12 min-w-0" data-reveal>
             {localImage ? (
-              <div class="overflow-hidden bg-muted">
+              <div class="group overflow-hidden bg-muted">
                 <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`} class="block">
-                  <Image src={localImage()} alt={`${project.name} interface`} class="h-auto w-full" />
+                  <Image src={localImage()} alt={`${project.name} interface`} class="h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.015]" />
                 </a>
               </div>
             ) : project.plate && (
-              <div class="overflow-hidden bg-muted aspect-[4/3] sm:aspect-[21/9]">
+              <div class="group overflow-hidden bg-muted aspect-[4/3] sm:aspect-[21/9]">
                 <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`} class="block h-full">
-                  <img src={project.plate.src} alt={project.plate.alt} loading="lazy" decoding="async" width="2000" height="1333" class="photo-mono h-full w-full object-cover" />
+                  <img src={project.plate.src} alt={project.plate.alt} loading="lazy" decoding="async" width="2000" height="1333" class="photo-mono h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.015]" />
                 </a>
               </div>
             )}

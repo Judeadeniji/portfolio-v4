@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import GlyphMatrix from './GlyphMatrix.astro';
 
 const allProjects = await getCollection('projects');
 // Projects already featured as case studies in Selected Work (experience
@@ -13,19 +14,19 @@ const projects = allProjects
 ---
 
 <section id="open-source" class="text-left">
-  <div class="mb-6 flex flex-wrap items-baseline gap-x-6 font-sans text-caption font-medium uppercase text-muted-foreground sm:grid sm:grid-swiss">
-    <span class="flex items-center gap-2 sm:col-span-8"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span><span>open source</span></span>
-    <span class="sm:col-span-4">tooling & SDKs</span>
+  <div class="mb-[var(--space-lg)] grid grid-swiss items-start gap-y-2" data-reveal>
+    <p class="eyebrow col-span-8 sm:col-span-8"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />open source</p>
+    <span class="col-span-4 font-mono text-caption uppercase text-tertiary sm:col-span-4">tooling &amp; SDKs</span>
   </div>
 
-  <div class="space-y-6">
-    {projects.map((project) => (
-      <article class="grid grid-swiss gap-y-1">
+  <div class="space-y-[var(--space-xl)]">
+    {projects.map((project, i) => (
+      <article class="grid grid-swiss gap-y-1" data-reveal style={`--i:${Math.min(i, 3)}`}>
         <div class="order-2 col-span-12 min-w-0 sm:order-1 sm:col-span-8">
-          <h3 class="break-words text-base font-medium text-foreground sm:text-lg">
-            <a href={project.data.repo || project.data.live_url} target="_blank" rel="noopener noreferrer">{project.data.name}</a>
+          <h3 class="break-words text-heading font-light text-foreground">
+            <a href={project.data.repo || project.data.live_url} target="_blank" rel="noopener noreferrer" class="title-link">{project.data.name}</a>
           </h3>
-          <p class="mt-1 text-sm text-muted-foreground">
+          <p class="mt-2 max-w-[60ch] text-body leading-relaxed text-muted-foreground">
             {project.data.description}
           </p>
         </div>
@@ -36,7 +37,7 @@ const projects = allProjects
             {project.data.repo && project.data.live_url && (
               <span class="text-tertiary">
                 {" · "}
-                <a href={project.data.live_url} target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-foreground">live site ↗</a>
+                <a href={project.data.live_url} target="_blank" rel="noopener noreferrer" class="link-grow text-muted-foreground transition-colors hover:text-foreground">live site ↗</a>
               </span>
             )}
           </p>

@@ -6,6 +6,7 @@
  * scale instead of only by scrolling the chronological list.
  */
 import { categoryList } from "../lib/categories";
+import GlyphMatrix from "./GlyphMatrix.astro";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -17,20 +18,17 @@ const categories = categoryList(posts);
 ---
 
 {categories.length > 0 && (
-  <nav class="animate-enter" aria-label="Browse by category">
-    <p class="mb-4 flex items-center gap-2 font-sans text-caption font-medium uppercase tracking-widest text-muted-foreground">
-      <span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span>
-      browse by category
-    </p>
+  <nav aria-label="Browse by category" data-reveal>
+    <p class="eyebrow mb-[var(--space-md)]"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />browse by category</p>
     <ul class="grid grid-swiss gap-y-3">
       <li class="col-span-12 sm:col-span-6">
-        <a href="/blog" class="inline-flex min-h-11 items-center text-heading font-light text-foreground transition-colors hover:text-accent sm:min-h-12">
+        <a href="/blog" class="title-link inline-flex min-h-11 items-center text-heading font-light text-foreground sm:min-h-12">
           all writings
         </a>
       </li>
       {categories.map((cat) => (
         <li class="col-span-12 sm:col-span-6">
-          <a href={cat.href} class="inline-flex min-h-11 flex-wrap items-baseline gap-x-2 text-heading font-light text-foreground transition-colors hover:text-accent sm:min-h-12">
+          <a href={cat.href} class="title-link inline-flex min-h-11 flex-wrap items-baseline gap-x-2 text-heading font-light text-foreground sm:min-h-12">
             <span>{cat.name}</span>
             <span class="font-mono text-caption tabular-nums text-accent">({String(cat.count).padStart(2, "0")})</span>
           </a>
