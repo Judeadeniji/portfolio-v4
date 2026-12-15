@@ -1,28 +1,44 @@
 ---
-import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import avatarImg from '../assets/avatar.png';
-
-const profileEntry = await getEntry('profile', 'main');
-const profileData = profileEntry!.data;
-
-const bio = profileData.bio;
 ---
 
-<section class="animate-enter" aria-label="Profile introduction">
-  <div class="flex items-center gap-4 sm:gap-5 mb-3">
-    <Image
-      src={avatarImg}
-      alt="Profile photo"
-      width={80}
-      height={80}
-      class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg border border-border object-cover"
-    />
-    <h1 class="text-xl sm:text-3xl font-semibold text-foreground tracking-tight leading-tight sm:leading-snug">
-      I build and ship full-stack web products from architecture to production.
-    </h1>
+<section class="animate-enter text-left" aria-label="Profile introduction">
+  {/* Swiss modular grid (12 columns, one consistent gutter): the headline is
+      the poster-scale typographic element occupying columns 1–8, and the tiny
+      mono meta-column (photo, role, stack, jump links) sits flush-left in
+      columns 9–12. On mobile it collapses to the compact avatar-beside-
+      headline row with the stack lines hidden, so the hero stays short.
+      Separation is whitespace only — no rules or dividers. */}
+  <div class="flex flex-col gap-5 sm:grid sm:grid-cols-12 sm:gap-x-8">
+    <div class="flex items-center gap-4 sm:contents">
+      <Image
+        src={avatarImg}
+        alt="Profile photo"
+        width={80}
+        height={80}
+        class="h-12 w-12 shrink-0 border border-border object-cover sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:h-14 sm:w-14 sm:justify-self-end sm:self-start"
+      />
+      <h1 class="min-w-0 break-words text-balance text-left text-2xl font-semibold leading-tight tracking-tight text-foreground sm:col-span-8 sm:col-start-1 sm:row-start-1 sm:text-5xl sm:leading-[1.02] lg:text-6xl">
+        I build and ship full-stack web products from architecture to production.
+      </h1>
+    </div>
+
+    <div class="min-w-0 space-y-3 text-left font-mono text-xs sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:mt-[4.5rem] sm:space-y-4 sm:text-right">
+      <p class="text-muted-foreground">Product Engineer</p>
+      <p class="hidden leading-relaxed text-tertiary sm:block">
+        TypeScript · Node.js · Go<br />
+        React · Next.js · Hono<br />
+        PostgreSQL · SQLite · Docker
+      </p>
+      <nav class="flex flex-wrap gap-x-5 sm:flex-col sm:items-end sm:gap-x-0" aria-label="Portfolio highlights">
+        <a href="#selected-work" class="inline-flex min-h-11 items-center text-foreground">
+          see selected work ↓
+        </a>
+        <a href="#writing" class="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
+          read latest writing ↓
+        </a>
+      </nav>
+    </div>
   </div>
-  <!-- <p class="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-xl">
-    {bio}
-  </p> -->
 </section>

@@ -74,7 +74,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 <Layout title={`${title} | ${author.name}`} description={data.description} image={image} schema={articleSchema} ogType="article">
   <div class="animate-enter">
     <div class="flex items-center justify-between mb-8">
-      <a href="/#selected-work" class="text-sm font-mono text-muted-foreground hover:text-foreground transition">
+      <a href="/work" class="text-sm font-mono text-muted-foreground hover:text-foreground transition">
         ← Work
       </a>
       <span class="text-sm font-mono text-tertiary">{data.period}</span>
@@ -166,7 +166,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 
     {/* Links */}
     <div class="flex items-center justify-between text-sm font-mono text-tertiary pt-6 border-t border-border">
-      <a href="/#selected-work" class="text-muted-foreground hover:text-foreground transition">← All work</a>
+      <a href="/work" class="text-muted-foreground hover:text-foreground transition">← All work</a>
       {data.url && (
         <a href={data.url} target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition">
           Visit site ↗

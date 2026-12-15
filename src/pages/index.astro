@@ -2,12 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import ProfileHeader from "../components/ProfileHeader.astro";
 import SelectedWork from "../components/SelectedWork.astro";
-import Capabilities from "../components/Capabilities.astro";
-import OpenSource from "../components/OpenSource.astro";
-import About from "../components/About.astro";
+import LatestWriting from "../components/LatestWriting.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
-import BlogHighlight from "../components/BlogHighlight.astro";
 import { getEntry, getCollection } from "astro:content";
 
 const profileEntry = await getEntry("profile", "main");
@@ -43,11 +40,8 @@ const schema = {
 
 <Layout title={`${name} | Portfolio`} description={description} schema={schema}>
   <ProfileHeader />
-  <About />
-  <Capabilities />
-  <SelectedWork />
-  <BlogHighlight />
-  <OpenSource />
+  <SelectedWork limit={3} />
+  <LatestWriting />
   <Contact />
   <Footer />
 </Layout>

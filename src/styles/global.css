@@ -16,7 +16,9 @@
   --color-muted-foreground: #525252;
   --color-border: #e5e5e5;
   --color-surface: #fafafa;
-  --color-tertiary: #737373;
+  /* Darkened from #737373 so 12px tertiary text clears WCAG AA 4.5:1 on
+     canvas (5.06:1) and muted (4.89:1) backgrounds. */
+  --color-tertiary: #6b6b6b;
 }
 
 :root.dark {
@@ -27,7 +29,9 @@
   --color-muted-foreground: #9e9e9e;
   --color-border: #262626;
   --color-surface: #171717;
-  --color-tertiary: #737373;
+  /* Lightened from #737373 (4.18:1, failed AA) so 12px tertiary text
+     clears 4.5:1 on canvas (5.73:1) and muted (5.34:1) in dark mode. */
+  --color-tertiary: #8a8a8a;
 }
 
 /* Tailwind v4 theme mapping */
@@ -44,6 +48,12 @@
 body {
   background-color: var(--color-canvas);
   color: var(--color-foreground);
+  /* Flush left, ragged right — the fundamental Swiss alignment. Every block
+     hugs the left edge of its grid column; nothing is centred or justified. */
+  text-align: left;
+  /* Long unbreakable strings (URLs, emails, long tokens) wrap instead of
+     pushing past their grid track and forcing a horizontal scrollbar. */
+  overflow-wrap: break-word;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

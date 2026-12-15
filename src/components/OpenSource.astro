@@ -2,36 +2,43 @@
 import { getCollection } from 'astro:content';
 
 const allProjects = await getCollection('projects');
+// Projects already featured as case studies in Selected Work (experience
+// entries with the same name) are listed there, not repeated here.
+const experienceNames = new Set(
+  (await getCollection('experience')).map(e => e.data.company)
+);
 const projects = allProjects
-  .filter(p => p.data.repo || p.data.live_url)
+  .filter(p => (p.data.repo || p.data.live_url) && !experienceNames.has(p.data.name))
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
-<section>
-  <div class="flex items-center justify-between text-xs font-mono text-tertiary uppercase tracking-wider mb-6">
-    <span>Open Source</span>
-    <span>Tooling & SDKs</span>
+<section id="open-source" class="text-left">
+  <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-xs text-tertiary sm:grid sm:grid-cols-12 sm:gap-x-8">
+    <span class="sm:col-span-8">open source</span>
+    <span class="sm:col-span-4 sm:text-right">tooling & SDKs</span>
   </div>
 
-  <div class="space-y-5">
+  <div class="space-y-6">
     {projects.map((project) => (
-      <div class="block">
-        <div class="flex items-baseline justify-between gap-4 mb-1">
-          <h3 class="text-sm font-medium text-foreground">{project.data.name}</h3>
-          <span class="text-xs font-mono text-tertiary">{project.data.technologies.slice(0, 2).join(' / ')}</span>
+      <article class="grid grid-cols-12 gap-x-6 gap-y-1 sm:gap-x-8">
+        <div class="order-2 col-span-12 min-w-0 sm:order-1 sm:col-span-8">
+          <h3 class="break-words text-base font-medium text-foreground sm:text-lg">
+            <a href={project.data.repo || project.data.live_url} target="_blank" rel="noopener noreferrer">{project.data.name}</a>
+          </h3>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {project.data.description}
+          </p>
         </div>
-        <p class="text-sm text-muted-foreground mb-2.5">
-          {project.data.description}
-        </p>
-        <div class="flex items-center gap-4">
-          {project.data.repo && (
-            <a href={project.data.repo} target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-tertiary hover:text-foreground transition-colors">GitHub ↗</a>
-          )}
-          {project.data.live_url && (
-            <a href={project.data.live_url} target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-tertiary hover:text-foreground transition-colors">Live Site ↗</a>
+
+        <div class="order-1 flex col-span-12 min-w-0 flex-wrap gap-x-3 font-mono text-xs sm:order-2 sm:col-span-4 sm:block sm:space-y-1 sm:pt-1 sm:text-right">
+          <p class="text-tertiary">{project.data.technologies.slice(0, 2).join(' / ')}</p>
+          {project.data.repo && project.data.live_url && (
+            <p>
+              <a href={project.data.live_url} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center text-tertiary transition-colors hover:text-foreground">live site ↗</a>
+            </p>
           )}
         </div>
-      </div>
+      </article>
     ))}
   </div>
 </section>

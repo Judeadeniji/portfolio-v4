@@ -1,0 +1,33 @@
+---
+import { getCollection } from "astro:content";
+
+// The writing pillar of the portfolio, given poster-like typographic weight:
+// titles only — no dates, descriptions, categories or read-times on the
+// homepage (that metadata lives on /blog). The latest piece is set large,
+// the second a step smaller; both sit on the same 12-column grid as the
+// hero and the work rows.
+const rawPosts = await getCollection("blog");
+const latestPosts = rawPosts
+  .filter(p => p.data.featured)
+  .sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf())
+  .slice(0, 2);
+---
+
+{latestPosts.length > 0 && (
+  <section id="writing" aria-label="Latest writing" class="text-left">
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-xs text-tertiary sm:grid sm:grid-cols-12 sm:gap-x-8">
+      <span class="sm:col-span-8">writing</span>
+      <a href="/blog" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4 sm:justify-self-end">
+        all writings →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-12 gap-x-6 gap-y-1 text-left sm:gap-x-8">
+      {latestPosts.map((post, i) => (
+        <a href={`/blog/${post.id}`} class:list={["col-span-12 block min-w-0 break-words font-medium leading-snug text-foreground", i === 0 ? "py-2 text-xl sm:col-span-9 sm:py-3 sm:text-4xl" : "py-2 text-lg sm:col-span-8 sm:text-2xl"]}>
+          {post.data.title}
+        </a>
+      ))}
+    </div>
+  </section>
+)}

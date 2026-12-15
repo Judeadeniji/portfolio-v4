@@ -1,0 +1,27 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SelectedWork from "../../components/SelectedWork.astro";
+import Contact from "../../components/Contact.astro";
+import Footer from "../../components/Footer.astro";
+import { getEntry } from "astro:content";
+
+const profileEntry = await getEntry("profile", "main");
+const name = profileEntry!.data.name;
+const description = `Selected work by ${name} — client and product work shipped from concept to production.`;
+---
+
+<Layout title={`${name} | Work`} description={description}>
+  <div class="animate-enter text-left">
+    <div class="grid grid-cols-12 gap-x-6 sm:gap-x-8">
+      <h1 class="col-span-8 min-w-0 break-words text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">selected work</h1>
+      <a href="/" class="col-span-4 inline-flex min-h-11 items-center font-mono text-sm text-muted-foreground transition hover:text-foreground sm:justify-self-end">← home</a>
+    </div>
+    <p class="mt-2 max-w-prose text-sm text-muted-foreground sm:text-base">
+      Client and product work, from concept to production.
+    </p>
+  </div>
+
+  <SelectedWork hideLabel />
+  <Contact />
+  <Footer />
+</Layout>

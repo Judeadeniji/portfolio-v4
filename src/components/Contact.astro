@@ -7,20 +7,20 @@ const { email } = profileData.contact;
 const calLink = profileData.contact.cal || "#";
 ---
 
-<section id="contact">
-  <div class="text-xs font-mono text-tertiary uppercase tracking-wider mb-6">Contact</div>
+<section id="contact" class="text-left">
+  <div class="mb-6 font-mono text-xs text-tertiary">contact</div>
 
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-    <div class="space-y-1">
-      <div class="text-base font-medium text-foreground">Need something built?</div>
-      <div class="text-sm text-muted-foreground">Let's discuss the requirements, technical approach, and what it would take to ship it.</div>
+  <div class="grid grid-cols-12 gap-x-6 gap-y-5 sm:gap-x-8">
+    <div class="col-span-12 min-w-0 space-y-2 sm:col-span-8">
+      <h2 class="break-words text-2xl font-semibold leading-tight tracking-tight text-foreground">Need something built?</h2>
+      <p class="max-w-prose text-sm text-muted-foreground sm:text-base">Let's discuss the requirements, technical approach, and what it would take to ship it.</p>
     </div>
-    <div class="flex items-center gap-3">
-      <a href={`mailto:${email}`} class="px-4 py-2 text-sm font-mono text-muted-foreground hover:text-foreground transition">
-        Email Me
+    <div class="col-span-12 flex min-w-0 gap-3 sm:col-span-4 sm:flex-col sm:items-end sm:pt-1">
+      <a href={`mailto:${email}`} class="inline-flex min-h-11 items-center break-words px-4 font-mono text-sm text-muted-foreground transition hover:text-foreground">
+        email me
       </a>
-      <a href={calLink} target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-foreground text-canvas text-sm font-mono font-medium transition hover:opacity-90">
-        Book Call ↗
+      <a href={calLink} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center bg-foreground px-4 font-mono text-sm font-medium text-canvas transition hover:opacity-90">
+        book call ↗
       </a>
     </div>
   </div>

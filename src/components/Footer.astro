@@ -11,13 +11,13 @@ const twitterUrl = `https://x.com/${twitterHandle}`;
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="text-sm font-mono text-tertiary pt-8">
-  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-    <span>© {currentYear} {name}</span>
-    <div class="flex items-center gap-4">
-      <a href={twitterUrl} target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition">Twitter</a>
-      <a href={github} target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition">GitHub</a>
-      <a href={`mailto:${email}`} class="hover:text-foreground transition">{email}</a>
+<footer class="pt-4 text-left font-mono text-xs text-tertiary">
+  <div class="flex flex-col gap-y-3 sm:grid sm:grid-cols-12 sm:items-center sm:gap-x-8">
+    <span class="min-w-0 sm:col-span-8">© {currentYear} {name}</span>
+    <div class="flex min-w-0 flex-wrap items-center gap-x-4 sm:col-span-4 sm:justify-end">
+      <a href={twitterUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center transition hover:text-foreground">Twitter</a>
+      <a href={github} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center transition hover:text-foreground">GitHub</a>
+      <a href={`mailto:${email}`} class="inline-flex min-h-11 max-w-full items-center break-words transition hover:text-foreground">{email}</a>
     </div>
   </div>
 </footer>
