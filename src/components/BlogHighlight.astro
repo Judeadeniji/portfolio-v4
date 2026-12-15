@@ -2,11 +2,13 @@
 import { getCollection } from "astro:content";
 
 const rawPosts = await getCollection("blog");
-const posts = [...rawPosts].sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
+const featuredPosts = rawPosts
+  .filter(p => p.data.featured)
+  .sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
 
-const latestPost = posts[0];
+const latestFeatured = featuredPosts[0];
 
-if (!latestPost) return null;
+if (!latestFeatured) return null;
 
 const formatDate = (date: Date) => date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 const estimateReadTime = (body: string) => {
@@ -21,19 +23,19 @@ const estimateReadTime = (body: string) => {
     <a href="/blog" class="hover:text-foreground transition-colors">View all →</a>
   </div>
 
-  <a href={`/blog/${latestPost.id}`} class="block group">
+  <a href={`/blog/${latestFeatured.id}`} class="block group">
     <div class="flex items-baseline justify-between gap-4 mb-1">
-      <h2 class="text-base font-medium text-foreground">{latestPost.data.title}</h2>
-      <span class="text-xs font-mono text-tertiary shrink-0">{formatDate(new Date(latestPost.data.date))}</span>
+      <h2 class="text-base font-medium text-foreground">{latestFeatured.data.title}</h2>
+      <span class="text-xs font-mono text-tertiary shrink-0">{formatDate(new Date(latestFeatured.data.date))}</span>
     </div>
 
-    <p class="text-sm text-muted-foreground leading-relaxed mb-3">{latestPost.data.description}</p>
+    <p class="text-sm text-muted-foreground leading-relaxed mb-3">{latestFeatured.data.description}</p>
 
     <div class="flex items-center gap-4">
       <span class="text-xs font-mono text-tertiary group-hover:text-foreground transition-colors">Read article →</span>
-      <span class="text-xs font-mono text-tertiary">{estimateReadTime(latestPost.body || '')} min read</span>
+      <span class="text-xs font-mono text-tertiary">{estimateReadTime(latestFeatured.body || '')} min read</span>
       <span class="text-xs font-mono text-tertiary">·</span>
-      <span class="text-xs font-mono text-tertiary">{latestPost.data.category}</span>
+      <span class="text-xs font-mono text-tertiary">{latestFeatured.data.category}</span>
     </div>
   </a>
 </section>
