@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-    <rect width="128" height="128" rx="28" fill="#09090b" />
-    <g stroke="#22c55e" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <polyline points="34,36 74,64 34,92" />
-        <line x1="82" y1="92" x2="114" y2="92" />
-    </g>
+  <style>
+    .field { fill: #1c1917; }
+    .glyph { fill: #fafaf9; }
+    @media (prefers-color-scheme: dark) {
+      .field { fill: #fafaf9; }
+      .glyph { fill: #1c1917; }
+    }
+  </style>
+  <rect class="field" width="128" height="128"/>
+  <rect class="glyph" x="26" y="26" width="20" height="76"/>
+  <rect class="glyph" x="26" y="26" width="66" height="20"/>
+  <rect class="glyph" x="26" y="54" width="44" height="18"/>
+  <rect class="glyph" x="72" y="82" width="20" height="20"/>
 </svg>
