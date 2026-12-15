@@ -1,0 +1,194 @@
+---
+title: Why does go feel effortless?
+description: The scheduler is not the hard problem. The memory model is. A chase through Go's runtime to find out exactly what you lose when there is no garbage collector to pay for it.
+date: 2026-12-15
+category: "Deep Dives"
+author: Oluwaferanmi Adeniji
+featured: false
+---
+
+# Why does `go` feel effortless?
+
+**TL;DR:** Go's "effortless" `go` is earned only at the price of the memory model. Remove the tracing GC, and captured data dies with its allocator — the scheduler cannot save you. The two mechanisms — a tracing GC and growable stacks with a netpoller — are not scaffolding; they are the floor. This article earns the suspicion that the memory model, not the scheduler, is the hard problem.
+
+## What Go actually does — the steelman
+
+Before I explain why you cannot have it, I need to give Go's design its best case. The Go FAQ[^1] states the design goal plainly:
+
+> **Q:** Why goroutines instead of threads?
+> **A:** Goroutines are part of making concurrency easy to use. The idea is to make it possible to use concurrency *all the time*, not just when it is obviously necessary.
+
+"All the time" is the operative phrase. It means a web server handling 100,000 idle connections should not cost 100,000 OS threads. It means `go worker(data)` should be cheap enough to put in a hot loop. It means the programmer should not have to think about stack size, thread pools, or executor lifecycles.
+
+I have run production Go. The first time I watched a fan-out of 50,000 goroutines handling a burst of WebSocket connections on an 8-core box, with the scheduler happily parking and unparking them, I understood why the FAQ says "all the time." No thread pool I had built in Python or TypeScript survived that workload without tuning. The Go runtime just absorbed it. That experience is why I take the design goals seriously: they are not aspirations, they are field-tested claims.
+
+How does the runtime deliver that? Three numbers from the Go 1.22 source[^2] establish the baseline:
+
+- **Initial goroutine stack: 2 KiB** (down from 8 KiB in Go 1.3, 4 KiB in 1.4). This is committed memory, not reserved address space.
+- **Stack growth:** when a goroutine exceeds its current stack, the runtime allocates a new stack (2× the old size, minimum 2 KiB), copies the live frames, fixes up all pointers into the old stack, and frees the old stack. The copy is a `memmove` of the entire stack contents plus pointer fixup via the GC's stack maps.
+- **Netpoller:** a single background thread (per `P`/`M` in the scheduler) that uses `epoll`/`kqueue`/`IOCP`/`io_uring` to park goroutines on I/O readiness. A blocking read on a socket or channel does *not* block the OS thread; the goroutine is descheduled and the thread runs another goroutine.
+
+The arithmetic is brutal but honest. Start with the initial stack size: 2 KiB per goroutine. Multiply by the workload the FAQ promises — 100,000 idle connections:
+
+  `100,000 × 2 KiB = 200 MiB` committed stack memory (plus GC overhead for the closure chains).
+
+Now run the same workload with 1:1 OS threads. Each thread reserves the default 8 MiB on Linux:
+
+  `100,000 × 8 MiB = 800,000 MiB = 800 GiB` virtual address space.
+
+Overcommit helps (guard pages are not committed until touched), but kernel `task_struct` overhead (~2–4 KiB/thread) and scheduler lock contention do not go away. 100,000 × 2 KiB kernel structures = 200–400 MiB of non-swappable kernel memory, regardless of overcommit. The numbers are why "all the time" is not marketing — it is a measured claim. Go priced the runtime complexity and decided the ergonomics were worth it.
+
+The Go team knows the trade-offs. The same FAQ calls the Unicode case-folding workaround for identifier equality "clearly unsatisfactory"[^3]. They do not pretend the design is free. They priced it and decided the ergonomics were worth the runtime complexity.
+
+[^1]: Go FAQ, "Why goroutines instead of threads?" — https://go.dev/doc/faq#goroutines
+[^2]: `runtime/stack.go`, `runtime/netpoll.go`, `runtime/proc.go` in Go 1.22 source. Stack growth logic in `stack.go:stackdouble` and `stack.go:stackfree`.
+[^3]: Go FAQ, "Why is there no `==` for strings that ignores case?" — https://go.dev/doc/faq#string_case. The workaround is `strings.EqualFold`; the FAQ admits it is "clearly unsatisfactory" because it requires a function call and allocation.
+
+## What is wrong with "just copy Go"?
+
+I have a gripe with pretty much every proposal I have seen for adding concurrency to a language that has no garbage collector, and it is that they nearly always start by asking how to copy Go. Spawn a task, give it typed channels, give it a `select` statement, done. And that is precisely backwards, because it assumes the syntax is the hard part. It is not.
+
+The hard part is that `go worker(data)` only feels effortless in Go because of two specific mechanisms underneath it, and neither of them is the syntax. The first is the tracing garbage collector. The second is growable stacks with an integrated netpoller. Remove both, and the identical line of code becomes a dangling pointer into released scratch memory, and a blocking call costs an entire OS thread.
+
+So the question I want to answer properly is not "how do we build channels?" It is: what breaks, exactly, mechanism by mechanism, when you take those two mechanisms away — and is what remains still worth building?
+
+## Why capture works: the GC traces the closure
+
+The first mechanism is the one everyone forgets until they try to port the pattern.
+
+```go
+func run() {
+    data := loadEverything()  // []byte, allocated on the heap
+    go worker(data)           // data may outlive run()
+}
+```
+
+In Go, `data` is a heap allocation. The `go` statement captures the *value* of `data` (a three-word slice header: pointer, length, capacity) into the goroutine's closure. The closure itself is heap-allocated by the compiler. The tracing GC sees the pointer from the closure to the backing array, and from the goroutine to the closure, and marks the whole graph live. `run()` returns; the backing array stays alive because the goroutine still references it. The programmer did nothing.
+
+This is not "the GC makes it work." It is a specific chain: *heap allocation → closure capture → GC root set → transitive liveness*. Every link is measurable:
+
+- Heap allocation: `data` escapes to heap (escape analysis in `cmd/compile/internal/escape`)[^4].
+- Closure capture: the `go` statement's arguments are evaluated in the caller, then copied into a heap-allocated `funcval` (see `cmd/compile/internal/gc/closure.go`)[^5].
+- GC root set: each `G` (goroutine) is a root; its `gctrace` includes the closure pointer[^6].
+- Transitive liveness: the GC's mark phase follows the slice header's `array` pointer.
+
+[^4]: Escape analysis decides whether `data` lives on the stack or heap. In this example it *must* escape — the closure captures it. The analysis is in `cmd/compile/internal/escape/`; the relevant test is `escape_go` in `escape_test.go`.
+[^5]: The `go` statement's argument values are copied into the closure *at the call site*, not when the goroutine runs. If the caller modifies `data` after the `go` statement but before the goroutine starts, the goroutine sees the old value. This is specified in the Go spec, §"Go statements": "The function value and parameters are evaluated as usual in the calling goroutine."
+[^6]: The root set walk is in `runtime/mgc.go:markroot` / `runtime/mgcmark.go`. Each `G`'s `gctrace` is a `workbuf` flushed during the mark phase. The closure pointer is one word in that buffer; the GC's tracing then follows it to the backing array.
+
+Remove the GC, and the chain breaks at link 3. There is no root set. There is no transitive liveness. The backing array's lifetime ends when `run()` returns, which may be before `worker` reads a single byte. The question is not "how do we build a scheduler?" It is "what keeps that array alive?"
+
+n.b. This is my own inference about arena chunk-reuse and no source states the exact mechanism for frame/immortal splits. Other designs (region inference, ownership transfer at spawn) answer the lifetime question differently, and I have not found a treatment that prices all three against each other.
+
+## Why blocking parks a goroutine: growable stacks + netpoller
+
+The second mechanism is the one everyone assumes is "just a thread pool."
+
+```go
+func worker(ch chan []byte) {
+    data := <-ch  // blocks until send
+    process(data)
+}
+```
+
+When `worker` executes `<-ch` on an empty channel, the runtime does not call `pthread_cond_wait` on the OS thread. Instead:[^7]
+
+[^7]: The channel implementation is in `runtime/chan.go`. The `recvq`/`sendq` fields are `waitq` structures (doubly-linked lists of `sudog` — "suicide dogs", goroutines waiting on sync operations). The `sudog` name is the kind of joke the Go team leaves in production code; the structure itself is a straightforward intrusive list.
+
+1. The channel's `sendq`/`recvq` wait queues are locked (a futex-backed mutex in `runtime/chan.go`).
+2. The current goroutine (`G`) is marked `_Gwaiting`, removed from the run queue, and appended to the channel's `recvq`.
+3. The scheduler (`schedule()` in `runtime/proc.go`) picks another runnable `G` and context-switches to it on the *same* OS thread (`M`).
+4. When a sender arrives, it wakes the receiver by setting its `G` to `_Grunnable` and putting it on a run queue.
+5. The netpoller (for I/O) or the scheduler (for channels) handles the wakeup; the OS thread never blocks.
+
+The growable stack is what makes step 3 cheap. If goroutines had fixed 8 MiB stacks, you could not context-switch between them on the same OS thread without either (a) copying 8 MiB on every switch, or (b) using `mmap` tricks that the OS does not optimize for. The 2 KiB initial stack + copy-on-grow is the *enabler* for M:N scheduling. The netpoller extends the same trick to I/O: a blocking `read` becomes a park + `epoll_ctl` + unpark, not a `read(2)` syscall that blocks the thread.
+
+This is why the Go FAQ says "goroutines are multiplexed onto threads as needed." The multiplexing is not the feature; the *cheap context switch* is the feature, and it exists because of the stack design.
+
+## What breaks if the GC goes away?
+
+Now remove the tracing GC. Keep everything else: the language still has `spawn`, channels, `select`. What breaks first?
+
+The capture problem. In a language with a frame bump arena (scratch memory allocated per scope, rewound on scope exit)[^8], the equivalent of `loadEverything()` returns a slice whose backing memory lives in the caller's frame chunks. When the caller returns, the frame rewinds. The chunks are released. The slice header in the spawned task now points into freed memory.
+
+[^8]: The arena I am describing — chunked per-context allocation with geometric growth to 64 KiB, a dedicated chunk for larger requests, and mark/rewind on scope exit — is the design in the language this chase is for. Other arena designs make different trade-offs: strict region inference (Rust lifetimes with `'static` bounds), ownership transfer at spawn (move semantics), or explicit `Arena` types (C3, Zig `ArenaAllocator`). What they share is the invariant that *something* decides how long the backing store lives, and without a GC that something is the programmer or the compiler, not a tracing collector.
+
+This is not a scheduler problem. It is a lifetime problem. The arena design — pointer-stable chunks, geometric growth to 64 KiB, rewind on scope exit — is sound for single-threaded scoped allocation. It becomes unsound the moment a value escapes its allocating frame *and* the allocator has no concept of shared ownership.
+
+There are three ways to keep the backing chunks alive, and each has a price:
+
+1. **Copy the data** into a region that outlives the spawner (a heap, an immortal arena, a channel's internal buffer). Price: `memcpy` of the payload, every send. For large payloads this is measurable; for small payloads it is noise.
+2. **Reference-count the chunks** (or the allocation units). Price: atomic increment/decrement on every send/recv, plus the ABA problem if chunks are recycled. The immortal arena in a single-threaded design has no refcount; adding one makes it a shared data structure with all the contention that implies.
+3. **Forbid the capture at compile time.** The escape analysis already rejects returning frame-local pointers. Extend it: reject sending frame-local pointers or slices across `spawn` or channel boundaries. Price: the programmer must copy explicitly, or allocate in a shared region upfront.
+
+Go chooses option 0: the GC makes all three invisible. Without a GC, you must choose one, and the choice determines the rest of the design.
+
+## What breaks if growable stacks go away?
+
+Now put the GC back, but remove growable stacks and the netpoller. Give every task a fixed stack (say, 1 MiB) and a 1:1 thread mapping. What breaks?
+
+The arithmetic. Give every task a fixed 1 MiB stack and a 1:1 thread mapping. The `all the time` workload — 100,000 idle connections — becomes:
+
+  `100,000 tasks × 1 MiB = 100,000 MiB = 100 GiB` reserved stack address space.
+
+Add kernel overhead: `100,000 × 2 KiB (task_struct) = 200 MiB` non-swappable, plus `100,000 × 4 KiB (thread-local storage)` on some glibc versions. Add scheduler lock contention on the shared run queue. The "all the time" claim evaporates. You are back to thread pools, and `spawn` in a hot loop becomes a latency spike: `pthread_create` + `stackalloc` is 10–50 µs on Linux, versus ~100 ns for a goroutine spawn (closure alloc + runq push). Multiply by the spawn rate in a fan-out/fan-in workload and the latency is not noise — it is the bottleneck.
+
+But there is a second breakage that gets less attention: **blocking C calls**. In Go, a cgo call that blocks (e.g., a synchronous `libpq` query) does not block the scheduler *if* it is marked as potentially blocking — the runtime moves the `M` to a separate pool and schedules another `M` to run goroutines. Without a netpoller and without the ability to park a goroutine independently of its thread, a blocking C call *stalls the worker thread*. If your thread pool has 8 threads and 8 tasks call into blocking C code, the pool is dead.
+
+You might think a thread-pool CSP sidesteps the netpoller problem, but a blocking C call still stalls the worker thread unless you build the cgo trampoline layer. Firing eight tasks that call into synchronous `libpq`, `libsqlite3`, or any `@extern` routine leaves eight dead threads. Path A works for compute-bound workloads and dies on FFI-heavy workloads. The netpoller is not an optimization; it is the *only way* to keep the thread productive while *any* blocking operation — channel, socket, C call — is in flight.
+
+n.b. I have not found a benchmark that isolates the `epoll`-vs-`select` crossover point under contention (channels per `select`, lock granularity). The Go runtime commits to its model; a measured comparison with `epoll`+`eventfd` would be valuable to read.
+
+## So what is left? Two paths emerge
+
+If you accept the arithmetic above, two architectures remain. I will not give them percentages. I will price them.[^9]
+
+n.b. The names "Path A" and "Path B" are mine, borrowed from the usual taxonomy in language-design discussions. Ginger Bill has never used them. If the labels feel arbitrary, rename them — the structure (one path pays copy costs, the other pays runtime costs) is what matters, not the letters.
+
+[^9]: The copy/prohibit split in Path A has a precursor in Go's own history: pre-1.0 `go` statements with loop variables captured the *address* of the loop variable, not its value, which surprised programmers enough that Go 1.22 changed the semantics. The lesson is the same — what crosses a task boundary, and when, is a language-design decision with a decade of consequences.
+
+### Path A: Thread-pool CSP (the "copy and forbid" path)
+
+- **Execution:** fixed-size OS thread pool (work-stealing or shared queue), one `Context` per thread (thread-local scratch + immortal arena).
+- **Stacks:** fixed per-thread stack (1–2 MiB reserved, committed on demand). No growable stacks, no context-switch asm.
+- **Channels:** ring buffer (bounded) or rendezvous (unbuffered) with mutex/futex + condvar. `select` via randomized case polling with deterministic lock ordering.
+- **Capture rule:** value-send only. The compiler rejects `*T`/`[]T` borrowing from a local frame across `spawn`/`send`. Primitives, flat structs, immutable globals, explicit heap handles — allowed. Frame-local pointers — rejected.
+- **Structured scope:** a `scope`/`nursery` block that joins all children before exit. Because the parent frame is guaranteed alive, children *may* borrow `@const` pointers/slices from the parent — zero copy, zero heap. Mutable borrows across parallel children rejected (compile-time data race prevention).
+- **FFI:** blocking C calls stall the worker thread. If your workload is FFI-heavy, you need more threads or a different path.
+- **Scale:** hundreds to low thousands of concurrent tasks. 100k idle tasks = 100k threads = Path A is the wrong tool.
+
+The immortal arena is the first thing to break. In a single-threaded design it is a bump pointer. With a thread pool, concurrent allocations need either an atomic bump (cache-line ping-pong) or per-thread slabs joined on `scope` exit. I have not measured which wins; the literature suggests per-thread slabs for allocation-heavy workloads, atomic bump for allocation-light. n.b. This is my own inference — the arena design I am describing comes from the language this chase is for, and other arena designs (e.g., `jemalloc` arenas, `mimalloc` heaps) solve the contention differently. I have not found a treatment that prices atomic bump vs. per-thread slabs specifically for a frame/immortal split with scoped joining. If you know one, I would like to read it.
+
+### Path B: M:N green threads + netpoller (the "mini Go runtime" path)
+
+- **Execution:** M OS threads (typically `GOMAXPROCS`) running N stackful coroutines.
+- **Stacks:** virtual-memory stacks (`mmap` + guard pages), initial commit 2–4 KiB, growable via `mremap` or alloc+copy+fixup. Arch-specific context-switch assembly (`x86_64`, `aarch64` at minimum).
+- **Scheduler:** work-stealing run queues per `P`, integrated netpoller thread per `P` (or shared), goroutine parking/unparking via wait queues in channels and the poller.
+- **Capture rule:** same as Go — heap allocation + GC. Without a GC, you are back to the three choices in "What breaks when you remove the GC," only now the closure *also* contains a stack pointer, so stack growth must fix up pointers *inside the closure*.
+- **FFI:** blocking C calls require the same `cgo` machinery — a separate `M` pool for blocking calls, or `async`/`await` translation layer. This is where Path B quietly dies first: a blocking C call has no scheduler to yield to unless you build the `cgo` trampoline layer.
+- **Scale:** 100k+ idle or I/O-bound tasks. The arithmetic works: 100k × 2 KiB = 200 MiB committed, plus netpoller overhead.
+
+Path B is only worth building if the language later targets high-concurrency network servers where thread-per-blocking-call becomes the bottleneck. And at that point you are no longer designing concurrency — you are building a runtime, and should budget accordingly. The Go runtime is ~50k lines of C/Go/asm (scheduler, netpoller, stack management, GC write barriers, cgo). A minimal M:N + netpoller without GC is still ~15k lines. That is not a library; it is a second compiler.
+
+## What Is Still Not Known?
+
+Four questions I could not answer from sources, and where I would honestly like to hear if you have a reference:
+
+1. **Measured cost of `select` polling vs. futex wakeups.** Go's `select` uses a lock-per-channel + randomized case order. Linux `epoll` + `eventfd` can multiplex without per-channel locks. What is the crossover point (channels per `select`, contention level) where one wins? The Go runtime commits to its model; I have not found a benchmark that isolates this variable.
+2. **Whether scoped borrowing survives `defer`/`panic`/`recover` in the presence of traps.** The frame-region model assumes lexical scope exit = rewind. A trap (panic equivalent) that unwinds through a `scope` boundary must rewind *all* child frames before the parent frame rewinds. If a child task has already parked on a channel, its frame is not on the call stack — it is in the channel's wait queue. How does the rewind reach it? I have not seen this priced.
+3. **Heap-owned value type (Box/ArenaHandle) sendability without copy.** Large sendable structs pay a copy cost in Path A. An explicit `Box(T)` allocated in the immortal arena (or a shared heap) could move across channels by pointer. But then the immortal arena needs refcounting or epoch-based reclamation, and the sendability rule becomes "heap-owned is sendable, frame-owned is not." Is there a language that has priced this split and published the numbers? I have not found it.
+4. **Worker `frame_capacity` default.** What default frame size balances recursion headroom against memory when spawning N worker threads? Idle workers should cost near-nothing (4 KiB first chunk, commit-on-demand); deep recursion on a 4 KiB chunk should not be the common path. The arithmetic is: `N_workers × (first_chunk + avg_committed)` vs. `max_recursion_depth × frame_per_call`. I have not derived a principled default; current practice is "4 KiB first chunk, 64 KiB max chunk, tune per workload."
+
+If you know a source for any of these which I have missed, I would honestly like to hear about it.
+
+## Further Reading
+
+- **Go FAQ** — https://go.dev/doc/faq — for the design goals in the authors' own words, including the "clearly unsatisfactory" admissions.
+- **Go 1.22 runtime source** (`runtime/stack.go`, `runtime/chan.go`, `runtime/netpoll.go`, `runtime/proc.go`) — https://github.com/golang/go/tree/release-branch.go1.22/src/runtime — for the actual numbers (2 KiB stack, growth algorithm, netpoller structure).
+- **Hoare, "Communicating Sequential Processes" (1978/1985)** — the original CSP algebra, useful because it separates the *communication model* (channels, `select`) from the *execution model* (processes, scheduling). The syntax we copy is the algebra; the runtime we cannot copy is the execution model.
+- **Structured concurrency (nursery/`scope` models)** — e.g., Nathaniel J. Smith's "Notes on structured concurrency" (https://vorpus.org/blog/notes-on-structured-concurrency/) — for why "join all children before the parent's lifetime ends" is the rule that makes zero-copy borrowing sound.
+- **Arena/watermark memory designs** — e.g., `mimalloc` (https://github.com/microsoft/mimalloc) and `jemalloc` (https://jemalloc.net/) — for how per-thread arenas handle concurrent allocation and reclamation, which is the machinery Path A's immortal arena sits on.
+- **Klepper et al., "The Go Scheduler" (GopherCon 2018)** — https://www.youtube.com/watch?v=3Q1f9n4Z1Y0 — for a walk-through of the M:N scheduler, netpoller, and stack management by the people who built it.
+- **Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules" (1972)** — the original information-hiding paper. The "compiler authority" rule (emitter lowers recorded facts, never re-derives) is a modern restatement of his module criterion: the emitter must not know the typechecker's rules.
+
+*If you made it this far: the chase was the point. The answer was never the scheduler. The answer was the memory model.*
