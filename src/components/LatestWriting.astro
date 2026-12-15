@@ -1,11 +1,11 @@
 ---
 import { getCollection } from "astro:content";
+import { categoryHref } from "../lib/categories";
 
 // The writing pillar of the portfolio, given poster-like typographic weight:
-// titles only — no dates, descriptions, categories or read-times on the
-// homepage (that metadata lives on /blog). The latest piece is set large,
-// the second a step smaller; both sit on the same 12-column grid as the
-// hero and the work rows.
+// titles set large on the same 12-column grid as the hero and the work rows.
+// Each title carries one small mono line — its category, linked — so the
+// writing can be entered by subject from the homepage as well as by title.
 const rawPosts = await getCollection("blog");
 const latestPosts = rawPosts
   .filter(p => p.data.featured)
@@ -15,18 +15,23 @@ const latestPosts = rawPosts
 
 {latestPosts.length > 0 && (
   <section id="writing" aria-label="Latest writing" class="text-left">
-    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss">
-      <span class="sm:col-span-8">writing</span>
-      <a href="/blog" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4 sm:justify-self-end">
+    <div class="mb-6 flex flex-wrap items-baseline gap-x-6 font-sans text-caption font-medium uppercase text-muted-foreground sm:grid sm:grid-swiss">
+      <span class="flex items-center gap-2 sm:col-span-8"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span><span>writing</span></span>
+      <a href="/blog" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4">
         all writings →
       </a>
     </div>
 
-    <div class="grid grid-swiss gap-y-1 text-left">
+    <div class="grid grid-swiss gap-y-4 text-left">
       {latestPosts.map((post, i) => (
-        <a href={`/blog/${post.id}`} class:list={["col-span-12 block min-w-0 break-words font-medium text-foreground", i === 0 ? "py-2 text-heading sm:col-span-9 sm:py-3 sm:text-title" : "py-2 text-heading sm:col-span-8"]}>
-          {post.data.title}
-        </a>
+        <div class:list={["col-span-12 min-w-0 sm:col-span-9", i === 1 && "sm:col-span-8"]}>
+          <a href={`/blog/${post.id}`} class:list={["block min-w-0 break-words font-light text-foreground", i === 0 ? "py-2 text-heading sm:py-3 sm:text-title" : "py-2 text-heading"]}>
+            {post.data.title}
+          </a>
+          <p class="font-mono text-caption leading-relaxed text-tertiary">
+            <a href={categoryHref(post.data.category)} class="inline-flex min-h-6 items-center transition-colors hover:text-foreground" aria-label={`more writing in ${post.data.category}`}>{post.data.category} →</a>
+          </p>
+        </div>
       ))}
     </div>
   </section>

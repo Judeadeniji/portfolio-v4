@@ -1,6 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 import { markdownToHtml } from "satteri";
+import { Image } from "astro:assets";
+import { projectPlate } from "../lib/images";
 
 interface Props {
   /** Show only the first N entries (by `order`). Omit to show all. */
@@ -22,46 +24,83 @@ const projects = visibleExperience.map(e => ({
   role: e.data.role,
   description: markdownToHtml(e.data.description).html,
   url: e.data.url,
+  image: e.data.images?.[0],
+  plate: projectPlate(e.id),
 }));
+
+const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif}');
 ---
 
 <section id="selected-work" class="text-left">
   {!hideLabel && (
-    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss">
-      <span class="sm:col-span-8">selected work</span>
+    <div class="mb-6 flex flex-wrap items-baseline gap-x-6 font-sans text-caption font-medium uppercase text-muted-foreground sm:grid sm:grid-swiss">
+      <span class="flex items-center gap-2 sm:col-span-8"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span><span>selected work</span></span>
       {hasMore && (
-        <a href="/work" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4 sm:justify-self-end">view all →</a>
+        <a href="/work" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-4">view all →</a>
       )}
     </div>
   )}
 
-  <div class="space-y-8">
-    {projects.map((project) => (
-      <article class="grid grid-swiss gap-y-2 text-left">
+  <div class="space-y-12">
+    {projects.map((project, i) => {
+      const localImage = project.image ? imageGlob[`/src/assets/${project.image}`] : undefined;
+      return (
+      <article class="grid grid-swiss gap-y-3 text-left">
         <div class="order-2 col-span-12 min-w-0 sm:order-1 sm:col-span-8">
           {/* The title is the typographic element and the link — no competing
               "read case study" row underneath. */}
-          <h2 class="break-words text-heading font-medium text-foreground">
+          <h2 class="break-words text-heading font-light text-foreground">
             <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`}>{project.name}</a>
           </h2>
 
-          <div class="mt-2 max-w-prose text-body leading-relaxed text-muted-foreground transition-colors prose prose-zinc prose-sm prose-p:my-0 dark:prose-invert" set:html={project.description}>
+          <div class="mt-2 max-w-[60ch] text-body leading-relaxed text-muted-foreground transition-colors prose prose-zinc prose-sm prose-p:my-0 dark:prose-invert" set:html={project.description}>
           </div>
         </div>
 
-        {/* Meta column on the same 12-column grid as the hero: role, period
-            and the live-site link as tiny mono text in columns 9–12 on
-            desktop; one compact line above the title on mobile. */}
-        <div class="order-1 flex col-span-12 min-w-0 flex-wrap gap-x-3 font-mono text-caption sm:order-2 sm:col-span-4 sm:block sm:space-y-1 sm:pt-2 sm:text-right">
-          <p class="text-muted-foreground">{project.role}</p>
-          <p class="text-tertiary">{project.period}</p>
-          {project.url && (
-            <p>
-              <a href={project.url} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center text-tertiary transition-colors hover:text-foreground">visit live site ↗</a>
-            </p>
-          )}
+        {/* Meta on the same row as the title, as one flowing line rather than
+            a stack of short lines: it spans its four columns and its rag ends
+            near the right margin, so the row reads as full width. */}
+        <div class="order-1 col-span-12 min-w-0 font-mono text-caption sm:order-2 sm:col-span-4 sm:pt-2">
+          <p class="leading-relaxed">
+            <span class="text-muted-foreground">{project.role}</span>
+            <span class="text-tertiary"> · {project.period}</span>
+            {project.url && (
+              <span class="text-tertiary">
+                {" · "}
+                <a href={project.url} target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-foreground">live site ↗</a>
+              </span>
+            )}
+          </p>
         </div>
+
+        {/* The work as a picture, full measure: a product screenshot where
+            one exists, a photographic plate where it does not. The caption
+            says which, in mono, under the frame. */}
+        {(localImage || project.plate) && (
+          <figure class="order-3 col-span-12 min-w-0">
+            {localImage ? (
+              <div class="overflow-hidden border border-border bg-muted">
+                <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`} class="block">
+                  <Image src={localImage()} alt={`${project.name} interface`} class="h-auto w-full" />
+                </a>
+              </div>
+            ) : project.plate && (
+              <div class="overflow-hidden border border-border bg-muted aspect-[4/3] sm:aspect-[21/9]">
+                <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`} class="block h-full">
+                  <img src={project.plate.src} alt={project.plate.alt} loading="lazy" decoding="async" width="2000" height="1333" class="photo-mono h-full w-full object-cover" />
+                </a>
+              </div>
+            )}
+            <figcaption class="mt-2 grid grid-swiss gap-y-1 font-mono text-caption leading-relaxed text-tertiary">
+              <span class="col-span-12 sm:col-span-8">fig. {String(i + 1).padStart(2, "0")} — {localImage ? `${project.name} interface` : project.plate?.caption}</span>
+              {!localImage && project.plate?.credit && (
+                <span class="col-span-12 sm:col-span-4 sm:col-start-9">{project.plate.credit}</span>
+              )}
+            </figcaption>
+          </figure>
+        )}
       </article>
-    ))}
+      );
+    })}
   </div>
 </section>

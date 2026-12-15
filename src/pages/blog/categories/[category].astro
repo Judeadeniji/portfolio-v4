@@ -1,14 +1,18 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import PageMasthead from '../../../components/PageMasthead.astro';
+import PostRow from '../../../components/PostRow.astro';
 import { getCollection } from "astro:content";
 import Footer from '../../../components/Footer.astro';
+import { categorySlug } from "../../../lib/categories";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
-  const categories = Array.from(new Set(posts.map(p => p.data.category).filter(Boolean)));
+  const sorted = [...posts].sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
+  const categories = Array.from(new Set(sorted.map(p => p.data.category).filter(Boolean)));
   return categories.map(cat => ({
-    params: { category: cat.toLowerCase() },
-    props: { cat, posts: posts.filter(p => p.data.category === cat) }
+    params: { category: categorySlug(cat) },
+    props: { cat, posts: sorted.filter(p => p.data.category === cat) }
   }));
 }
 
@@ -38,27 +42,15 @@ const schema = {
 
 <Layout title={`${cat} Posts | Blog`} description={`Explore all blog posts in the ${cat} category.`}>
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-  
-  <div class="animate-enter">
-    <div class="mb-8">
-      <div class="flex items-center justify-between mb-2">
-        <h1 class="text-title font-semibold text-foreground">{cat}</h1>
-        <a href="/blog" class="text-sm font-mono text-muted-foreground hover:text-foreground transition">← Back</a>
-      </div>
-      <p class="text-sm text-muted-foreground">{posts.length} posts in this category.</p>
-    </div>
 
-    <div class="space-y-6">
-      {posts.map(post => (
-        <a href={`/blog/${post.id}`} class="block">
-          <div class="flex items-baseline justify-between gap-4 mb-1">
-            <h2 class="text-base font-medium text-foreground">{post.data.title}</h2>
-            <span class="text-xs font-mono text-tertiary shrink-0">{new Date(post.data.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-          </div>
-          <p class="text-sm text-muted-foreground leading-relaxed mb-1">{post.data.description}</p>
-        </a>
-      ))}
-    </div>
+  <PageMasthead
+    title={cat}
+    meta={[`${String(posts.length).padStart(2, "0")} ${posts.length === 1 ? "post" : "posts"}`]}
+    back={{ href: "/blog/categories", label: "categories" }}
+  />
+
+  <div class="animate-enter space-y-8">
+    {posts.map((post, i) => <PostRow post={post} index={i} />)}
   </div>
 
   <Footer />

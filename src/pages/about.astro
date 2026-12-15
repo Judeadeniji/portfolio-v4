@@ -5,6 +5,7 @@ import Capabilities from "../components/Capabilities.astro";
 import OpenSource from "../components/OpenSource.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
+import PageMasthead from "../components/PageMasthead.astro";
 import { getEntry } from "astro:content";
 
 const profileEntry = await getEntry("profile", "main");
@@ -13,7 +14,12 @@ const description = profileEntry!.data.bio.split('\n')[0].replace(/<[^>]*>?/gm, 
 ---
 
 <Layout title={`${name} | About`} description={description}>
-  <h1 class="sr-only">About {name}</h1>
+  <PageMasthead
+    title="about"
+    meta={["Product Engineer", "available for work"]}
+    back={{ href: "/", label: "home" }}
+  />
+
   <About />
   <Capabilities />
   <OpenSource />

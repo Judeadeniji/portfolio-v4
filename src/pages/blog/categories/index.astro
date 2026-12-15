@@ -1,10 +1,20 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import PageMasthead from '../../../components/PageMasthead.astro';
 import { getCollection } from "astro:content";
 import Footer from '../../../components/Footer.astro';
+import { categoryHref } from "../../../lib/categories";
 
 const posts = await getCollection("blog");
-const categories = Array.from(new Set(posts.map(p => p.data.category).filter(Boolean)));
+const sorted = [...posts].sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
+const categories = Array.from(new Set(sorted.map(p => p.data.category).filter(Boolean)))
+  .map(name => ({
+    name,
+    href: categoryHref(name),
+    count: sorted.filter(p => p.data.category === name).length,
+    latest: sorted.find(p => p.data.category === name),
+  }))
+  .sort((a, b) => b.count - a.count);
 
 const schema = {
   "@context": "https://schema.org",
@@ -17,8 +27,8 @@ const schema = {
     "itemListElement": categories.map((cat, i) => ({
       "@type": "ListItem",
       "position": i + 1,
-      "url": new URL(`/blog/categories/${(cat).toLowerCase()}`, Astro.url.origin).href,
-      "name": cat
+      "url": new URL(cat.href, Astro.url.origin).href,
+      "name": cat.name
     }))
   }
 };
@@ -26,26 +36,30 @@ const schema = {
 
 <Layout title="Categories | Blog" description="Browse all blog post categories.">
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-  
-  <div class="animate-enter">
-    <div class="mb-8">
-      <div class="flex items-center justify-between mb-2">
-        <h1 class="text-title font-semibold text-foreground">Categories</h1>
-        <a href="/blog" class="text-sm font-mono text-muted-foreground hover:text-foreground transition">← Back</a>
-      </div>
-      <p class="text-sm text-muted-foreground">Browse all blog post categories.</p>
-    </div>
 
-    <div class="space-y-4">
-      {categories.map(cat => (
-        <a href={`/blog/categories/${cat.toLowerCase()}`} class="block">
-          <div class="flex items-baseline justify-between gap-4">
-            <h2 class="text-base font-medium text-foreground">{cat}</h2>
-            <span class="text-xs font-mono text-tertiary shrink-0">{posts.filter(p => p.data.category === cat).length} posts</span>
-          </div>
-        </a>
-      ))}
-    </div>
+  <PageMasthead
+    title="categories"
+    meta={[`${String(categories.length).padStart(2, "0")} subjects`]}
+    back={{ href: "/blog", label: "writing" }}
+    description="Browse all blog post categories."
+  />
+
+  <div class="animate-enter space-y-8">
+    {categories.map(cat => (
+      <article class="grid grid-swiss gap-y-2 sm:items-baseline">
+        <h2 class="col-span-12 min-w-0 break-words text-heading font-light text-foreground sm:col-span-8">
+          <a href={cat.href}>{cat.name}</a>
+        </h2>
+        <span class="col-span-12 font-mono text-caption tabular-nums text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1">
+          {cat.count} {cat.count === 1 ? "post" : "posts"}
+        </span>
+        {cat.latest && (
+          <p class="col-span-12 min-w-0 text-body leading-relaxed text-muted-foreground sm:col-span-8 sm:row-start-2">
+            latest · <a href={`/blog/${cat.latest.id}`} class="transition-colors hover:text-foreground">{cat.latest.data.title}</a>
+          </p>
+        )}
+      </article>
+    ))}
   </div>
 
   <Footer />

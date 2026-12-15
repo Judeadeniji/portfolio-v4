@@ -3,6 +3,9 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection, getEntry, render } from "astro:content";
 import { Image } from "astro:assets";
 import Footer from "../../components/Footer.astro";
+import SectionIndex from "../../components/SectionIndex.astro";
+import SwissFigure from "../../components/SwissFigure.astro";
+import { projectPlate } from "../../lib/images";
 import type { RenderResult } from "astro:content";
 import type { MarkdownHeading } from "astro";
 
@@ -35,6 +38,7 @@ if (workEntry) {
 }
 
 const title = `${data.company} — ${data.role}`;
+const plate = projectPlate(exp.id);
 const image = data.images && data.images.length > 0 ? `/assets/${data.images[0]}` : undefined;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url);
@@ -72,106 +76,110 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 ---
 
 <Layout title={`${title} | ${author.name}`} description={data.description} image={image} schema={articleSchema} ogType="article">
-  <div class="animate-enter">
-    <div class="flex items-center justify-between mb-8">
-      <a href="/work" class="text-sm font-mono text-muted-foreground hover:text-foreground transition">
-        ← Work
+  <div class="animate-enter flex flex-col gap-12">
+    {/* Masthead: back link on the main axis, period on the marginalia axis.
+        Both flush left — the period starts where columns 9–12 start. */}
+    <div class="flex flex-wrap items-baseline gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss">
+      <a href="/work" class="inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-8">
+        ← work
       </a>
-      <span class="text-sm font-mono text-tertiary">{data.period}</span>
+      <span class="sm:col-span-4">{data.period}</span>
     </div>
 
-    <header class="mb-10">
-      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-2">
-        <h1 class="text-title font-semibold text-foreground">
-          {data.company}
-        </h1>
+    <header class="grid grid-swiss gap-y-4">
+      <h1 class="-ml-[0.03em] col-span-12 min-w-0 break-words text-display font-light text-foreground sm:col-span-10 sm:row-start-1">
+        {data.company}
+      </h1>
+      <p class="col-span-12 text-body leading-relaxed text-muted-foreground sm:col-span-6 sm:row-start-2">
+        {data.description}
+      </p>
+      <dl class="col-span-12 space-y-3 font-mono text-caption text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-2 sm:self-start">
+        <div>
+          <dt class="sr-only">role</dt>
+          <dd class="text-muted-foreground">{data.role}</dd>
+        </div>
+        <div>
+          <dt class="sr-only">location</dt>
+          <dd>{data.location}</dd>
+        </div>
         {data.url && (
-          <a
-            href={data.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center px-4 py-2 bg-foreground text-canvas text-sm font-mono font-medium transition hover:opacity-90 shrink-0"
-          >
-            Visit Live Site ↗
-          </a>
+          <div>
+            <dt class="sr-only">live site</dt>
+            <dd>
+              <a href={data.url} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
+                live site ↗
+              </a>
+            </dd>
+          </div>
         )}
-      </div>
-      <p class="text-base text-muted-foreground mb-3">{data.description}</p>
-      <div class="flex items-center gap-3 text-sm font-mono text-tertiary">
-        <span>{data.role}</span>
-        <span>·</span>
-        <span>{data.location}</span>
-      </div>
+        {data.stack && data.stack.length > 0 && (
+          <div class="space-y-1">
+            <dt class="text-tertiary">stack</dt>
+            <dd class="leading-relaxed">{data.stack.join(" · ")}</dd>
+          </div>
+        )}
+      </dl>
     </header>
 
-    {/* Images */}
-    {data.images && data.images.length > 0 && (
-      <section class="mb-14">
-        <div class={`grid grid-cols-1 gap-4 ${data.images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-          {data.images.map((img: string) => {
-            const imagePath = `/src/assets/${img}`;
-            if (!imageGlob[imagePath]) {
-              console.error(`Image not found: ${imagePath}`);
-              return null;
-            }
-            return (
-              <div class="rounded-lg overflow-hidden border border-border bg-muted">
+    {/* Plates on the grid: the lead screenshot at full measure, any further
+        frames on the eight-column measure beneath it, each captioned in
+        mono. A project with no screenshot gets a photographic plate. */}
+    {data.images && data.images.length > 0 ? (
+      <div class="grid grid-swiss gap-y-6">
+        {data.images.map((img: string, i: number) => {
+          const imagePath = `/src/assets/${img}`;
+          if (!imageGlob[imagePath]) {
+            console.error(`Image not found: ${imagePath}`);
+            return null;
+          }
+          return (
+            <figure class:list={["col-span-12 min-w-0", i > 0 && "sm:col-span-8"]}>
+              <div class="overflow-hidden border border-border bg-muted">
                 <Image
                   src={imageGlob[imagePath]()}
                   alt={`${data.company} project showcase`}
                   class="w-full h-auto"
                 />
               </div>
-            );
-          })}
-        </div>
-      </section>
-    )}
+              <figcaption class="mt-2 font-mono text-caption leading-relaxed text-tertiary">
+                fig. {String(i + 1).padStart(2, "0")} — {data.company}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    ) : plate ? (
+      <SwissFigure {...plate} caption={`fig. 01 — ${plate.caption}`} />
+    ) : null}
 
-    {/* MDX Content */}
+    {/* Case-study body: measure on the first seven columns, contents in the
+        right margin — the same two-column read as the articles. */}
     {Content && (
-      <article class="article-content text-base sm:text-lg mb-14">
-        <Content />
-      </article>
+      <div class="grid grid-swiss gap-y-10">
+        <SectionIndex headings={headings} />
+        <article class="article-content col-span-12 min-w-0 max-w-[60ch] text-body leading-relaxed sm:col-span-7 sm:row-start-1">
+          <Content />
+        </article>
+      </div>
     )}
 
-    {/* Fallback if no MDX: show highlights */}
+    {/* Fallback if no MDX: numbered highlights, hanging numerals. */}
     {!Content && data.highlights && data.highlights.length > 0 && (
-      <section class="mb-14">
-        <h2 class="text-xs font-mono text-tertiary uppercase tracking-wider mb-5">Highlights</h2>
-        <ul class="space-y-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-          {data.highlights.map((highlight: string) => (
-            <li class="flex gap-3">
-              <span class="text-tertiary mt-1.5 shrink-0"></span>
+      <section class="grid grid-swiss gap-y-3">
+        <h2 class="col-span-12 flex items-center gap-2 font-sans text-caption font-medium uppercase text-muted-foreground"><span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span>highlights</h2>
+        <ol class="col-span-12 space-y-3 text-body leading-relaxed text-muted-foreground sm:col-span-8">
+          {data.highlights.map((highlight: string, i: number) => (
+            <li class="grid grid-cols-[2rem_1fr] gap-x-2">
+              <span class="font-mono text-caption tabular-nums text-tertiary">{String(i + 1).padStart(2, "0")}</span>
               <span>{highlight}</span>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
     )}
 
-    {/* Stack */}
-    {data.stack && data.stack.length > 0 && (
-      <section class="mb-14">
-        <h2 class="text-xs font-mono text-tertiary uppercase tracking-wider mb-5">Stack</h2>
-        <div class="flex flex-wrap gap-2">
-          {data.stack.map((tech: string) => (
-            <span class="px-3 py-1.5 text-xs font-mono text-muted-foreground bg-muted border border-border rounded-md">
-              {tech}
-            </span>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {/* Links */}
-    <div class="flex items-center justify-between text-sm font-mono text-tertiary pt-6 border-t border-border">
-      <a href="/work" class="text-muted-foreground hover:text-foreground transition">← All work</a>
-      {data.url && (
-        <a href={data.url} target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-foreground transition">
-          Visit site ↗
-        </a>
-      )}
+    <div class="font-mono text-caption text-tertiary">
+      <a href="/work" class="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">← all work</a>
     </div>
   </div>
 

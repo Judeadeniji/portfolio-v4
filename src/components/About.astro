@@ -1,15 +1,16 @@
 ---
-
+import SwissFigure from "./SwissFigure.astro";
+import { IMAGES } from "../lib/images";
 ---
 
 <section id="about" class="text-left">
-  <div class="mb-6 font-mono text-caption text-tertiary">
-    about & approach
+  <div class="mb-6 flex items-center gap-2 font-sans text-caption font-medium uppercase text-muted-foreground">
+    <span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 bg-accent"></span>approach
   </div>
 
   <div class="grid grid-swiss">
     <div
-      class="col-span-12 min-w-0 space-y-4 text-body leading-relaxed text-muted-foreground sm:col-span-8"
+      class="col-span-12 min-w-0 max-w-[60ch] space-y-4 text-body leading-relaxed text-muted-foreground sm:col-span-8"
     >
       <p>
         I’m a product engineer who helps businesses build software that actually
@@ -17,7 +18,7 @@
         sure what ships is worth shipping.
       </p>
 
-      <p class="text-foreground">
+      <p class="max-w-[60ch] text-foreground">
         Over the past several years, I’ve built web applications across
         hospitality, compliance management, testing platforms, and e-commerce.
         When working with founders and engineering teams, I prioritize writing
@@ -29,5 +30,9 @@
         SQLite, Cloudflare Workers, and Docker.
       </p>
     </div>
+
+    {/* A plate under the text: a tiled facade is a modular grid at building
+        scale — the same discipline the layout above is built on. */}
+    <SwissFigure {...IMAGES.tiledBuilding} class="mt-10 col-span-12" />
   </div>
 </section>

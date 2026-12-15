@@ -1,51 +1,53 @@
 ---
 import { Image } from 'astro:assets';
 import avatarImg from '../assets/avatar.png';
+import SwissFigure from './SwissFigure.astro';
+import { IMAGES } from '../lib/images';
 ---
 
 <section class="animate-enter text-left" aria-label="Profile introduction">
-  {/* Swiss modular grid (12 columns, one consistent gutter). The headline is
-      the poster element and owns columns 1–8 across two rows. Columns 9–12
-      are a single narrow marginalia field: photo in row 1, then role, stack
-      and jump links stacked beneath it in row 2, all sharing one right edge.
-      Keeping the photo inside that field rather than floating it above the
-      text means the small type can never collide with it as the display size
-      grows with the viewport. On mobile everything stacks flush left so the
-      headline sits on the page's true left edge. Whitespace is the only
-      separator — no rules, no dividers. */}
-  <div class="flex flex-col gap-5 sm:grid sm:grid-swiss sm:items-start sm:gap-y-4">
-    <div class="flex flex-col items-start gap-4 sm:contents">
+  {/* Swiss poster logic: the headline is the composition, so it spans the full
+      twelve columns and its rag reaches the right margin. Everything smaller
+      sits beneath it on the same flush-left axis — a colophon block, not a
+      right-hand rail. A rail of three-word lines can't fill its columns, and
+      an unfilled rail is what reads as "shrunk to the left".
+      "full‑stack" uses a non-breaking hyphen so it never splits. */}
+  <div class="flex flex-col gap-8 sm:gap-10">
+    <h1 class="-ml-[0.03em] min-w-0 break-words text-[2.5rem] font-light leading-[0.95] text-foreground sm:text-display">
+      I build and ship full&#8209;stack web products from architecture to production<span class="text-accent">.</span>
+    </h1>
+
+    <div class="flex flex-row items-start gap-4 sm:grid sm:grid-swiss">
       <Image
         src={avatarImg}
         alt="Profile photo"
         width={80}
         height={80}
-        class="h-10 w-10 shrink-0 border border-border object-cover sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:h-14 sm:w-14 sm:justify-self-end"
+        class="h-12 w-12 shrink-0 border border-foreground object-cover sm:col-span-1 sm:row-start-1 sm:h-20 sm:w-20 sm:mt-1"
       />
-      {/* Optical margin: display type is nudged left by the side bearing of
-          its first glyph so the ink, not the bounding box, sits on the grid.
-          "full‑stack" uses a non-breaking hyphen so it never splits across
-          lines. */}
-      <h1 class="-ml-[0.03em] min-w-0 break-words text-left text-[1.75rem] font-semibold leading-tight text-foreground sm:col-span-8 sm:col-start-1 sm:row-span-2 sm:row-start-1 sm:text-display">
-        I build and ship full&#8209;stack web products from architecture to production.
-      </h1>
+      <div class="min-w-0 space-y-2 font-mono text-caption sm:col-span-11 sm:col-start-2 sm:row-start-1">
+        <p class="font-sans text-body font-medium uppercase tracking-wide text-foreground">Product Engineer</p>
+        {/* One continuous line per idea: the stack runs the width of the
+            column instead of stacking into a narrow three-word rail. */}
+        <p class="leading-relaxed text-tertiary">
+          TypeScript · Node.js · Go · React · Next.js · Hono · PostgreSQL · SQLite · Docker
+        </p>
+        <nav class="flex flex-wrap gap-x-5 pt-2" aria-label="Portfolio highlights">
+          <a href="#selected-work" class="inline-flex min-h-6 items-center text-foreground">
+            see selected work ↓
+          </a>
+          <a href="#writing" class="inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
+            read latest writing ↓
+          </a>
+        </nav>
+      </div>
     </div>
 
-    <div class="min-w-0 space-y-3 text-left font-mono text-caption sm:col-span-4 sm:col-start-9 sm:row-start-2 sm:space-y-4 sm:text-right sm:[align-self:last_baseline]">
-      <p class="text-muted-foreground">Product Engineer</p>
-      <p class="hidden leading-relaxed text-tertiary sm:block">
-        TypeScript · Node.js · Go<br />
-        React · Next.js · Hono<br />
-        PostgreSQL · SQLite · Docker
-      </p>
-      <nav class="flex flex-wrap gap-x-5 sm:flex-col sm:items-end sm:gap-x-0" aria-label="Portfolio highlights">
-        <a href="#selected-work" class="inline-flex min-h-11 items-center text-foreground">
-          see selected work ↓
-        </a>
-        <a href="#writing" class="inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
-          read latest writing ↓
-        </a>
-      </nav>
+    {/* The poster needs a photograph, not only type: a facade is the grid
+        drawn by an architect instead of a typesetter — columns, rows and
+        repetition, read at building scale. Full measure, monochrome. */}
+    <div class="grid grid-swiss">
+      <SwissFigure {...IMAGES.towers} eager class="col-span-12 sm:col-span-9 sm:col-start-4" />
     </div>
   </div>
 </section>

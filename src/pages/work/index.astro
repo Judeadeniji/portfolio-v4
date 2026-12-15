@@ -3,23 +3,23 @@ import Layout from "../../layouts/Layout.astro";
 import SelectedWork from "../../components/SelectedWork.astro";
 import Contact from "../../components/Contact.astro";
 import Footer from "../../components/Footer.astro";
-import { getEntry } from "astro:content";
+import PageMasthead from "../../components/PageMasthead.astro";
+import { getCollection, getEntry } from "astro:content";
 
 const profileEntry = await getEntry("profile", "main");
 const name = profileEntry!.data.name;
+const experience = await getCollection("experience");
+const count = experience.length;
 const description = `Selected work by ${name} — client and product work shipped from concept to production.`;
 ---
 
 <Layout title={`${name} | Work`} description={description}>
-  <div class="animate-enter text-left">
-    <div class="grid grid-swiss">
-      <h1 class="col-span-8 min-w-0 break-words text-title font-semibold text-foreground">selected work</h1>
-      <a href="/" class="col-span-4 inline-flex min-h-11 items-center font-mono text-sm text-muted-foreground transition hover:text-foreground sm:justify-self-end">← home</a>
-    </div>
-    <p class="mt-2 max-w-prose text-body text-muted-foreground">
-      Client and product work, from concept to production.
-    </p>
-  </div>
+  <PageMasthead
+    title="selected work"
+    meta={[`${String(count).padStart(2, "0")} projects`, "client & product"]}
+    back={{ href: "/", label: "home" }}
+    description="Client and product work, from concept to production."
+  />
 
   <SelectedWork hideLabel />
   <Contact />

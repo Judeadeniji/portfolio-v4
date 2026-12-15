@@ -15,6 +15,10 @@ export default defineConfig({
   // Defaults to production (Vercel); override per-deploy, e.g.
   // SITE_URL=https://judeadeniji.github.io/ bun run build
   site: process.env.SITE_URL ?? 'https://oferanmi.vercel.app/',
+  redirects: {
+    // The featured-posts archive was folded into the writing index.
+    '/blog/featured': '/blog',
+  },
   markdown: {
     processor: satteri({ 
       features: { smartPunctuation: true, headingAttributes: true },
