@@ -45,8 +45,10 @@
   --color-muted-foreground: rgba(28, 25, 23, 0.7);
   --color-border: #e7e5e4;
   --color-surface: #f5f5f4;
-  /* The one accent: Swiss Red. Numerals, markers, active states. */
-  --color-accent: #c8102e;
+  /* The accent is monochrome: black here, white in dark mode — the
+     foreground itself. Numerals, markers and active states take the
+     full-strength ink instead of a second hue. */
+  --color-accent: #1c1917;
   --color-tertiary: rgba(28, 25, 23, 0.62);
 }
 
@@ -58,8 +60,8 @@
   --color-muted-foreground: rgba(250, 250, 249, 0.7);
   --color-border: #292524;
   --color-surface: #1c1917;
-  /* Same Swiss Red, brightened one step so it holds contrast on stone-950. */
-  --color-accent: #e5484d;
+  /* Monochrome accent, inverted: white on the dark ground. */
+  --color-accent: #fafaf9;
   --color-tertiary: rgba(250, 250, 249, 0.55);
 }
 
@@ -154,17 +156,20 @@ body {
   }
 }
 
-/* Documentary photography, treated the Swiss way: monochrome, so the frame
-   sits inside the canvas/foreground palette instead of importing colour.
-   Project screenshots are not run through this — they stay in colour as
-   evidence of the work. */
+/* Every image on the site is black and white and borderless: photographs,
+   product screenshots and in-article figures alike. Monochrome keeps all
+   imagery inside the canvas/foreground palette instead of importing
+   colour, and the frame carries no outline — the grid edge is the frame. */
+img {
+  filter: grayscale(1) contrast(1.06);
+}
+
 .photo-mono {
   filter: grayscale(1) contrast(1.06);
 }
 
 /* Article content styling  theme-aware */
 .article-content img {
-  border: 1px solid var(--color-border);
   background: var(--color-muted);
   max-width: 100%;
   height: auto;
@@ -202,7 +207,6 @@ body {
   font-family: var(--font-mono);
   font-size: 0.85em;
   background: var(--color-muted);
-  border: 1px solid var(--color-border);
   padding: 0.15rem 0.35rem;
   color: var(--color-foreground);
 }
@@ -213,11 +217,13 @@ body {
   margin-bottom: 1.5rem;
   font-family: var(--font-mono);
   font-size: 0.82em;
+  background: var(--color-muted);
 }
 
+/* Syntax highlighting keeps its colour in both themes (the dual Shiki
+   themes in astro.config); only the inline-code border came off above. */
 .article-content pre code {
   background: transparent;
-  border: none;
   padding: 0;
 }
 
@@ -228,6 +234,16 @@ html.dark .astro-code span {
   font-style: var(--shiki-dark-font-style) !important;
   font-weight: var(--shiki-dark-font-weight) !important;
   text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* The block ground is the theme's, not GitHub's: stone muted in both
+   modes, with token spans transparent so there are no patchy rectangles. */
+.article-content pre.astro-code {
+  background-color: var(--color-muted) !important;
+}
+
+.article-content .astro-code span {
+  background-color: transparent !important;
 }
 
 .article-content ul,

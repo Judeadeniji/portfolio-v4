@@ -134,7 +134,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
           }
           return (
             <figure class:list={["col-span-12 min-w-0", i > 0 && "sm:col-span-8"]}>
-              <div class="overflow-hidden border border-border bg-muted">
+              <div class="overflow-hidden bg-muted">
                 <Image
                   src={imageGlob[imagePath]()}
                   alt={`${data.company} project showcase`}

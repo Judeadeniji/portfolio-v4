@@ -3,13 +3,15 @@
  *
  * Swiss pages are not text-only: Müller-Brockmann's posters set type against
  * objective photography on the same grid. These frames follow that rule —
- * placed on grid tracks, square corners, hairline border, mono caption —
- * and are rendered monochrome (.photo-mono) so the photography sits inside
- * the canvas/foreground palette instead of importing new colours.
+ * placed on grid tracks, square corners, no border, mono caption — and,
+ * like every image on the site, they are rendered black and white so the
+ * photography sits inside the canvas/foreground palette.
  *
- * Project screenshots stay in colour: they are evidence of the work itself.
- * Where a project has no screenshot, a photographic plate stands in and the
- * caption says what it is.
+ * A plate must match its subject: a hotel scene for the booking platform,
+ * marked papers for the grading platform, server racks for the bare-metal
+ * deployment post. Where a project has a real product screenshot, that
+ * screenshot is used instead and the plate only stands in when there is
+ * none.
  */
 const unsplash = (id: string) =>
   `https://images.unsplash.com/${id}?q=80&w=2000&auto=format&fit=crop`;
@@ -19,6 +21,13 @@ export interface SwissImage {
   alt: string;
   caption: string;
   credit?: string;
+  /** Crop for the plate. "natural" shows the whole frame uncropped at
+      every width — for generated plates like code screenshots, where a
+      cover-crop would cut the content off on narrow viewports. */
+  ratio?: "wide" | "standard" | "natural";
+  /** Intrinsic size, when it differs from the photographic default. */
+  width?: number;
+  height?: number;
 }
 
 export const IMAGES: Record<string, SwissImage> = {
@@ -35,34 +44,40 @@ export const IMAGES: Record<string, SwissImage> = {
     credit: "photo · unsplash",
   },
   hotel: {
-    src: unsplash("photo-1566073771259-6a8506099945"),
-    alt: "Resort lodge and pool deck at dusk",
+    src: unsplash("photo-1564501049412-61c2a3083791"),
+    alt: "Hotel building and its swimming pool at dusk",
     caption: "the stay — booking, arrival, departure",
     credit: "photo · unsplash",
   },
   study: {
-    src: unsplash("photo-1522202176988-66273c2fd55f"),
-    alt: "People working at a table with laptops, reviewing work together",
+    src: unsplash("photo-1454165804606-c3d57bc86b40"),
+    alt: "Hands marking handwritten work on paper beside laptops",
     caption: "the review — work submitted, work returned",
     credit: "photo · unsplash",
   },
   code: {
-    src: unsplash("photo-1555066931-4365d14bab8c"),
-    alt: "Source code on a screen",
+    src: unsplash("photo-1498050108023-c5249f4df085"),
+    alt: "Laptop showing source code on a bright desk",
     caption: "the working surface",
     credit: "photo · unsplash",
   },
-  circuit: {
-    src: unsplash("photo-1518770660439-4636190af475"),
-    alt: "Macro photograph of a circuit board",
-    caption: "below the language — the machine",
+  servers: {
+    src: unsplash("photo-1484557052118-f32bd25b45b5"),
+    alt: "Rows of bare-metal server units with mesh fronts and cabling",
+    caption: "bare metal — managed above, machine below",
     credit: "photo · unsplash",
   },
-  office: {
-    src: unsplash("photo-1497366216548-37526070297c"),
-    alt: "Open-plan office interior with desks and plants",
-    caption: "the room where the work happens",
-    credit: "photo · unsplash",
+  /* Generated once and committed as an asset: a minimal Go program using
+     goroutines and a channel. It is the Go article's only honest plate —
+     a photograph of a computer would say nothing about goroutines. */
+  goroutineCode: {
+    src: "/images/go-goroutine-code.png",
+    alt: "Go code: a worker function ranging over a channel, started twice with the go keyword in main",
+    caption: "go worker(jobs) — a goroutine is a stack, not a thread",
+    /* 4:3 generated plate, shown whole: a cover-crop would cut code off. */
+    ratio: "natural",
+    width: 1600,
+    height: 1200,
   },
 };
 
@@ -74,18 +89,19 @@ export function projectPlate(slug: string): SwissImage | undefined {
 }
 
 /**
- * Cover plate for an article. Posts whose MDX already opens with a project
- * screenshot (go-ytm, the contractor piece) get none — the plate would only
- * repeat the first figure in the text.
+ * Cover plate for an article — not every post needs one. A plate is only
+ * assigned where the image says something the title does not: the Go
+ * article gets the goroutine code figure, the deployment post gets the
+ * bare-metal servers. Posts whose MDX already opens with a screenshot
+ * (go-ytm, the contractor piece) get none, and neither do purely personal
+ * pieces where a stock photograph would only decorate, not explain.
  */
 export function postPlate(postId: string): SwissImage | undefined {
   switch (postId) {
     case "why-does-go-feel-effortless":
-      return IMAGES.circuit;
+      return IMAGES.goroutineCode;
     case "dual-binary-deployment-stack":
-      return IMAGES.code;
-    case "i-am-quitting":
-      return IMAGES.office;
+      return IMAGES.servers;
     default:
       return undefined;
   }

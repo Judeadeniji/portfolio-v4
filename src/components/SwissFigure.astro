@@ -2,7 +2,7 @@
 /**
  * A photographic plate on the grid.
  *
- * The image fills its tracks edge to edge — square corners, hairline frame,
+ * The image fills its tracks edge to edge — square corners, no frame,
  * monochrome treatment — and the caption sits beneath it in mono, flush
  * left on the same axis as every other line on the page. The credit, when
  * present, occupies the last four columns as its own track, never pushed
@@ -13,24 +13,22 @@ import type { SwissImage } from "../lib/images";
 interface Props extends SwissImage {
   /** Grid placement of the figure itself. Defaults to the full measure. */
   class?: string;
-  /** Crop: "wide" is a banner band, "standard" a 3:2 plate. */
-  ratio?: "wide" | "standard";
   eager?: boolean;
 }
 
-const { src, alt, caption, credit, class: className = "", ratio = "wide", eager = false } = Astro.props;
+const { src, alt, caption, credit, class: className = "", ratio = "wide", eager = false, width: imgW = 2000, height: imgH = 1333 } = Astro.props;
 ---
 
 <figure class:list={["min-w-0", className || "col-span-12"]}>
-  <div class:list={["overflow-hidden border border-foreground bg-muted", ratio === "wide" ? "aspect-[4/3] sm:aspect-[21/9]" : "aspect-[4/3] sm:aspect-[3/2]"]}>
+  <div class:list={["overflow-hidden bg-muted", ratio === "natural" ? "" : ratio === "wide" ? "aspect-[4/3] sm:aspect-[21/9]" : "aspect-[4/3] sm:aspect-[3/2]"]}>
     <img
       src={src}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      width="2000"
-      height="1333"
-      class="photo-mono h-full w-full object-cover"
+      width={imgW}
+      height={imgH}
+      class={ratio === "natural" ? "h-auto w-full" : "photo-mono h-full w-full object-cover"}
     />
   </div>
   <figcaption class="mt-2 grid grid-swiss gap-y-1 font-mono text-caption leading-relaxed text-tertiary">

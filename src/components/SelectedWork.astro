@@ -79,13 +79,13 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
         {(localImage || project.plate) && (
           <figure class="order-3 col-span-12 min-w-0">
             {localImage ? (
-              <div class="overflow-hidden border border-border bg-muted">
+              <div class="overflow-hidden bg-muted">
                 <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`} class="block">
                   <Image src={localImage()} alt={`${project.name} interface`} class="h-auto w-full" />
                 </a>
               </div>
             ) : project.plate && (
-              <div class="overflow-hidden border border-border bg-muted aspect-[4/3] sm:aspect-[21/9]">
+              <div class="overflow-hidden bg-muted aspect-[4/3] sm:aspect-[21/9]">
                 <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`} class="block h-full">
                   <img src={project.plate.src} alt={project.plate.alt} loading="lazy" decoding="async" width="2000" height="1333" class="photo-mono h-full w-full object-cover" />
                 </a>
