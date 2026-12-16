@@ -1,8 +1,20 @@
-# Astro Starter Kit: Minimal
+# Oluwaferanmi Adeniji — Portfolio
 
-```sh
-bun create astro@latest -- --template minimal
-```
+Personal site of Oluwaferanmi Adeniji, product engineer (Lagos, remote):
+case studies, writing on web architecture/infrastructure, and resume.
+Built with Astro + Tailwind + React islands.
+
+## Hosting & canonical domain
+
+Primary: **GitHub Pages** — https://judeadeniji.github.io/ (deployed by
+`.github/workflows/deploy-github-pages.yml`, which sets
+`SITE_URL=https://judeadeniji.github.io/`).
+
+Mirrors: Vercel (`oferanmi.vercel.app`) and Netlify
+(`oferanmi.netlify.app`). They must leave `SITE_URL` unset (or set it
+to the GitHub URL) so canonical/OG/sitemap URLs consolidate on the
+primary instead of self-canonicalizing duplicate copies. See
+`.env.example`.
 
 > 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
 
