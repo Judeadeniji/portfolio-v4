@@ -606,6 +606,12 @@ html.js-reveal .back-to-top-float .glyph-matrix.on-canvas .glyph-dot.on {
   background: var(--color-canvas);
 }
 
+/* Attention pulse on the back-to-top floating button */
+.back-to-top-float.is-shown .glyph-matrix.glyph-sm.glyph-interactive.on-canvas .glyph-dot.on.is-dim {
+  background: color-mix(in oklab, var(--color-canvas) 42%, transparent) !important;
+  transition: background-color 140ms linear;
+}
+
 /* No ambient gradient layer: the canvas stays flat colour (project
    decision — the skill's radial-light pattern was removed; the only
    "gradient" left in this file is the solid-stop background that draws

@@ -212,6 +212,82 @@ const finalSchema = schema || defaultSchema;
             })();
         </script>
 
+        <script is:inline>
+            // Floating back-to-top attention pulse. Only pulses while the
+            // button is shown (.is-shown). The sweep itself finishes in
+            // under one second (70ms per step, 11 dots); the pulse repeats
+            // every 3 seconds. Skipped under prefers-reduced-motion.
+            (function () {
+                var btn = document.querySelector('.back-to-top-float');
+                if (!btn) return;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+                var dots = Array.prototype.slice.call(btn.querySelectorAll('.glyph-matrix .glyph-dot.on'));
+                var order = dots.slice().reverse();
+
+                var currentDimDot = null;
+                var pulseInterval = null;
+                var wasShown = false;
+
+                function clearPulse() {
+                    if (pulseInterval) clearInterval(pulseInterval);
+                    if (currentDimDot) {
+                        currentDimDot.classList.remove('is-dim');
+                        currentDimDot = null;
+                    }
+                }
+
+                function runSweep() {
+                    var i = 0;
+                    function step() {
+                        if (currentDimDot) {
+                            currentDimDot.classList.remove('is-dim');
+                            currentDimDot = null;
+                        }
+                        var dot = order[i];
+                        if (dot) {
+                            dot.classList.add('is-dim');
+                            currentDimDot = dot;
+                        }
+                        i++;
+                        if (i < order.length) {
+                            setTimeout(step, 70);
+                        } else {
+                            // Sweep complete
+                            if (currentDimDot) {
+                                currentDimDot.classList.remove('is-dim');
+                                currentDimDot = null;
+                            }
+                        }
+                    }
+                    step();
+                }
+
+                function startPulse() {
+                    setTimeout(function () {
+                        pulseInterval = setInterval(runSweep, 3000);
+                        runSweep();
+                    }, 500);
+                }
+
+                var observer = new MutationObserver(function (mutations) {
+                    mutations.forEach(function (m) {
+                        if (m.attributeName === 'class') {
+                            var hasShown = btn.classList.contains('is-shown');
+                            if (hasShown && !wasShown) {
+                                startPulse();
+                                wasShown = true;
+                            } else if (!hasShown && wasShown) {
+                                clearPulse();
+                                wasShown = false;
+                            }
+                        }
+                    });
+                });
+                observer.observe(btn, { attributes: true, attributeFilter: ['class'] });
+            })();
+        </script>
+
         <!-- Theme toggle script -->
         <script is:inline>
             function getTheme() {
