@@ -5,9 +5,11 @@ import avatarImg from '../assets/avatar.png';
 import SwissFigure from './SwissFigure.astro';
 import GlyphMatrix from './GlyphMatrix.astro';
 import { IMAGES } from '../lib/images';
+import { KNOWS_ABOUT } from '../lib/schema';
 
 const profileEntry = await getEntry('profile', 'main');
-const { name, bio } = profileEntry!.data;
+const { name, bio, contact } = profileEntry!.data;
+const calLink = contact.cal || "#contact";
 const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, '');
 ---
 
@@ -67,7 +69,7 @@ const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, ''
           Available for work
         </p>
         <p class="mt-3 font-mono text-caption leading-relaxed text-tertiary">
-          TypeScript · Node.js · Go · React · Next.js · Hono · PostgreSQL · SQLite · Docker
+          {KNOWS_ABOUT.join(" · ")}
         </p>
         <p class="mt-2 font-mono text-caption leading-relaxed text-tertiary">
           Lagos, Nigeria — remote
@@ -79,17 +81,17 @@ const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, ''
         move, the rest as text links whose underlines grow. Round shapes
         belong to actions only — the eyebrow above stays flat. */}
     <div class="flex flex-wrap items-center gap-x-8 gap-y-4" data-reveal style="--i:4">
-      <a href="#selected-work" class="cta-arrow">
-        <span>See selected work</span>
+      <a href={calLink} target="_blank" rel="noopener noreferrer" class="cta-arrow">
+        <span>Book a call</span>
         <span class="arrow-circle" aria-hidden="true">
           <GlyphMatrix glyph="arrow" class="glyph-xs on-canvas" />
         </span>
       </a>
-      <a href="#writing" class="link-grow inline-flex min-h-11 items-center font-medium text-foreground">
-        Read latest writing
+      <a href="#selected-work" class="link-grow inline-flex min-h-11 items-center font-medium text-foreground">
+        See selected work
       </a>
-      <a href="/about" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
-        About
+      <a href="#writing" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
+        Read latest writing
       </a>
     </div>
 

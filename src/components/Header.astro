@@ -8,7 +8,7 @@ const name = profileData.name;
 const github = profileData.contact.github;
 
 const pathname = Astro.url.pathname;
-const isWork = pathname === '/' || pathname === '' || pathname.startsWith('/work');
+const isWork = pathname.startsWith('/work');
 const isAbout = pathname.startsWith('/about');
 const isBlog = pathname.startsWith('/blog');
 ---
@@ -55,7 +55,7 @@ const isBlog = pathname.startsWith('/blog');
       nav starts where columns 9–12 start on large screens, so the header and
       the body share one vertical axis instead of two. */}
   <nav class="hidden md:flex items-center gap-x-2.5 text-sm font-sans font-medium text-muted-foreground md:col-span-7 md:col-start-6 lg:col-span-4 lg:col-start-9" aria-label="Main navigation">
-    <a href="/" class:list={["inline-flex items-center py-1.5 hover:text-foreground transition", isWork && "text-accent"]}>Work</a>
+    <a href="/work" class:list={["inline-flex items-center py-1.5 hover:text-foreground transition", isWork && "text-accent"]}>Work</a>
     <a href="/about" class:list={["inline-flex items-center py-1.5 hover:text-foreground transition", isAbout && "text-accent"]}>About</a>
     <a href="/blog" class:list={["inline-flex items-center py-1.5 hover:text-foreground transition", isBlog && "text-accent"]}>Blog</a>
     <a href={github} target="_blank" rel="noopener noreferrer" class="inline-flex items-center py-1.5 hover:text-foreground transition">GitHub</a>
@@ -116,7 +116,7 @@ const isBlog = pathname.startsWith('/blog');
         and delay rules above are unchanged. */}
     <nav class="flex h-full flex-col justify-center px-[var(--gutter)] font-sans" aria-label="Mobile navigation">
       <span class="eyebrow menu-link mb-[var(--space-lg)]"><LogoMark class="h-6 w-6 shrink-0" />{name}</span>
-      <a href="/" class:list={["menu-link grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-muted-foreground transition-colors hover:text-foreground", isWork && "text-foreground"]}>
+      <a href="/work" class:list={["menu-link grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-muted-foreground transition-colors hover:text-foreground", isWork && "text-foreground"]}>
         <span class="font-mono text-caption tabular-nums text-tertiary">01</span>
         <span class="text-[clamp(2.5rem,11vw,4rem)] font-light leading-none tracking-[-0.03em]">Work</span>
       </a>
