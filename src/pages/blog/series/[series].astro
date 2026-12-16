@@ -1,0 +1,36 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Footer from "../../../components/Footer.astro";
+import PageMasthead from "../../../components/PageMasthead.astro";
+import PostRow from "../../../components/PostRow.astro";
+import { getSeries } from "../../../lib/series";
+
+export async function getStaticPaths() {
+  const series = await getSeries();
+  return series.map((s) => ({
+    params: { series: s.slug },
+    props: { series: s },
+  }));
+}
+
+const { series } = Astro.props;
+
+const intro = series.intro ?? series.parts[0]?.data.description ?? "";
+const words = series.parts.reduce((sum, p) => sum + (p.body ? p.body.trim().split(/\s+/).length : 0), 0);
+const minutes = Math.max(1, Math.ceil(words / 200));
+---
+
+<Layout title={`${series.name} | Series | Blog`} description={intro}>
+  <PageMasthead
+    title={series.name}
+    meta={[`${String(series.parts.length).padStart(2, "0")} parts`, `${minutes} min read`, "read in order"]}
+    back={{ href: "/blog/series", label: "all series" }}
+    description={intro}
+  />
+
+  <div class="space-y-[var(--space-2xl)]">
+    {series.parts.map((part, i) => <PostRow post={part} index={i} />)}
+  </div>
+
+  <Footer />
+</Layout>

@@ -1,0 +1,104 @@
+---
+title: "What image does each thing deserve?"
+description: "A code article needed a plate, a portrait had been shrunk to its pixels, and the site still had the old favicon. Three kinds of image, three different answers, and the same question underneath."
+date: 2026-12-16
+category: "Design"
+author: Oluwaferanmi Adeniji
+featured: false
+series: "Redesigning this site"
+seriesOrder: 3
+---
+
+# What image does each thing deserve?
+
+**TL;DR:** Code should be shown as code, generated once and committed; a face should be shown at the size it is meant to be seen; a mark should be legible at 16px before it is pretty at 128px. The first two rules cost a hardcoded template and a cropped figure. The third cost six candidates and one fake `.ico`.
+
+## Why not hardcode the article?
+
+The Go article needed an image that said something about goroutines. For a code article, the honest image is the code itself.
+
+The first implementation special-cased the post inside the article template: an `isGoroutineFigure` flag and a `goCode` string rendered as live text in a figure. The steelman is real — live text is selectable, themeable, always in sync with the article, and never needs regenerating when the code changes. A committed PNG is a stale copy the moment the snippet is edited.
+
+It was refused outright: *"You can't hardcode an article like that… either you generate the image once or forget it."* The objection is not about this article. A template that knows one post's content is a template that will accumulate one exception per post, and each exception is a permanent branch that no future reader expects. The figure was deleted and replaced with a generated asset wired through the normal plate library, the same path as every other image.
+
+That rule is now structural. `postPlate()` maps a post id to an image or to `undefined`, and it knows nothing about markdown, snippets, or article content.[^1]
+
+![The generated goroutine code figure: main.go with a worker ranging over a jobs channel, started twice with go worker(jobs)](/images/go-goroutine-code.png)
+
+*The generated plate itself — 1600×1200, produced once from an HTML snippet and committed.*
+
+## Why was the figure cropped twice?
+
+Because a generated image is still an image, and images have aspect ratios.
+
+The first render was 1600×686, screenshotted from an HTML snippet with a stone ground and IBM Plex Mono. It cut off the bottom two lines of `main.go`. Padding and type were tightened and it was regenerated.
+
+The second failure was worse because it looked fine on desktop. The plate component's mobile crop is 4:3, so a wide figure lost its left and right edges on phones. The correction arrived as two words — *"This is 4:3"* — and the asset was regenerated at **1600×1200** with larger type, then wired as an uncropped `natural` ratio so the whole frame shows at every width.
+
+The arithmetic is the lesson: a 1600×686 image in a 4:3 frame loses `1600 − (686 × 4/3) = 1600 − 915 = 685px` of width, or 43% of the image. At 390px the code was not small; it was gone. A figure that is correct at one viewport and cropped at another is not a figure.
+
+![The Go article on desktop: the uncropped 4:3 code plate beneath the title](/images/blog/redesigning-this-site/go-article-desktop.jpg)
+
+*Desktop: the whole frame, code legible, nothing cropped.*
+
+![The Go article on mobile: the same plate, whole, at phone width](/images/blog/redesigning-this-site/go-article-mobile.jpg)
+
+*390px: the same plate, whole. Nothing is lost, because the asset was rebuilt at the ratio the plate actually uses.*
+
+## Should a portrait be shrunk to its pixels?
+
+The avatar asset is a 194×194 JPEG despite its `.png` name. It had been displayed at about 80px to stay under native resolution, on the theory that upscaling would blur it.
+
+The theory is technically true and the result was wrong. The picture was visibly tiny next to the bio, and the constraint it was obeying — never upscale — was a rule about image quality, not about layout. Display size won: 96px on mobile, two grid columns on desktop, with a 192px source. At those sizes the image is still at or below native resolution on standard displays, so nothing is actually upscaled.
+
+**Mistake, stated plainly:** resolution was used as an excuse for a layout decision. The asset's pixel count is a constraint on *how large it can be*, not on *how large it should be*. The second question is answered by the page.
+
+The same reasoning had to be applied twice. The article colophon's portrait had been 44px for the same reason, and moved to 64px in the same pass. Two places, one wrong rule: an image that is technically within its native resolution can still be displayed at a size that makes it look like a thumbnail of itself.
+
+## What makes a mark a mark?
+
+The favicon was the last piece of old branding: a green `#22c55e` terminal prompt on a rounded dark tile, `rx="28"`, every rule of the new system broken at once. Six candidates were drawn and rendered at 128px and at **true 16px**, the second row pixel-scaled ×8 so the tab-size version could be judged honestly.[^2]
+
+![The old favicon at large: a green terminal prompt on a rounded dark tile](/images/blog/redesigning-this-site/favicon-before.png)
+
+*The mark being replaced: borrowed developer motif, one saturated hue, a corner radius from another system.*
+
+At 128px most of them worked. At 16px the field narrowed:
+
+- A square-cut version of the old prompt stayed legible but kept the generic developer motif.
+- A plain `A` read well at 128 and nearly filled its counter at 16.
+- Three period squares were minimal and anonymous; there was no identity in them.
+- `F` plus a period won: a geometric F built from square-cut bars, with the square period from the homepage headline at its baseline. Initial and punctuation system in one mark, distinct at 16px.
+- `F` alone was cleanest and lost the tie to the headline's full stop.
+- `A` plus a period smudged at 16px, the period collapsing into the A's foot.
+
+![Six favicon candidates at 128px over their true 16px renders: square-cut prompt, A, period squares, F with period, plain F, A with period](/images/blog/redesigning-this-site/favicon-candidates.png)
+
+*Six candidates, each shown at 128px and again at true 16px, pixel-scaled so the tab version can be judged. Two of these die at the smaller size.*
+
+The final mark is a full-bleed square field with no rounding and an ink/canvas pair that inverts in dark mode. The same geometry was then made into `LogoMark.astro`, an inline SVG whose fills use the site's theme tokens, so it inverts with the site's toggle rather than the OS setting. Rendered at 32px in the header and 24px in the mobile menu, it stays crisp at any size because it is vector; the 1024×1024 PNG exists only for contexts that need an image file.
+
+![The final favicon rendered at 16px, 32px, and 128px](/images/blog/redesigning-this-site/favicon-final-sizes.png)
+
+*The winner at tab size and at portfolio size: the period is the point.*
+
+A mark earns its place by surviving reduction. The 128px version is a portfolio piece; the 16px version is the one that has to work. That asymmetry is why the candidates were drawn at the small size first and judged there, rather than designed large and hoped downwards.
+
+## What do the three have in common?
+
+Each answer was decided by the medium, not by taste:
+
+- **Code** is text, so the honest image is a rendering of the text, generated once and committed, never special-cased in a template.
+- **A face** is a photograph, so its display size is a layout question and its pixel count is only a ceiling.
+- **A mark** is a reduction, so it is designed at the smallest size it must survive and scaled up, not the other way round.
+
+The shared rule is the one from the doctrine, restated for images: an image has to say something the title does not. Code says what the code is. A portrait says who wrote it. A mark says which site this is at tab size. None of them is decoration, and all three were wrong at least once before they were right.
+
+n.b. The favicon `.ico` was still the old single-size placeholder through all of this, because designing the mark and packaging it are separate jobs. That is part 5.
+
+---
+
+Next: [part 4 — how does a Swiss site grow a second alphabet?](/blog/redesigning-this-site-4-the-glyph-layer)
+
+[^1]: `postPlate()` in `src/lib/images.ts` is a switch over post ids. It is deliberately boring: the less it knows, the less it can drift from the article.
+[^2]: Rendering at true 16px matters because a browser tab is roughly 16×16. A mark judged only at 128px is judged at a size nobody sees.

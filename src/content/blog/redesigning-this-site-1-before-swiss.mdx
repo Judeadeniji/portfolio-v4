@@ -1,0 +1,86 @@
+---
+title: "What did this site believe before it was Swiss?"
+description: "The redesign did not start with a doctrine. It started with a reverted experiment, a measured 12-column grid, and a hard right edge that looked correct for two hours."
+date: 2026-12-16
+category: "Design"
+author: Oluwaferanmi Adeniji
+featured: false
+series: "Redesigning this site"
+seriesOrder: 1
+seriesIntro: "Five parts on the December 2026 rebuild of this site: the morning that was not Swiss, the doctrine that arrived at noon, the corrections it forced, the glyph system that came after, and the small failures that outlasted both."
+---
+
+# What did this site believe before it was Swiss?
+
+**TL;DR:** The morning of 15 December produced a working design with no aesthetic doctrine: two pillars, one 12-column grid, a hard right edge, and a habit of measuring every claim. Three of those survived the afternoon. The right edge did not. The redesign did not begin at 12:26; it began at 09:12, with a decision I reverted in five minutes.
+
+## Why revert a homepage experiment in five minutes?
+
+At 09:12 I changed the homepage to always highlight the latest post. Five minutes later I reverted it.
+
+The case for "latest" is easy to make, and I made it: a portfolio is a body of work, and the newest work is the most relevant thing on it. Featured posts are editorial fiat; a date is a fact. If the homepage is going to promote one piece, promote the one that is actually current.
+
+That case lost because a portfolio is not a feed. The newest thing that morning was a 5,000-word investigation; the featured thing was a case study. "Latest" gave them equal billing by accident of the calendar, and the homepage started to read like a changelog. Reverting took one commit and five minutes. Debugging around a bad signal would have taken longer.[^1]
+
+First recorded mistake of the day, and a useful one: the homepage's job is not to be current. It is to make a good first impression, which is a different problem.
+
+## What did the morning actually believe?
+
+By 10:24 the site had a system, just not a Swiss one. Four beliefs, in the order they became code.
+
+**Two pillars.** The homepage was cut from seven stacked sections to four: hero, selected work, writing, contact. About, capabilities, and open source moved to a separate page; case studies moved under `/work`. A homepage that argues for the work and nothing else.
+
+The steelman for the seven-section homepage is easy to write, because it is the standard portfolio argument: a visitor may arrive wanting your capabilities, or your open source, or your background, and making them click for it loses the ones who don't bother. That is a real cost. It lost because a homepage with seven sections argues for nothing in particular. Four sections can be read in one screen; seven have to be navigated. The trim moved information rather than deleting it — every removed section still exists one click away — which is the difference between editing and cutting.
+
+![The homepage in its pre-Swiss state: two-pillar layout, mono meta in a right-hand rail, no photography](/images/blog/redesigning-this-site/home-hard-right-rail.jpg)
+
+*The morning homepage: Selected Work and Writing only, mono meta living in columns 9–12. The type is still Inter, and every margin is a hard container edge.*
+
+**One grid.** Twelve columns with a single `--gutter` token, applied everywhere instead of repeating `grid-cols-12 gap-x-*` in every component. Content in columns 1–8, mono metadata in 9–12. That is a 2:1 split, which is why the metadata reads as marginalia rather than a second column.
+
+**One type ladder.** Five steps as theme tokens: caption 12, body 16, heading 28, title 40, display fluid to 72. Before that, sizes were ad hoc (`text-2xl` here, `text-6xl` there) and the page had no rhythm to measure against.
+
+**A hard right edge.** Metadata, dates, section links, and footer links were aligned to the container edge, matching the header nav. This was deliberate. It was also the belief that did not survive.
+
+Then the measurement habit, which did survive: screenshot rounds at five widths, dedicated overflow probes, edge checks, fix verification, and a final round minutes before the commit. Overflow measured 0px at 1280 and 900.[^2] Tertiary text was darkened until 12px cleared WCAG AA at 4.5:1, and standalone targets were raised to 44px. None of that is design doctrine. It is the cost of making a claim you can check.
+
+## Why did the right edge look correct?
+
+Because it was consistent. The header nav was flush right, so the metadata rail was flush right, so the dates were flush right, so "view all" sat on the container edge. Every element agreed with every other element. The page had a single alignment logic, and a screenshot could confirm it.
+
+Consistency is not correctness. A right edge is a legitimate composition; it gives a page a spine and makes marginalia feel intentional. What it cannot do is survive a change of doctrine. At 12:26 the direction became flush left, and the right edge was not adjusted. It was reversed wholesale. The thing that looked like a system at 10:24 was a set of alignments that happened to agree.
+
+![The same homepage minutes later, meta pushed to a hard right edge: right-aligned role lines, right-aligned dates, "view all" at the container edge](/images/blog/redesigning-this-site/home-hard-right-edge.jpg)
+
+*The hard-right-edge iteration. This was a deliberate morning decision, later reversed wholesale — "flush left, nothing right-aligned" was a correction, not a starting axiom.*
+
+n.b. The morning was not wasted. The pillars, the grid, the type ladder, and the measurement habit all survived; only the edge was reversed. The pre-Swiss design was not a false start. It was the first draft of the argument.
+
+## What did the measurements find?
+
+Two real bugs, both found by screenshot rounds rather than by reading the markup:
+
+1. **The hero's marginalia collided with the photo** as display type grew between 768 and 1440. The fix was structural: the hero became a two-row marginalia field, with the marginalia baseline-aligned to the headline's final line. A collision that only appears at some widths is the kind of bug a static review cannot see.
+2. **The avatar indented the headline on mobile.** Stacking the mobile hero flush left fixed it.
+
+Neither bug is interesting on its own. What matters is that both were caught before the direction changed, by a process that could catch them again after it changed. The measurement habit is the one belief from the morning that did not need revising.
+
+The two commits that came out of those rounds are worth naming because of what they contain. The trim to two pillars landed at 10:12 with the grid and the accessibility pass — tertiary ink darkened until 12px cleared 4.5:1, standalone targets raised to 44px. The grid and type scale became shared systems at 10:24. Between them, the morning went from a set of sections that looked alike to a set of rules that produced alike-looking sections. That is the whole distance between styling a page and describing one.
+
+The infrastructure work that preceded all of this belongs to the same habit. The site URL moved to an environment variable at 07:45, and CI was added the same morning, then tightened from a broad token to an SSH deploy key. The redesign's later verifications all begin the same way: check what is actually served, not what was intended to be served.[^3]
+
+## What survived, and what didn't?
+
+Three of the four beliefs survived: the pillars, the grid, the type ladder. The fourth, the hard right edge, was reversed at 12:26 — not because the new doctrine was better argued, but because it was a different composition.
+
+The interesting question is not why the edge changed. It is why the morning felt finished. It felt finished because every element agreed with every other element, and agreement is easy to mistake for correctness. A design can be internally consistent and still be the wrong design. The only way to find out is to change the doctrine and see what breaks.
+
+What broke was one alignment rule. What held was the grid. That ratio is the actual result of the morning.
+
+---
+
+Next: [part 2 — when the doctrine arrives, what survives the first pass?](/blog/redesigning-this-site-2-the-first-wrong-pass)
+
+[^1]: `fc1229e` (*feat(homepage): always highlight the latest blog post*) and `a8ecbfe` (*revert(homepage): restore featured highlight and feature go deep dive*), five minutes apart. The revert was cheaper than debugging around the signal, which is the whole argument.
+[^2]: Screenshot rounds ran at 390, 768, 900, 1024, 1280, and 1440, plus overflow probes at 360 and 390. The full file list stays in the commit history rather than the post.
+[^3]: `2403443` (SITE_URL from env), `992b5e8` (build/deploy on push), `686b3c0` (SSH deploy key). The ordering matters less than the pattern: every later claim in this series is checked against the served output.

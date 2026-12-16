@@ -5,6 +5,7 @@ import Footer from "../../components/Footer.astro";
 import PageMasthead from "../../components/PageMasthead.astro";
 import PostRow from "../../components/PostRow.astro";
 import CategoryNav from "../../components/CategoryNav.astro";
+import SeriesList from "../../components/SeriesList.astro";
 import SwissFigure from "../../components/SwissFigure.astro";
 import { IMAGES } from "../../lib/images";
 
@@ -50,6 +51,8 @@ const schema = {
   />
 
   <CategoryNav posts={posts} />
+
+  <SeriesList />
 
   <div class="grid grid-swiss">
     <SwissFigure {...IMAGES.code} reveal class="col-span-12 sm:col-span-9 sm:col-start-4" />

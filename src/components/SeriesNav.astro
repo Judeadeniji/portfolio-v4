@@ -1,0 +1,44 @@
+---
+/**
+ * Series position and local prev/next. Set as marginalia, not a banner:
+ * the reader learns where they are without a card interrupting the page.
+ */
+import type { CollectionEntry } from "astro:content";
+import GlyphMatrix from "./GlyphMatrix.astro";
+import { getSeriesForPost } from "../lib/series";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post } = Astro.props;
+const series = await getSeriesForPost(post);
+
+if (!series) return null;
+
+const index = series.parts.findIndex((p) => p.id === post.id);
+const prev = index > 0 ? series.parts[index - 1] : null;
+const next = index >= 0 && index < series.parts.length - 1 ? series.parts[index + 1] : null;
+---
+
+<nav aria-label="Series navigation" class="grid grid-swiss gap-y-2 font-mono text-caption text-tertiary" data-reveal>
+  <a
+    href={`/blog/series/${series.slug}`}
+    class="col-span-12 inline-flex min-h-6 items-center gap-2 uppercase tracking-wider transition-colors hover:text-accent sm:col-span-8"
+  >
+    <GlyphMatrix glyph="square" class="glyph-xs shrink-0" />
+    {series.name} · part {index + 1} of {series.parts.length}
+  </a>
+  <div class="col-span-12 flex items-baseline justify-between gap-6 sm:col-span-8">
+    {prev ? (
+      <a href={`/blog/${prev.id}`} class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground">← part {index}</a>
+    ) : (
+      <span class="opacity-50">first part</span>
+    )}
+    {next ? (
+      <a href={`/blog/${next.id}`} class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground">part {index + 2} →</a>
+    ) : (
+      <span class="opacity-50">last part</span>
+    )}
+  </div>
+</nav>

@@ -41,6 +41,9 @@ const blog = defineCollection({
     date: z.coerce.date(),
     category: z.string().optional().default("Uncategorized"),
     featured: z.boolean().optional().default(false),
+    series: z.string().optional(),
+    seriesOrder: z.number().optional(),
+    seriesIntro: z.string().optional(),
   }),
 });
 

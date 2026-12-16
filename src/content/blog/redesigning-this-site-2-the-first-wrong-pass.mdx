@@ -1,0 +1,104 @@
+---
+title: "When the doctrine arrives, what survives the first pass?"
+description: "At 12:26 the Swiss system loaded and the site was rebuilt in one commit. By evening, five things about that pass were wrong. Which corrections came from the doctrine, and which came from review?"
+date: 2026-12-16
+category: "Design"
+author: Oluwaferanmi Adeniji
+featured: false
+series: "Redesigning this site"
+seriesOrder: 2
+---
+
+# When the doctrine arrives, what survives the first pass?
+
+**TL;DR:** The first Swiss pass rebuilt the whole site correctly and was wrong in five places by evening. The corrections were not derivations from the doctrine; they were the doctrine meeting evidence. The rules that survived contact were the ones that could be measured or that carried information, not the ones that merely sounded consistent.
+
+## What did the doctrine actually say?
+
+At 12:26 a design skill was loaded and the site was rebuilt on its system. The interesting part is not the list of rules; it is which of them turned out to be negotiable.
+
+The rebuild changed type, colour, plates, numerals, categories, and alignment in one commit of 29 files.[^1] IBM Plex Sans and Mono replaced Inter. Headings went light. The display type went to poster scale. The stone palette stayed exactly as it was, now ordered by opacity: foreground at full strength, muted at 70%, tertiary at 62%. The 62 is deliberate; the skill suggested 40%, but 12px metadata at 40% does not clear 4.5:1 on the stone ground. Code blocks and inline code took square corners. Right alignment was removed everywhere.
+
+The doctrine, as written down, was eight lines. As it behaved, it was three: one grid, one hue family, whitespace instead of lines. The rest were consequences.
+
+## What changed without an argument?
+
+Most of the pass was mechanical, and it is worth separating that from the parts that were contested. The homepage components were rebuilt on the system — hero, selected work, writing, contact, footer, the mobile menu — and the old `animate-enter` classes were removed from pages so there would be one reveal system instead of two competing ones. A shared eyebrow class replaced hand-rolled square-label markup everywhere. Reveals were applied to mastheads, rows, and article furniture, but never to the long article body, which could strand content below the observer's threshold on a very long post.
+
+Every other route moved onto the wide container and the spacing scale: about, blog index, category pages, articles, case studies. The 404 and 500 pages became posters — eyebrow, two-line display headline with line masks, one arrow-in-circle action. The resume was rewritten standalone onto the project tokens: Plex, flush left, eyebrow section heads, no `border-bottom` rules, and print forcing the light palette.
+
+![The rebuilt resume: flush left, eyebrow section heads, competencies as two-column rows](/images/blog/redesigning-this-site-glyph/resume.jpg)
+
+*A standalone page rebuilt entirely on site tokens — the least visible work of the pass, and the most tedious.*
+
+![The header after the Swiss pass: the F. mark at 32px beside the name, flush on the left axis with the nav at right](/images/blog/redesigning-this-site/header-logo-desktop.png)
+
+*The header lockup: mark and name on the left axis, navigation at the right. The F. is the same geometry as the favicon that arrives in part three.*
+
+That work is not a decision, which is exactly why it is easy to get wrong. A doctrine tells you what a page should look like; carrying it to nineteen other routes is repetition with a checklist, and every skipped element is a page that quietly still belongs to the old site. The interesting corrections all came after this half was done.
+
+## Was red the obvious accent?
+
+The first pass used Swiss Red as the accent, and there is a good case for it. Red is the canonical Swiss accent. Müller-Brockmann used it. It is historically grounded, high contrast, and unambiguous against stone. If you are rebuilding in the International Typographic Style and you want one accent, red is the choice a designer would defend in a review.
+
+It lost anyway, and the reason is worth stating precisely. The site already had a hierarchy made of opacity; a red accent would have added a second semantic layer on top of it. Red would have meant emphasis in some places and error in others, and the reader has no way to know which. One hue ordered by opacity needs no legend.
+
+The accent became the ink itself: `#1c1917` in light mode, `#fafaf9` in dark. Numerals, square markers, active nav states, and the headline's full stop all take the full-strength ink. The accent is not a colour. It is the top of the stack.
+
+## Is code exempt from "monochrome"?
+
+The first pass read "every image black-and-white, no borders" as a global rule and flattened Shiki code blocks to monochrome ink as well. That is a coherent reading. A monochrome site with coloured code has a hole in it; the code blocks look like a different website embedded in this one.
+
+It was still wrong, because code colour is not decoration. Syntax highlighting encodes structure: keyword, string, comment, type. Flattening it removes information the reader was using. The correction restored colour in both themes while keeping the monochrome ground.[^2]
+
+The rule that survived is narrower and more useful: imagery is monochrome, code keeps its colour, and the semantic red/green status colours inside the interactive demos stay because those are data, not chrome. A rule scoped to what it is actually about stops producing absurd consequences.
+
+The imagery half of the rule held without argument. Every photograph on the site went black-and-white and lost its border: the facade plate, the portrait, the case-study shots. That is the one place where the Swiss brief and the owner's constraint agreed completely, and the result is that the only colour on a page is the part the reader has to decode.
+
+![Homepage after the monochrome pass: poster headline, enlarged portrait beside the colophon, black-and-white facade plate, borderless and unframed](/images/blog/redesigning-this-site/home-after-monochrome.jpg)
+
+*Monochrome, borderless, and unframed: colour is now reserved for code and for status.*
+
+The code blocks had one more correction in them. Restoring the syntax colours left the blocks sitting on GitHub's own light and blue-black grounds, which belonged to a different palette. The fix was two declarations: the block ground became the theme's muted token, and the token spans went transparent so only their colour showed. That was checked with a computed-style probe rather than by eye — `pre` ground `rgb(245,245,244)`, first span `rgb(28,25,23)` on `rgba(0,0,0,0)`, inline code borderless — because a screenshot can show you that something looks right while the cascade says otherwise.
+
+## Does every post need an image?
+
+Symmetry says yes. If some posts open with a plate, the index looks uneven without one everywhere, and a stock photograph is cheap. That is the best case for the rule, and it is not stupid.
+
+It lost because a photograph that contradicts its subject is worse than no photograph. The GoLodge plate had been a resort pool with palms; the product books hotel rooms, so the plate was a holiday advert. Testgraders had classroom tablets; the product is a marking loop, so the plate was generic edtech. The fix was a contact-sheet process: 26 candidate photographs, six sheets tiled with ffmpeg, all checked for a 200, and then looked at before any pick.
+
+![Contact sheet of GoLodge candidates: resort pool at dusk, hotel bedroom, palms, ocean room, current pool shot](/images/blog/redesigning-this-site/plate-candidates-golodge.jpg)
+
+*The GoLodge shortlist. Every candidate is a nice photograph; most are about holidays rather than about booking a room.*
+
+![Contact sheet of Testgraders candidates: classroom tablets, people with laptops, paperwork and laptop, study desk, teacher, handwritten notes](/images/blog/redesigning-this-site/plate-candidates-testgraders.jpg)
+
+*The Testgraders shortlist. Generic edtech, at six different exposures.*
+
+![Contact sheet of deployment-post candidates: current code screenshot, server corridor, network cables, server row](/images/blog/redesigning-this-site/plate-candidates-deployment.jpg)
+
+*The deployment shortlist, where the subject was easier: the post is about bare metal, so bare metal wins.*
+
+The rule that emerged is narrower still. A plate is assigned only where the image says something the title does not. The deployment post got bare-metal servers. The personal post lost its office corridor, because a stock photograph of a corridor decorates grief instead of explaining it. Not every post needs an image; some posts need no image at all.[^3]
+
+## What broke before any of that?
+
+The contents rail on article pages returned 500s. The first implementation used a JSX-style helper; it was rewritten as duplicated plain markup — a closed `<details>` below the breakpoint, a margin rail above it — and the pages came back.
+
+The steelman for the helper is obvious: duplication is a maintenance cost, and a shared abstraction should render the same thing everywhere. The steelman loses to a simpler rule: when an abstraction breaks rendering, plain markup that renders beats clever markup that does not. The rail is now duplicated in one place and understood by anyone who reads it.
+
+## What survived contact?
+
+Of the five corrections, two came from the doctrine (the accent and the imagery rule were already implied by "one hue" and "objective photography") and three came from review (code colour, the no-image rule, the contents rail). The doctrine supplied the vocabulary. The screenshots and the corrections supplied the decisions.
+
+That is not a criticism of the doctrine. It is what a doctrine is for: it makes the disagreements legible. "No red" is a position you can argue with. "It feels off" is not. By 12:26 the site had enough rules that every later correction could be stated as a rule, applied, and verified. The cost was that the first pass looked finished before it was.
+
+n.b. It is still not clear to me whether "no red" is right in general or right for this site. The argument from one hue is strong here because the site already had an opacity hierarchy. A site without one might reasonably keep red. I would want to see it tried before claiming the rule travels.
+
+---
+
+Next: [part 3 — what image does each thing deserve?](/blog/redesigning-this-site-3-the-honest-image)
+
+[^1]: `7f34fbf` — *feat(design): rebuild on the Swiss design skill system* — 29 files. The correction round followed as `3236992`, 10 files, including the generated goroutine plate.
+[^2]: The served HTML confirmed coloured token spans (`#D73A49`, `#6F42C1`, `#24292E`), which is a better proof than trusting the theme config: the question is what the browser got, not what the config intended.
+[^3]: At the time of the correction there were five posts. One got a generated code plate, one got servers, two kept photographs that matched their subject, and one got nothing. That distribution is the rule.

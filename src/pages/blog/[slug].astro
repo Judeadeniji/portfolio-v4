@@ -6,6 +6,7 @@ import GlyphMatrix from "../../components/GlyphMatrix.astro";
 import SectionIndex from "../../components/SectionIndex.astro";
 import SwissFigure from "../../components/SwissFigure.astro";
 import PostRow from "../../components/PostRow.astro";
+import SeriesNav from "../../components/SeriesNav.astro";
 import { categoryHref } from "../../lib/categories";
 import { postPlate } from "../../lib/images";
 
@@ -97,6 +98,8 @@ const articleSchema = {
         <a href={categoryHref(post.data.category)} class="link-grow text-muted-foreground transition-colors hover:text-foreground" aria-label={`more writing in ${post.data.category}`}>{post.data.category}</a>
       </p>
     </header>
+
+    <SeriesNav post={post} />
 
     {/* Opening plate, only where an article earns one (see postPlate):
         the page meets the eye before the argument. */}

@@ -1,0 +1,35 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Footer from "../../../components/Footer.astro";
+import PageMasthead from "../../../components/PageMasthead.astro";
+import { getSeries } from "../../../lib/series";
+
+const series = await getSeries();
+---
+
+<Layout title="Series | Blog" description="Multi-part investigations on this site.">
+  <PageMasthead
+    title="series"
+    meta={[`${String(series.length).padStart(2, "0")} series`]}
+    back={{ href: "/blog", label: "writing" }}
+    description="Multi-part investigations, read in order."
+  />
+
+  <div class="space-y-[var(--space-2xl)]">
+    {series.map((s) => {
+      const words = s.parts.reduce((sum, p) => sum + (p.body ? p.body.trim().split(/\s+/).length : 0), 0);
+      const minutes = Math.max(1, Math.ceil(words / 200));
+      return (
+        <a href={`/blog/series/${s.slug}`} class="block group">
+          <div class="flex items-baseline justify-between gap-4 mb-1">
+            <h2 class="text-base font-medium text-foreground">{s.name}</h2>
+            <span class="text-xs font-mono text-tertiary shrink-0">{s.parts.length} parts · {minutes} min</span>
+          </div>
+          {s.intro && <p class="text-sm text-muted-foreground leading-relaxed">{s.intro}</p>}
+        </a>
+      );
+    })}
+  </div>
+
+  <Footer />
+</Layout>

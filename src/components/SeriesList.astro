@@ -1,0 +1,26 @@
+---
+/**
+ * Series on the writing index: each title at heading scale with its part
+ * count in the accent ink, entered by subject rather than by date.
+ */
+import GlyphMatrix from "./GlyphMatrix.astro";
+import { getSeries } from "../lib/series";
+
+const series = await getSeries();
+---
+
+{series.length > 0 && (
+  <nav aria-label="Series" data-reveal>
+    <p class="eyebrow mb-[var(--space-md)]"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />series</p>
+    <ul class="grid grid-swiss gap-y-3">
+      {series.map((s) => (
+        <li class="col-span-12 sm:col-span-6">
+          <a href={`/blog/series/${s.slug}`} class="title-link inline-flex min-h-11 flex-wrap items-baseline gap-x-2 text-heading font-light text-foreground sm:min-h-12">
+            <span>{s.name}</span>
+            <span class="font-mono text-caption tabular-nums text-accent">({String(s.parts.length).padStart(2, "0")})</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
