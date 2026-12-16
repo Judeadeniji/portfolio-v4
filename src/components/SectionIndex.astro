@@ -32,7 +32,7 @@ const toc = headings.filter((h) => h.depth <= 2);
         ))}
       </ol>
     </details>
-    <details class="col-span-12 hidden min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:block" aria-label="Contents">
+    <details class="col-span-12 hidden min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:block" aria-label="Contents" open>
       <summary class="flex min-h-11 cursor-pointer items-center gap-x-2 uppercase">contents<span class="toggle-triangle" aria-hidden="true"></span></summary>
       <ol class="mt-2 space-y-1">
         {toc.map((heading, i) => (
