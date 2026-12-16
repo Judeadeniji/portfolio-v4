@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { getCollection, render } from "astro:content";
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import Footer from "../../components/Footer.astro";
 import Contact from "../../components/Contact.astro";
 import SectionIndex from "../../components/SectionIndex.astro";
@@ -48,7 +48,12 @@ const title = `${data.company} — ${data.role}`;
 const plate = projectPlate(exp.id);
 const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif}');
 const firstImageModule = data.images?.[0] ? await imageGlob[`/src/assets/${data.images[0]}`]?.() : undefined;
-const image = firstImageModule?.default.src;
+// OG/schema share needs a 1200x630 card, not the full-size screenshot
+// (466-951KB PNGs). Generate a WebP card for scrapers to fetch once.
+const ogImage = firstImageModule?.default
+  ? await getImage({ src: firstImageModule.default, width: 1200, height: 630, format: "webp" })
+  : undefined;
+const image = ogImage?.src;
 
 const canonicalPathname = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalURL = new URL(canonicalPathname, Astro.site || Astro.url);
