@@ -550,6 +550,62 @@ html.dark .astro-code span {
   transform: translateY(-2px);
 }
 
+/* Floating back-to-top (extremely long pages): the footer strip is the
+   way back once you reach the bottom; this disc is the way back from
+   anywhere above it. Round shapes are for actions (the CTA arrow
+   circle), so: an ink disc at the gutter's bottom corner (44px touch
+   target), the up-arrow glyph lit in canvas colour (on-canvas) and
+   rippling on hover/focus like the other interactive glyphs. Hidden
+   until JS arms it — with JS off it never shows and the footer strip
+   remains the control. The toggler script in Layout adds .is-shown
+   past the first viewport of scroll and removes it again while the
+   footer itself is in view. The visibility flip is delayed on the way
+   out so the fade completes, and visibility:hidden also drops the
+   button from the tab order while hidden. */
+.back-to-top-float {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 1.5rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s 300ms;
+}
+
+.back-to-top-float.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s 0s;
+}
+
+.back-to-top-float:hover .glyph-matrix.glyph-interactive .glyph-dot.on,
+.back-to-top-float:focus-visible .glyph-matrix.glyph-interactive .glyph-dot.on {
+  transform: translateY(-2px);
+}
+
+/* The glyph must not join the reveal sweep: .js-reveal dims on-canvas
+   dots until an IntersectionObserver adds .is-visible, and observers
+   don't fire reliably for a visibility:hidden fixed element — the
+   arrow would sit at 30% canvas forever. Lit at full canvas always. */
+html.js-reveal .back-to-top-float .glyph-matrix.on-canvas .glyph-dot.on {
+  background: var(--color-canvas);
+}
+
 /* No ambient gradient layer: the canvas stays flat colour (project
    decision — the skill's radial-light pattern was removed; the only
    "gradient" left in this file is the solid-stop background that draws
@@ -772,6 +828,10 @@ html.swiss-site .eyebrow {
     display: none !important;
   }
 
+  .back-to-top-float {
+    display: none !important;
+  }
+
   html.swiss-site body {
     background: #fff;
     color: #111;
@@ -798,6 +858,10 @@ html.swiss-site .eyebrow {
 
   .glyph-matrix.glyph-interactive .glyph-dot.on {
     transform: none !important;
+    transition: none !important;
+  }
+
+  .back-to-top-float {
     transition: none !important;
   }
 

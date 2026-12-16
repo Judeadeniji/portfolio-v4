@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Header from "../components/Header.astro";
+import GlyphMatrix from "../components/GlyphMatrix.astro";
 
 interface Props {
     title: string;
@@ -139,6 +140,48 @@ const finalSchema = schema || defaultSchema;
             </main>
         </div>
 
+        {/* Floating back-to-top fixture (see .back-to-top-float in
+            global.css): shown past the first viewport on long pages,
+            hidden again while the footer is in view. The Lenis module
+            below glides it (and the footer strip) to #main-content; the
+            toggler right after it only handles show/hide. Hidden by
+            default in CSS, so no-JS visits simply never see it. */}
+        <a href="#main-content" class="back-to-top-float" aria-label="Back to top">
+            <GlyphMatrix glyph="arrow-up" class="glyph-sm glyph-interactive on-canvas" />
+        </a>
+
+        <script is:inline>
+            // Floating back-to-top toggler. Runs regardless of motion
+            // preference — visibility is not motion; the fade itself is
+            // switched off under prefers-reduced-motion in global.css.
+            (function () {
+                var btn = document.querySelector('.back-to-top-float');
+                if (!btn) return;
+                var scrolledFar = window.scrollY > window.innerHeight * 0.9;
+                var footerVisible = false;
+                var shown = false;
+                function update() {
+                    var next = scrolledFar && !footerVisible;
+                    if (next !== shown) {
+                        shown = next;
+                        btn.classList.toggle('is-shown', shown);
+                    }
+                }
+                window.addEventListener('scroll', function () {
+                    scrolledFar = window.scrollY > window.innerHeight * 0.9;
+                    update();
+                }, { passive: true });
+                update();
+                var footer = document.querySelector('footer');
+                if (footer && 'IntersectionObserver' in window) {
+                    new IntersectionObserver(function (entries) {
+                        footerVisible = entries.some(function (entry) { return entry.isIntersecting; });
+                        update();
+                    }).observe(footer);
+                }
+            })();
+        </script>
+
         <!-- Theme toggle script -->
         <script is:inline>
             function getTheme() {
@@ -234,21 +277,22 @@ const finalSchema = schema || defaultSchema;
                 }
                 requestAnimationFrame(raf);
 
-                // Back-to-top exception: the footer glyph link targets
-                // #main-content, which is focusable (tabindex="-1", for the
-                // skip link). The native anchor default focus-scrolls there
-                // instantly and tramples Lenis's animation, and Lenis's own
-                // anchor handler never preventDefaults — so this one link
-                // snapped instead of gliding. Intercept in the capture
-                // phase, glide via Lenis, and restore the focus move when
-                // the glide completes. stopPropagation keeps Lenis's handler
-                // from re-issuing scrollTo and replacing our callback. The
+                // Back-to-top exception: the footer glyph link and the
+                // floating button both target #main-content, which is
+                // focusable (tabindex="-1", for the skip link). The native
+                // anchor default focus-scrolls there instantly and tramples
+                // Lenis's animation, and Lenis's own anchor handler never
+                // preventDefaults — so these links snapped instead of
+                // gliding. Intercept in the capture phase, glide via
+                // Lenis, and restore the focus move when the glide
+                // completes. stopPropagation keeps Lenis's handler from
+                // re-issuing scrollTo and replacing our callback. The
                 // numeric target is computed from the live scroll position,
                 // not Lenis's animatedScroll, which can lag a just-happened
                 // native jump by a frame and land the glide short.
                 document.addEventListener('click', (event) => {
                     if (!(event.target instanceof Element)) return;
-                    if (!event.target.closest('.footer-glyph-link, .footer-glyph-caption-link')) return;
+                    if (!event.target.closest('.footer-glyph-link, .footer-glyph-caption-link, .back-to-top-float')) return;
                     const target = document.getElementById('main-content');
                     event.preventDefault();
                     event.stopPropagation();

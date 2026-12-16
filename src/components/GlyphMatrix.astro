@@ -9,6 +9,7 @@
  *   - `signal` — availability status in the hero colophon
  *   - digits ("404", "500") — error numerals on the error pages
  *   - `arrow` — the arrow inside the arrow-in-circle CTAs
+ *   - `arrow-up` — the floating back-to-top button in the layout
  *   - `square` — the eyebrow marker: a pixel-outline square replacing the
  *     old solid CSS block, inserted in markup wherever .eyebrow is used
  *   - text (the name) — the footer signature strip: the full name in dots
@@ -40,6 +41,13 @@ const GLYPHS: Record<string, string[]> = {
     "00101",
     "01000",
     "10000",
+  ],
+  "arrow-up": [
+    "00100",
+    "01110",
+    "11111",
+    "00100",
+    "00100",
   ],
   square: [
     "111",
