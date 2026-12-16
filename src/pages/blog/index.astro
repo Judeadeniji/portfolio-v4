@@ -17,13 +17,14 @@ const posts = rawPosts
   .sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
 
 const description = `Explore articles, tutorials, and thoughts on software engineering by ${name}.`;
+const siteOrigin = (Astro.site ?? Astro.url).href;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Blog | " + name,
   "description": description,
-  "url": Astro.url.href,
+  "url": new URL("/blog/", siteOrigin).href,
   "about": {
     "@type": "Thing",
     "name": "Software Engineering Articles"
@@ -33,7 +34,7 @@ const schema = {
     "itemListElement": posts.map((post, i) => ({
       "@type": "ListItem",
       "position": i + 1,
-      "url": new URL(`/blog/${post.id}`, Astro.url.origin).href,
+      "url": new URL(`/blog/${post.id}/`, siteOrigin).href,
       "name": post.data.title
     }))
   }

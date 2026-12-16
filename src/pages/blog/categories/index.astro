@@ -16,18 +16,20 @@ const categories = Array.from(new Set(sorted.map(p => p.data.category).filter(Bo
   }))
   .sort((a, b) => b.count - a.count);
 
+const siteOrigin = (Astro.site ?? Astro.url).href;
+
 const schema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Categories | Blog",
   "description": "Browse all blog post categories.",
-  "url": Astro.url.href,
+  "url": new URL("/blog/categories/", siteOrigin).href,
   "mainEntity": {
     "@type": "ItemList",
     "itemListElement": categories.map((cat, i) => ({
       "@type": "ListItem",
       "position": i + 1,
-      "url": new URL(cat.href, Astro.url.origin).href,
+      "url": new URL(`${cat.href}/`, siteOrigin).href,
       "name": cat.name
     }))
   }

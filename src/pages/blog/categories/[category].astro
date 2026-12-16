@@ -17,13 +17,14 @@ export async function getStaticPaths() {
 }
 
 const { cat, posts } = Astro.props;
+const siteOrigin = (Astro.site ?? Astro.url).href;
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": `${cat} Posts | Blog`,
   "description": `Explore all blog posts in the ${cat} category.`,
-  "url": Astro.url.href,
+  "url": new URL(`/blog/categories/${Astro.params.category}/`, siteOrigin).href,
   "about": {
     "@type": "Thing",
     "name": cat
@@ -33,7 +34,7 @@ const schema = {
     "itemListElement": posts.map((post, i) => ({
       "@type": "ListItem",
       "position": i + 1,
-      "url": new URL(`/blog/${post.id}`, Astro.url.origin).href,
+      "url": new URL(`/blog/${post.id}/`, siteOrigin).href,
       "name": post.data.title
     }))
   }

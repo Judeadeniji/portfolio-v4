@@ -43,7 +43,7 @@ export const GET: APIRoute = async ({ site }) => {
 - [Home](${base}): Product Engineer building interactive web applications.
 - [Work](${new URL('work/', base).href}): Case studies of shipped products.
 - [About](${new URL('about/', base).href}): Background, capabilities, and open source.
-- [Blog](${new URL('blog', base).href}): Articles on web development, AI orchestration, and software architecture.
+- [Blog](${new URL('blog/', base).href}): Articles on web development, AI orchestration, and software architecture.
 - [Resume](${new URL('resume/', base).href}): Printable resume — experience, projects, and competencies.
 
 ### Case Studies
@@ -56,7 +56,7 @@ ${blogList}
 
 ### Key Facts
 
-- [Contact Email](mailto:${profile.contact.email}): Can be contacted via email.
+- Email: ${profile.contact.email}
 - [GitHub](${profile.contact.github}): GitHub profile.
 - [LinkedIn](${profile.contact.linkedin}): LinkedIn profile.
 - [Twitter (X)](https://x.com/${profile.twitterHandle}): Twitter/X profile.${profile.contact.location ? `\n- Location: ${profile.name} is a Product Engineer based in ${profile.contact.location}.` : ''}

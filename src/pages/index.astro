@@ -12,6 +12,7 @@ const profileEntry = await getEntry("profile", "main");
 const name = profileEntry!.data.name;
 const description = profileEntry!.data.bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, '');
 
+const siteOrigin = (Astro.site ?? Astro.url).href;
 const rawProjects = await getCollection("projects");
 const schemaProjects = rawProjects.map(p => ({
   "@type": "SoftwareApplication",
@@ -19,14 +20,14 @@ const schemaProjects = rawProjects.map(p => ({
   "description": p.data.description,
   "applicationCategory": "WebApplication",
   "operatingSystem": "Web",
-  "url": p.data.live_url || p.data.repo || Astro.url.origin
+  "url": p.data.live_url || p.data.repo || siteOrigin
 }));
 
 const schema = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   "mainEntity": {
-    ...personSchema(Astro.url.origin, profileEntry!.data),
+    ...personSchema(siteOrigin, profileEntry!.data),
     "hasPart": schemaProjects
   }
 };
