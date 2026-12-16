@@ -8,12 +8,12 @@
   ],
   "live_url": "https://sk-roofing-dusky.vercel.app/",
   "features": [
-    "Conversion-focused landing page designed for local roofing customers",
-    "Streamlined estimate request and lead capture experience",
+    "Landing page for local roofing customers, with services and pricing up front",
+    "Estimate request form that captures lead details in steps",
     "Clear service presentation with transparent pricing",
-    "Responsive, high-performance experience across devices",
-    "SEO-friendly structure built to improve local discoverability",
-    "Trust-focused sections designed to reduce friction before contacting the business"
+    "Responsive layout across devices",
+    "Page structure and metadata for local search",
+    "Guarantee and pricing sections placed before the contact form"
   ],
   "order": -1
 }

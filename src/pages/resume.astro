@@ -18,7 +18,7 @@ const experiences = (await getCollection('experience')).sort((a, b) => a.data.or
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const projects = allProjects.filter(p => ["venndor", "zEnv", "go-ytm"].includes(p.data.name) || ["venndor", "zEnv", "go-ytm"].includes(p.data.name.toLowerCase()));
 
-const resumeSummary = "Product-focused Software Engineer bridging the gap between high-performance systems engineering and modern frontend architectures. Deeply experienced in the Go and TypeScript ecosystems. I specialize in building developer tools, secure infrastructure, and end-to-end full-stack products that prioritize both developer experience and end-user impact.";
+const resumeSummary = "Software engineer working across backends and frontends in Go and TypeScript. Developer tools, secure infrastructure, and full-stack products — built for the people who maintain and use them.";
 
 const coreCompetencies = [
     { category: "Languages", tech: "Go, TypeScript, JavaScript, Python" },
