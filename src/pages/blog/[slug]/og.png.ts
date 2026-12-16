@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { dotBandDataUri } from '../../../lib/og-band';
+import { getSeriesForPost } from '../../../lib/series';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -23,15 +24,30 @@ export const GET: APIRoute<{
   const profileCollection = await getCollection('profile');
   const author = profileCollection[0].data;
 
-  // Convert local avatar to base64 to prevent takumi-js fetch failures during build
-  let avatarSrc = author.avatarUrl;
-  if (avatarSrc.startsWith('/')) {
-    const avatarPath = path.join(process.cwd(), 'public', avatarSrc);
-    if (fs.existsSync(avatarPath)) {
-      const avatarBuffer = fs.readFileSync(avatarPath);
-      avatarSrc = `data:image/png;base64,${avatarBuffer.toString('base64')}`;
-    }
-  }
+  // Plate image priority: the post's own seriesImage, then its series
+  // cover, then the author avatar as fallback. (See lib/series.ts for how
+  // the cover is resolved from whichever part declares it.) Local files
+  // are inlined as data URIs because takumi-js cannot fetch at build time.
+  const MIME: Record<string, string> = {
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.webp': 'image/webp',
+    '.gif': 'image/gif',
+    '.avif': 'image/avif',
+  };
+  const localImageDataUri = (publicPath: string | undefined): string | null => {
+    if (!publicPath || !publicPath.startsWith('/')) return null;
+    const filePath = path.join(process.cwd(), 'public', publicPath);
+    if (!fs.existsSync(filePath)) return null;
+    const mime = MIME[path.extname(publicPath).toLowerCase()] ?? 'image/png';
+    return `data:${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
+  };
+  const series = await getSeriesForPost(post);
+  const plateSrc =
+    localImageDataUri(post.data.seriesImage ?? series?.image?.src) ??
+    localImageDataUri(author.avatarUrl) ??
+    author.avatarUrl;
 
   const bandSrc = await dotBandDataUri(author.name);
 
@@ -77,7 +93,7 @@ export const GET: APIRoute<{
 
     // Portrait plate: bleeds off the top and right edges, stops at the band
     React.createElement('img', {
-      src: avatarSrc,
+      src: plateSrc,
       style: {
         position: 'absolute',
         right: '0px',
