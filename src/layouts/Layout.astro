@@ -233,6 +233,31 @@ const finalSchema = schema || defaultSchema;
                     requestAnimationFrame(raf);
                 }
                 requestAnimationFrame(raf);
+
+                // Back-to-top exception: the footer glyph link targets
+                // #main-content, which is focusable (tabindex="-1", for the
+                // skip link). The native anchor default focus-scrolls there
+                // instantly and tramples Lenis's animation, and Lenis's own
+                // anchor handler never preventDefaults — so this one link
+                // snapped instead of gliding. Intercept in the capture
+                // phase, glide via Lenis, and restore the focus move when
+                // the glide completes. stopPropagation keeps Lenis's handler
+                // from re-issuing scrollTo and replacing our callback. The
+                // numeric target is computed from the live scroll position,
+                // not Lenis's animatedScroll, which can lag a just-happened
+                // native jump by a frame and land the glide short.
+                document.addEventListener('click', (event) => {
+                    if (!(event.target instanceof Element)) return;
+                    if (!event.target.closest('.footer-glyph-link, .footer-glyph-caption-link')) return;
+                    const target = document.getElementById('main-content');
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const margin = target ? parseFloat(getComputedStyle(target).scrollMarginTop) || 0 : 0;
+                    const y = target ? target.getBoundingClientRect().top + window.scrollY - margin : 0;
+                    lenis.scrollTo(y, {
+                        onComplete: () => target?.focus({ preventScroll: true }),
+                    });
+                }, true);
             }
         </script>
     </body>
