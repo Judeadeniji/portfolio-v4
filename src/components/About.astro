@@ -1,7 +1,21 @@
 ---
 import SwissFigure from "./SwissFigure.astro";
 import GlyphMatrix from "./GlyphMatrix.astro";
+import TechStack from "./TechStack.astro";
 import { IMAGES } from "../lib/images";
+
+const PRIMARY_STACK = [
+  "TypeScript",
+  "Node.js",
+  "Go",
+  "React",
+  "Next.js",
+  "Hono",
+  "PostgreSQL",
+  "SQLite",
+  "Cloudflare Workers",
+  "Docker",
+];
 ---
 
 <section id="about" class="text-left">
@@ -25,10 +39,10 @@ import { IMAGES } from "../lib/images";
         example, partial payments and multi-role permissions had to line up
         before a booking could be trusted.
       </p>
-      <p class="font-mono text-caption text-tertiary">
-        Primary stack: TypeScript, Node.js, Go, React, Next.js, Hono, PostgreSQL,
-        SQLite, Cloudflare Workers, and Docker.
-      </p>
+      <div class="space-y-2">
+        <p class="font-mono text-caption text-tertiary">Primary stack:</p>
+        <TechStack items={PRIMARY_STACK} label="Primary stack" class="text-tertiary" />
+      </div>
     </div>
 
     {/* A plate under the text: a tiled facade is a modular grid at building
