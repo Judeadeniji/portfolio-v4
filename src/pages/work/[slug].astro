@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection, getEntry, render } from "astro:content";
 import { Image } from "astro:assets";
 import Footer from "../../components/Footer.astro";
+import Contact from "../../components/Contact.astro";
 import SectionIndex from "../../components/SectionIndex.astro";
 import SwissFigure from "../../components/SwissFigure.astro";
 import GlyphMatrix from "../../components/GlyphMatrix.astro";
@@ -14,16 +15,20 @@ export async function getStaticPaths() {
   const experiences = await getCollection("experience");
   const workEntries = await getCollection("work");
 
-  return experiences.map((exp) => {
+  return experiences.map((exp, i) => {
     const workEntry = workEntries.find((w) => w.id === exp.id);
     return {
       params: { slug: exp.id },
-      props: { exp, workEntry: workEntry ?? null },
+      props: {
+        exp,
+        workEntry: workEntry ?? null,
+        nextExp: experiences[(i + 1) % experiences.length],
+      },
     };
   });
 }
 
-const { exp, workEntry } = Astro.props;
+const { exp, workEntry, nextExp } = Astro.props;
 const data = exp.data;
 
 const profileCollection = await getCollection("profile");
@@ -179,9 +184,19 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
       </section>
     )}
 
+    {nextExp && nextExp.id !== exp.id && (
+      <nav class="font-mono text-caption text-tertiary" aria-label="Next case study" data-reveal>
+        <a href={`/work/${nextExp.id}`} class="link-grow inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
+          next: {nextExp.data.company} →
+        </a>
+      </nav>
+    )}
+
     <div class="font-mono text-caption text-tertiary" data-reveal>
       <a href="/work" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">← all work</a>
     </div>
+
+    <Contact />
   </div>
 
   <Footer />
