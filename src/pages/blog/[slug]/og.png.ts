@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { dotBandDataUri } from '../../../lib/og-band';
+import { postPlate } from '../../../lib/images';
 import { getSeriesForPost } from '../../../lib/series';
 
 export async function getStaticPaths() {
@@ -24,10 +25,10 @@ export const GET: APIRoute<{
   const profileCollection = await getCollection('profile');
   const author = profileCollection[0].data;
 
-  // Plate image priority: the post's own seriesImage, then its series
-  // cover, then the author avatar as fallback. (See lib/series.ts for how
-  // the cover is resolved from whichever part declares it.) Local files
-  // are inlined as data URIs because takumi-js cannot fetch at build time.
+  // Plate image priority: the post's own plate, then its seriesImage, then
+  // its series cover, then the author avatar as fallback. (See lib/series.ts
+  // for how the cover is resolved from whichever part declares it.) Local
+  // files are inlined as data URIs because takumi-js cannot fetch at build time.
   const MIME: Record<string, string> = {
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
@@ -45,7 +46,7 @@ export const GET: APIRoute<{
   };
   const series = await getSeriesForPost(post);
   const plateSrc =
-    localImageDataUri(post.data.seriesImage ?? series?.image?.src) ??
+    localImageDataUri(postPlate(post.id)?.src ?? post.data.seriesImage ?? series?.image?.src) ??
     localImageDataUri(author.avatarUrl) ??
     author.avatarUrl;
 

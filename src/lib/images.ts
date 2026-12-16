@@ -87,6 +87,32 @@ export const IMAGES: Record<string, SwissImage> = {
     width: 1600,
     height: 1200,
   },
+  /* Companion-guide covers: geometric diagrams rather than photographs,
+     because each guide is about a system you can count or measure. */
+  faviconGuide: {
+    src: "/images/blog/favicon-that-survives-16px/cover.png",
+    alt: "The F. favicon mark at 128 units beside the same mark rendered as a true 16 by 16 pixel grid",
+    caption: "the mark at 128 units and at true 16px — the tab size is the test",
+    ratio: "natural",
+    width: 1600,
+    height: 1600,
+  },
+  paletteGuide: {
+    src: "/images/blog/one-hue-opacity-palette/cover.png",
+    alt: "Five tonal bars stepping from full ink to a pale surface tone on a measured grid",
+    caption: "one hue, five steps: the hierarchy is opacity, not a second colour",
+    ratio: "natural",
+    width: 1600,
+    height: 1600,
+  },
+  dotMatrixGuide: {
+    src: "/images/blog/3x5-dot-matrix-font/cover.png",
+    alt: "Two 3 by 5 dot matrices side by side with the single centre cell that separates M from N outlined",
+    caption: "M and N differ by one centre dot; the outlined cell is the collision",
+    ratio: "natural",
+    width: 1600,
+    height: 1600,
+  },
 };
 
 /** Photographic plate for a project that has no product screenshot. */
@@ -110,6 +136,12 @@ export function postPlate(postId: string): SwissImage | undefined {
       return IMAGES.goroutineCode;
     case "dual-binary-deployment-stack":
       return IMAGES.servers;
+    case "favicon-that-survives-16px":
+      return IMAGES.faviconGuide;
+    case "one-hue-opacity-palette":
+      return IMAGES.paletteGuide;
+    case "3x5-dot-matrix-font":
+      return IMAGES.dotMatrixGuide;
     default:
       return undefined;
   }
