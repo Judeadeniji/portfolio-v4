@@ -45,6 +45,12 @@ const formatDate = (date: Date) => date.toLocaleDateString('en-US', {
   day: 'numeric'
 });
 
+// Part one carries the series introduction as its deck; the later parts keep
+// their own descriptions, since the arc is already behind the reader.
+const deck = post.data.seriesOrder === 1 && post.data.seriesIntro
+  ? post.data.seriesIntro
+  : post.data.description;
+
 const canonicalPathname = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalURL = new URL(canonicalPathname, Astro.site || Astro.url);
 const siteOrigin = Astro.site ? new URL(Astro.site).href : Astro.url.origin;
@@ -93,7 +99,7 @@ const articleSchema = {
         {post.data.title}
       </h1>
       <p class="col-span-12 text-body leading-relaxed text-muted-foreground sm:col-span-8 sm:row-start-2">
-        {post.data.description}
+        {deck}
       </p>
       <p class="col-span-12 font-mono text-caption text-tertiary sm:col-span-8 sm:row-start-3">
         <span>{readingTime} min read · </span>

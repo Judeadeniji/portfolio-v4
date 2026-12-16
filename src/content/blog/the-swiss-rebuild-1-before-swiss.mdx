@@ -1,29 +1,31 @@
 ---
 title: "What did this site believe before it was Swiss?"
-description: "The redesign did not start with a doctrine. It started with a reverted experiment, a measured 12-column grid, and a hard right edge that looked correct for two hours."
+description: "Three hours before the Swiss doctrine arrived, this portfolio had a working design and no written rules. It started with a homepage experiment I reverted in five minutes, and a hard right edge that every measurement said was fine."
 date: 2026-12-16
 category: "Design"
 author: Oluwaferanmi Adeniji
 featured: false
 series: "The Swiss rebuild"
 seriesOrder: 1
-seriesIntro: "Five parts on the December 2026 rebuild of this site: the morning that was not Swiss, the doctrine that arrived at noon, the corrections it forced, the glyph system that came after, and the small failures that outlasted both."
+seriesIntro: "Five parts on the December 2026 rebuild of this portfolio. The site already worked; what it lacked was a written doctrine. These parts follow what happened when it got one."
 seriesImage: "/images/series/the-swiss-rebuild.jpg"
 seriesImageAlt: "Halftone engraving of a scholar in classical dress resting his chin on his hand beside an armillary sphere, stacked books, a skull and a scroll, a domed skyline behind him"
 seriesImageCaption: "the contemplative scholar — five parts on looking carefully"
 ---
 
-## What did this site believe before it was Swiss?
+## The site already looked like a system
 
-**TL;DR:** The morning of 15 December produced a working design with no aesthetic doctrine: two pillars, one 12-column grid, one type ladder, and a hard right edge. The first three survived the afternoon. The edge did not, and the screenshots that verified it could not tell me it was wrong.
+**TL;DR:** On 15 December 2026 I rebuilt this portfolio around a Swiss design doctrine. The morning before it arrived produced a working design with no doctrine at all: two pillars, one 12-column grid, one type ladder, and a hard right edge. The first three survived the afternoon. The edge did not, and the screenshots that verified it could not tell me it was wrong.
 
 ## Why revert a homepage experiment in five minutes?
 
-At 09:12 I changed the homepage to always highlight the latest post. Five minutes later I reverted it.
+At 09:12 on 15 December 2026 I changed the homepage of this portfolio to always highlight the latest post. Five minutes later I reverted it.
 
-The case for "latest" is easy to make, and I made it: a portfolio is a body of work, and the newest work is the most relevant thing on it. Featured posts are editorial fiat; a date is a fact. If the homepage is going to promote one piece, promote the one that is actually current.
+The site was a personal portfolio: a homepage, a writing index, project pages, and an about page. That was the whole surface. The rebuild that afternoon would give it a written doctrine for the first time: a design skill — a set of rules an agent loads and follows — built on Swiss International Style, with flush-left grids, one grotesque, hierarchy by scale, and no decoration that was not doing a job.
 
-That case lost because a portfolio is not a feed. The newest thing that morning was a 3,700-word investigation; the newest featured post was a project write-up from August. "Latest" gave them equal billing by accident of the calendar, and the homepage started to read like a changelog.
+The case for "latest" is easy to make, and I made it: a portfolio is a body of work, and the newest work is the most relevant thing on it. A featured post is an editorial choice — one piece pinned to the top of the homepage — while a date is a fact. If the homepage is going to promote one piece, promote the one that is actually current.
+
+That case lost because a portfolio is not a feed. The newest thing that morning was a 3,700-word investigation into why Go feels effortless; the newest featured post was a project write-up from August. "Latest" gave them equal billing by accident of the calendar, and the homepage started to read like a changelog.
 
 The revert is the part worth keeping. It did not demote the investigation — it set `featured: true` on it in the same commit, so the highlight landed on the same post either way. The difference is that one route let the calendar decide and the other wrote the decision down as one line of frontmatter. Reverting took five minutes. Debugging around a signal that happened to be right would have taken longer.[^1]
 
@@ -53,7 +55,7 @@ Then the measurement habit, which did survive: screenshot rounds at six widths, 
 
 Because it was consistent. The header nav was flush right, so the metadata rail was flush right, so the dates were flush right, so "view all" sat on the container edge. Every element agreed with every other element. The page had a single alignment logic, and a screenshot could confirm it.
 
-Consistency is not correctness. A right edge is a legitimate composition; it gives a page a spine and makes marginalia feel intentional. What it cannot do is survive a change of doctrine. At 12:26 the direction became flush left, and the right edge was not adjusted. It was reversed wholesale. The thing that looked like a system at 10:24 was a set of alignments that happened to agree.
+Consistency is not correctness. A right edge is a legitimate composition; it gives a page a spine and makes marginalia feel intentional. What it cannot do is survive a change of doctrine. At 12:26 the doctrine arrived and the direction became flush left, and the right edge was not adjusted. It was reversed wholesale. The thing that looked like a system at 10:24 was a set of alignments that happened to agree.
 
 ![The same homepage minutes later, meta pushed to a hard right edge: right-aligned role lines, right-aligned dates, "view all" at the container edge](/images/blog/the-swiss-rebuild/home-hard-right-edge.jpg)
 
