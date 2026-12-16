@@ -34,14 +34,13 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 
 <section id="selected-work" class="text-left">
   {!hideLabel && (
-    /* Section furniture (skill §4/§7): the eyebrow names the section, the
-       counter and the archive link close the row on the far columns —
-       flush left text, right-aligned furniture only. Separation between
-       sections is whitespace alone; no hairline rules (project decision). */
+    /* Section furniture (skill §4/§7): the eyebrow names the section and
+       the archive link closes the row on the far columns — flush left
+       text, right-aligned furniture only. Separation between sections is
+       whitespace alone; no hairline rules (project decision). */
     <div class="mb-[var(--space-lg)] grid grid-swiss items-start gap-y-2 pt-[var(--space-md)]" data-reveal>
       <p class="eyebrow col-span-8 sm:col-span-8"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />Selected work</p>
       <div class="col-span-4 flex min-w-0 flex-col items-end gap-1 sm:col-span-4">
-        <span class="font-mono text-caption tabular-nums text-tertiary" aria-hidden="true">02 / 04</span>
         {hasMore && (
           <a href="/work" class="link-grow inline-flex min-h-6 items-center font-sans text-caption font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">view all →</a>
         )}

@@ -16,16 +16,12 @@ const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, ''
 
 <section class="text-left" aria-label="Profile introduction">
   <div class="flex flex-col gap-[var(--space-xl)]">
-    {/* Eyebrow + section counter (skill §7/§8.3): the micro-label sets the
-        register before the poster type speaks; the counter in the far
-        corner is the Swiss publication furniture. Square block, no pill. */}
+    {/* Eyebrow (skill §7/§8.3): the micro-label sets the register before
+        the poster type speaks. Square block, no pill. */}
     <div class="grid grid-swiss items-baseline" data-reveal>
-      <p class="eyebrow col-span-9 sm:col-span-8">
+      <p class="eyebrow col-span-12">
         <GlyphMatrix glyph="square" class="glyph-xs shrink-0" />
         {name} — Product Engineer
-      </p>
-      <p class="col-span-3 text-right font-mono text-caption tabular-nums text-tertiary sm:col-span-4" aria-hidden="true">
-        01 / 04
       </p>
     </div>
 
