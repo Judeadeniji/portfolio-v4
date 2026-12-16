@@ -1,6 +1,6 @@
 ---
 title: "What image does each thing deserve?"
-description: "A code article needed a plate, a portrait had been shrunk to its pixels, and the site still had the old favicon. Three kinds of image, three different answers, and the same question underneath."
+description: "Every image here had to answer a question before it was drawn: what does this thing have to do that text cannot? A hero engraving, a new portrait, a mark — and the cover that passed its brief and still failed the series."
 date: 2026-12-16
 category: "Design"
 author: Oluwaferanmi Adeniji
@@ -9,55 +9,55 @@ series: "The Swiss rebuild"
 seriesOrder: 3
 ---
 
-## What image does each thing deserve?
+## An image is a claim the text cannot make
 
-**TL;DR:** Three things needed an image, and each one needed a different kind. Code should be shown as code, generated once and committed; a face should be shown at the size it is meant to be seen; a mark should be legible at 16px before it is pretty at 128px. Each answer came from the medium rather than from taste, and the portrait is still the one with a loose end.
+**TL;DR:** Every image on this site answers one question before it is drawn: what does this thing have to do that text cannot? The hero shows the grid being drawn by hand, the portrait shows a face at the size it is read, the mark survives 16 pixels. The series cover is the one that followed every instruction in its brief and still failed that question.
 
-## Why not hardcode the article?
+## Why does an image need a job?
 
-The Go article needed an image that said something about goroutines. For a code article, the honest image is the code itself.
+The homepage used to carry a stock photograph of a glass facade. It was a good photograph and it was doing nothing: a grid photographed at building scale, repeating the page's own grid without saying anything about it. It was replaced with a halftone engraving of a craftsman ruling a grid on a drawing table. Signal bars, a square, an arrow and numerals are already printed on his page. The grid is being drawn by hand, in the same visual language the site uses to draw it in code.
 
-The first implementation special-cased the post inside the article template: an `isGoroutineFigure` flag and a `goCode` string rendered as live text in a figure. The steelman is real — live text is selectable, themeable, always in sync with the article, and never needs regenerating when the code changes. A committed PNG is a stale copy the moment the snippet is edited.
+![The hero plate: a craftsman ruling a grid by hand, signal bars, a square, an arrow and numerals already on the page](/images/craftsman-grid.jpg)
 
-It was refused outright: *"You can't hardcode an article like that… either you generate the image once or forget it."* The objection is not about this article. A template that knows one post's content is a template that will accumulate one exception per post, and each exception is a permanent branch that no future reader expects. The figure was deleted and replaced with a generated asset wired through the normal plate library, the same path as every other image.
+*The hero plate. The grid is being drawn by hand, in the same language the site draws it in code.*
 
-That rule is now structural. `postPlate()` maps a post id to an image or to `undefined`, and it knows nothing about markdown, snippets, or article content.[^1]
+That replacement is the rule in miniature. An image earns its place by doing something text cannot. The facade answered "what does a grid look like?" The engraving answers "where does this grid come from?" — which is the series' actual subject: rules that are drawn, corrected, and then inherited by a system.
 
-![The generated goroutine code figure: main.go with a worker ranging over a jobs channel, started twice with go worker(jobs)](/images/go-goroutine-code.png)
+The same question, asked of different things, produced different answers. A face is a person, so its image should be shown at the size a person is read. A mark is a reduction, so it should be drawn at the size it will be reduced to. A cover is an argument, so it should argue the series.
 
-*The generated plate itself — 1600×1200, produced once from an HTML snippet and committed.*
+The hero, the portrait and the cover share a medium: all three are built from dots, which is also how the glyph matrix is built. The dot screen is the site's image grammar. Sharing a grammar is not the same as sharing a job.
 
-## Why was the figure cropped twice?
+The series cover is the one that got the grammar and missed the job.
 
-Because a generated image is still an image, and images have aspect ratios.
+## What was the cover arguing?
 
-The first render was 1600×686, screenshotted from an HTML snippet with a stone ground and IBM Plex Mono. It cut off the bottom two lines of `main.go`. Padding and type were tightened and it was regenerated.
+The cover is a halftone engraving: a scholar in classical dress, chin on hand, an armillary sphere at his shoulder, stacked books, a skull, a rolled scroll, a domed skyline behind him. The rationale for the composition was specific. The scholar stood for intellectual inquiry and deliberate thinking; the books for accumulated knowledge and documentation; the skull as a memento mori, mortality and the passage of time; the astronomical instrument for precision, measurement and scientific exploration; the architecture for the monumental atmosphere of Dutch and Flemish Renaissance painting; the dot screen to translate the engraving into the site's digital language.
 
-The second failure was worse because it looked fine on desktop. The plate component's mobile crop is 4:3, so a wide figure lost its left and right edges on phones. The correction arrived as two words — *"This is 4:3"* — and the asset was regenerated at **1600×1200** with larger type, then wired as an uncropped `natural` ratio so the whole frame shows at every width.
+Every element arrived. The composition is coherent, the reference is legible, and the halftone does what a halftone should: it turns an old medium into this site's medium without pretending the old one was digital. Judged as an image, it works.
 
-The arithmetic is simple and unforgiving: a 1600×686 image in a 4:3 frame loses `1600 − (686 × 4/3) = 1600 − 915 = 685px` of width, or 43% of the image. At 390px the code was not small; it was gone. A figure that is correct at one viewport and cropped at another is not a figure.
+Judged as a cover for this series, it argues the wrong thing. The series is about a design system: Swiss modernism, a measured grid, rules that fail at the joints, corrections measured in percentages, and a glyph matrix whose dots are functional symbols rather than ornament. A scholar with a skull is an image about learning and mortality. It has nothing to say about a system, and the dot screen is decoration laid over an engraving rather than the point of the cover.
 
-![The Go article on desktop: the uncropped 4:3 code plate beneath the title](/images/blog/the-swiss-rebuild/go-article-desktop.jpg)
+![The series cover as published: a scholar, an armillary sphere, books, a skull and a domed skyline in a halftone screen](/images/series/the-swiss-rebuild.jpg)
 
-*Desktop: the whole frame, code legible, nothing cropped.*
+*The cover as published. Every symbol in the rationale is present; none of them is the series.*
 
-![The Go article on mobile: the same plate, whole, at phone width](/images/blog/the-swiss-rebuild/go-article-mobile.jpg)
+The failure was one of order. The brief led with the art-historical reference, and the subject was inferred from it rather than from the series. The generator followed the brief; the brief was the assumption. I chose the composition before I had decided what the cover had to do.
 
-*390px: the same plate, whole. Nothing is lost, because the asset was rebuilt at the ratio the plate actually uses.*
+The correction is not a different style. It is a different subject inside the same style: classical craft meeting computational design. The hero already is that image — a craftsman drawing a grid by hand, with the site's own glyphs already on the sheet. A cover built on that tension would belong to the series. This one is still on the series page, which is the honest state of it.
 
 ## Should a portrait be shrunk to its pixels?
 
-The avatar asset is a 194×194 JPEG despite its `.png` name. It had been displayed at about 80px to stay under native resolution, on the theory that upscaling would blur it.
+The old avatar was a 194px JPEG misnamed `.png`, displayed at about 80px so it would never be upscaled. The rule was technically sound and the result was a thumbnail of a person. The new avatar is a 512px PNG, a stipple portrait in the same engraving language as the hero and the cover, displayed at 192px in the colophon and 64px in the article footer.
 
-The theory is technically true and the result was wrong. The picture was visibly tiny next to the bio, and the constraint it was obeying — never upscale — was a rule about image quality, not about layout. Display size won: 96px on mobile, two grid columns on desktop, from a 194px source. At those sizes the image is still at or below native resolution on standard displays, so nothing is actually upscaled.
+Two decisions changed, and only one of them was about pixels. The size changed because display size is a layout question: the portrait is there to show a face beside the bio, and a face at 80px is a token. The medium changed because a photograph sitting beside a halftone hero and a halftone cover was the only photograph among engravings. The asset was replaced, not filtered.
 
 **Mistake, stated plainly:** resolution was used as an excuse for a layout decision. The asset's pixel count is a constraint on *how large it can be*, not on *how large it should be*. The second question is answered by the page.
 
-The same reasoning had to be applied twice. The article colophon's portrait had been 44px for the same reason, and moved to 64px in the same pass. Two places, one wrong rule: an image that is technically within its native resolution can still be displayed at a size that makes it look like a thumbnail of itself.
+At 192px, a 3× display asks for 576 device pixels; the source is 512, so the portrait is 64 pixels short — a 12.5% upscale. At 2× it has room to spare. I have not looked at the 3× render. The old file had a larger version of this problem; the new one has a smaller one, which is not the same as none.
 
 ## What makes a mark a mark?
 
-The favicon was the last piece of old branding: a green `#22c55e` terminal prompt on a rounded dark tile, `rx="28"`, every rule of the new system broken at once. Six candidates were drawn and rendered at 128px and at **true 16px**, the second row pixel-scaled ×8 so the tab-size version could be judged honestly.[^2]
+The favicon was the last piece of old branding: a green `#22c55e` terminal prompt on a rounded dark tile, `rx="28"`, every rule of the new system broken at once. Six candidates were drawn and rendered at 128px and at **true 16px**, the second row pixel-scaled ×8 so the tab-size version could be judged honestly.[^1]
 
 ![The old favicon at large: a green terminal prompt on a rounded dark tile](/images/blog/the-swiss-rebuild/favicon-before.png)
 
@@ -84,17 +84,16 @@ The final mark is a full-bleed square field with no rounding and an ink/canvas p
 
 A mark earns its place by surviving reduction. The 128px version is a portfolio piece; the 16px version is the one that has to work. That asymmetry is why the candidates were drawn at the small size first and judged there, rather than designed large and hoped downwards.
 
-## What do the three have in common?
+## What do the four have in common?
 
-Less than I expected. Each answer came from the medium rather than from taste: code is text, so its image is a rendering of text; a face is a photograph, so its size is a layout question and its pixel count is only a ceiling; a mark is a reduction, so it is drawn at 16px and scaled up. Those are three different tests, and only the first one generalises into something a template can enforce.
+Less than I expected. Each answer came from the medium rather than from taste: a hero engraving because the grid should be shown being drawn; a portrait because a face is a person; a mark because a mark is a reduction. Those are three different tests, and none of them generalises into something a template can enforce.
 
-What they share is a question, not an answer: what does this thing have to do that text cannot? For the code plate the answer was "show the code". For the portrait it was "show the person". For the mark it was "be recognisable at 16px". When the answer was "fill the layout", the image was wrong — which is the same failure as the GoLodge pool, arriving from a different direction.
+What they share is a question, not an answer: what does this thing have to do that text cannot? The hero answers "show the grid being drawn." The portrait answers "show the person." The mark answers "be recognisable at 16px." The cover answers "be a Renaissance engraving," which is a style, not a job. When the answer is a style, the image is decoration with a rationale.
 
-The portrait is the one answer with a loose end. The source is 194×194. At 96px on a 3× phone the browser wants 288 device pixels, so the asset is upscaled by 1.5×. At 2× it is fine. I have not looked at the 3× render, and I do not know whether the fix is a larger asset or a smaller display size — and the second would undo the correction this part is about.
+The portrait still has a loose end: 512 pixels for a 192px display is 64 short at 3×. The cover has a larger one. It is the only image in the series that passed its brief and failed the page, and it is still the one on the series page.
 
 n.b. The favicon `.ico` was still the old single-size placeholder through all of this, because designing the mark and packaging it are separate jobs. That is part 5.
 
 Next: [part 4 — how does a Swiss site grow a second alphabet?](/blog/the-swiss-rebuild-4-the-glyph-layer)
 
-[^1]: `postPlate()` in `src/lib/images.ts` is a switch over post ids. It is deliberately boring: the less it knows, the less it can drift from the article.
-[^2]: Rendering at true 16px matters because a browser tab is roughly 16×16. A mark judged only at 128px is judged at a size nobody sees.
+[^1]: Rendering at true 16px matters because a browser tab is roughly 16×16. A mark judged only at 128px is judged at a size nobody sees.
