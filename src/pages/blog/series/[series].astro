@@ -3,6 +3,7 @@ import Layout from "../../../layouts/Layout.astro";
 import Footer from "../../../components/Footer.astro";
 import PageMasthead from "../../../components/PageMasthead.astro";
 import PostRow from "../../../components/PostRow.astro";
+import SwissFigure from "../../../components/SwissFigure.astro";
 import { getSeries } from "../../../lib/series";
 
 export async function getStaticPaths() {
@@ -20,13 +21,19 @@ const words = series.parts.reduce((sum, p) => sum + (p.body ? p.body.trim().spli
 const minutes = Math.max(1, Math.ceil(words / 200));
 ---
 
-<Layout title={`${series.name} | Series | Blog`} description={intro}>
+<Layout title={`${series.name} | Series | Blog`} description={intro} image={series.image?.src}>
   <PageMasthead
     title={series.name}
     meta={[`${String(series.parts.length).padStart(2, "0")} parts`, `${minutes} min read`, "read in order"]}
     back={{ href: "/blog/series", label: "all series" }}
     description={intro}
   />
+
+  {series.image && (
+    <div class="grid grid-swiss">
+      <SwissFigure {...series.image} width={630} height={630} reveal class="col-span-12 sm:col-span-6" />
+    </div>
+  )}
 
   <div class="space-y-[var(--space-2xl)]">
     {series.parts.map((part, i) => <PostRow post={part} index={i} />)}

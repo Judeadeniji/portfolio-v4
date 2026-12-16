@@ -31,11 +31,19 @@ export interface SwissImage {
 }
 
 export const IMAGES: Record<string, SwissImage> = {
-  towers: {
-    src: unsplash("photo-1486406146926-c627a92ad1ab"),
-    alt: "Low-angle view of dark glass office towers against a pale sky",
-    caption: "facade study — the grid, made visible",
-    credit: "photo · unsplash",
+  /* Halftone engraving of a craftsman ruling a grid — signal bars, a
+     square, an arrow and numerals already printed on his page. The
+     glyph system's own origin picture; replaces the towers facade stock
+     photograph in the hero. Shown whole (natural): a cover-crop would
+     cut either the craftsman's head or the glyphs on the table. */
+  craftsman: {
+    src: "/images/craftsman-grid.jpg",
+    alt: "Halftone engraving of a craftsman in a beret ruling a grid on a drawing table, signal bars, a square, an arrow and numerals printed on the page, a printing press and a domed skyline behind him",
+    caption: "the working grid — drawn by hand, glyph by glyph",
+    credit: "engraving · generated",
+    ratio: "natural",
+    width: 630,
+    height: 630,
   },
   tiledBuilding: {
     src: unsplash("photo-1487958449943-2429e8be8625"),

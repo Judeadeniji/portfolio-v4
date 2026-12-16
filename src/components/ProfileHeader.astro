@@ -93,12 +93,14 @@ const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, ''
       </a>
     </div>
 
-    {/* The poster needs a photograph, not only type: a facade is the grid
-        drawn by an architect instead of a typesetter — columns, rows and
-        repetition, read at building scale. Set into cols 4–12, the one
-        disciplined break in this section's rows (skill §8.7). */}
+    {/* The poster needs an image, not only type: a craftsman ruling a
+        grid by hand — the same grid the page is set on, drawn instead of
+        photographed, glyphs already on his sheet (signal, square, arrow,
+        numerals). Square and uncropped, so it sits narrower than the
+        old wide facade plate: cols 4–9, the one disciplined break in
+        this section's rows (skill §8.7). */}
     <div class="grid grid-swiss">
-      <SwissFigure {...IMAGES.towers} eager reveal class="col-span-12 sm:col-span-9 sm:col-start-4" />
+      <SwissFigure {...IMAGES.craftsman} eager reveal class="col-span-12 sm:col-span-6 sm:col-start-4" />
     </div>
   </div>
 </section>

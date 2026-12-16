@@ -2,11 +2,16 @@
 import { getCollection } from "astro:content";
 import { categoryHref } from "../lib/categories";
 import GlyphMatrix from "./GlyphMatrix.astro";
+import SeriesList from "./SeriesList.astro";
 
 // The writing pillar of the portfolio, given poster-like typographic weight:
 // titles set large on the same 12-column grid as the hero and the work rows.
 // Each title carries one small mono line — its category, linked — so the
 // writing can be entered by subject from the homepage as well as by title.
+// Series close the section (SeriesList, the same component the writing
+// index uses): a series is entered as a whole, in order, never as a
+// featured post — its parts stay featured:false so they cannot leak into
+// the two slots above and displace standalone pieces.
 const rawPosts = await getCollection("blog");
 const latestPosts = rawPosts
   .filter(p => p.data.featured)
@@ -55,6 +60,10 @@ const readMinutes = (body: string | undefined) =>
           </p>
         </article>
       ))}
+    </div>
+
+    <div class="mt-[var(--space-xl)]">
+      <SeriesList />
     </div>
   </section>
 )}

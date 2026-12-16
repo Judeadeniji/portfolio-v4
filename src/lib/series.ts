@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import type { SwissImage } from "./images";
 
 export type BlogPost = CollectionEntry<"blog">;
 
@@ -6,6 +7,8 @@ export interface Series {
   name: string;
   slug: string;
   intro?: string;
+  /** Cover plate, declared on any part (convention: part 1, like intro). */
+  image?: SwissImage;
   parts: BlogPost[];
 }
 
@@ -35,7 +38,16 @@ export async function getSeries(): Promise<Series[]> {
       (a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0),
     );
     const intro = ordered.find((p) => p.data.seriesIntro)?.data.seriesIntro;
-    return { name, slug: seriesSlug(name), intro, parts: ordered };
+    const cover = ordered.find((p) => p.data.seriesImage);
+    const image: SwissImage | undefined = cover?.data.seriesImage
+      ? {
+          src: cover.data.seriesImage,
+          alt: cover.data.seriesImageAlt ?? `${name} — series cover`,
+          caption: cover.data.seriesImageCaption ?? `${name} — the series plate`,
+          ratio: "natural",
+        }
+      : undefined;
+    return { name, slug: seriesSlug(name), intro, image, parts: ordered };
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 

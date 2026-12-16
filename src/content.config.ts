@@ -44,6 +44,9 @@ const blog = defineCollection({
     series: z.string().optional(),
     seriesOrder: z.number().optional(),
     seriesIntro: z.string().optional(),
+    seriesImage: z.string().optional(),
+    seriesImageAlt: z.string().optional(),
+    seriesImageCaption: z.string().optional(),
   }),
 });
 

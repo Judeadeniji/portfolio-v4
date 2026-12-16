@@ -2,6 +2,7 @@
 import Layout from "../../../layouts/Layout.astro";
 import Footer from "../../../components/Footer.astro";
 import PageMasthead from "../../../components/PageMasthead.astro";
+import SwissFigure from "../../../components/SwissFigure.astro";
 import { getSeries } from "../../../lib/series";
 
 const series = await getSeries();
@@ -26,6 +27,11 @@ const series = await getSeries();
             <span class="text-xs font-mono text-tertiary shrink-0">{s.parts.length} parts · {minutes} min</span>
           </div>
           {s.intro && <p class="text-sm text-muted-foreground leading-relaxed">{s.intro}</p>}
+          {s.image && (
+            <div class="mt-[var(--space-md)] max-w-[26rem]">
+              <SwissFigure {...s.image} width={630} height={630} />
+            </div>
+          )}
         </a>
       );
     })}
