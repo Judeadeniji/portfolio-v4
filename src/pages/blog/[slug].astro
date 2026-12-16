@@ -79,7 +79,7 @@ const articleSchema = {
 
 ---
 
-<Layout title={`${post.data.title} | ${author.name}`} description={post.data.description} image={`/blog/${post.id}/og.png`} schema={articleSchema} ogType="article">
+<Layout title={`${post.data.title} | ${author.name}`} description={post.data.description} image={`/blog/${post.id}/og.png`} schema={articleSchema} ogType="article" publishedTime={new Date(post.data.date).toISOString()} modifiedTime={new Date(post.data.updated ?? post.data.date).toISOString()}>
   <div class="flex flex-col gap-[var(--space-2xl)]">
     {/* Masthead line: back link on the main axis, date on the marginalia axis. */}
     <div class="grid grid-swiss gap-y-1 font-mono text-caption text-tertiary" data-reveal>

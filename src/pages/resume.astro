@@ -4,6 +4,8 @@ import { getCollection } from 'astro:content';
 const profileCollection = await getCollection('profile');
 const profile = profileCollection[0].data;
 const portfolioUrl = new URL('/', Astro.site ?? 'https://judeadeniji.github.io/').href;
+const canonicalUrl = new URL('/resume/', Astro.site ?? 'https://judeadeniji.github.io/').href;
+const resumeDescription = 'Product engineer building full-stack web products with Go and TypeScript. Experience, open-source projects, and core competencies — remote from Lagos, Nigeria.';
 
 const experiences = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -26,6 +28,15 @@ const coreCompetencies = [
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+    <meta name="description" content={resumeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={`${profile.name} - Resume`} />
+    <meta property="og:description" content={resumeDescription} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site ?? 'https://judeadeniji.github.io/').href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <title>{profile.name} - Resume</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

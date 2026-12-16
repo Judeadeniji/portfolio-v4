@@ -10,7 +10,7 @@ import { getEntry } from "astro:content";
 
 const profileEntry = await getEntry("profile", "main");
 const name = profileEntry!.data.name;
-const description = profileEntry!.data.bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, '');
+const description = `About ${name} — product engineer in Lagos building full-stack web products with Go, TypeScript, and modern frontend architectures.`;
 ---
 
 <Layout title={`${name} | About`} description={description}>

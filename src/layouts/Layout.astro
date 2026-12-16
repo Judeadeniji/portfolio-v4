@@ -22,6 +22,12 @@ interface Props {
     /** Regional lang subtag (en-NG) so hyphenation and pronunciation
         dictionaries match the region the copy is written in. */
     lang?: string;
+    /** Error pages (404/500) opt out of indexing. */
+    noindex?: boolean;
+    /** Article timestamps for article:* meta (blog posts pass both). */
+    publishedTime?: string;
+    modifiedTime?: string;
+    ogImageAlt?: string;
 }
 
 const { 
@@ -31,8 +37,14 @@ const {
     schema,
     ogType = "website",
     wide = true,
-    lang = "en-NG"
+    lang = "en-NG",
+    noindex = false,
+    publishedTime,
+    modifiedTime,
+    ogImageAlt
 } = Astro.props;
+
+const isGeneratedOg = image === "/og.png" || /^\/blog\/[^/]+\/og\.png$/.test(image);
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url);
 
@@ -62,21 +74,34 @@ const finalSchema = schema || defaultSchema;
         <link rel="canonical" href={canonicalURL} />
         <meta name="generator" content={Astro.generator} />
         <meta name="google-site-verification" content="T-4rFKnZQGBoANf2eim4xp3di2mWXE71OcLGbtBr8pE" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
         
         <!-- Open Graph -->
         <meta property="og:type" content={ogType} />
         <meta property="og:url" content={canonicalURL} />
+        <meta property="og:site_name" content={profile.name} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={new URL(image, canonicalURL)} />
+        <meta property="og:image:alt" content={ogImageAlt ?? title} />
+        {isGeneratedOg && (
+            <>
+                <meta property="og:image:width" content="1200" />
+                <meta property="og:image:height" content="630" />
+            </>
+        )}
+        {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+        {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
 
         <!-- Twitter -->
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content={canonicalURL} />
-        <meta property="twitter:title" content={title} />
-        <meta property="twitter:description" content={description} />
-        <meta property="twitter:image" content={new URL(image, canonicalURL)} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content={`@${profile.twitterHandle}`} />
+        <meta name="twitter:creator" content={`@${profile.twitterHandle}`} />
+        <meta name="twitter:url" content={canonicalURL} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={new URL(image, canonicalURL)} />
+        <meta name="twitter:image:alt" content={ogImageAlt ?? title} />
         
         <script type="application/ld+json" set:html={JSON.stringify(finalSchema)} />
         
