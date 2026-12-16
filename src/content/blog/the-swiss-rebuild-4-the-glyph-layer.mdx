@@ -21,7 +21,7 @@ It produced a site where every route except the homepage arrived dead. Navigatio
 
 Three decisions in that layer prevented whole classes of failure, and all of them are about failure rather than taste. A head script adds `swiss-site` and `js-reveal` to `<html>` only when reduced motion is not requested, so no-JS and reduced-motion visitors never see hidden content. The reveal and cursor script is a plain inline script, separate from the bundled Lenis module, so a failed bundle cannot strand content at `opacity: 0`. And the headline's line-mask markup is unconditional; only the transform is JavaScript-gated. A headline must never be a blank page for a crawler or a no-JS visitor.
 
-![The redesigned homepage hero: poster-scale light grotesque, eyebrow with section counter, F. mark in the header lockup](/images/blog/redesigning-this-site-glyph/home-hero.jpg)
+![The redesigned homepage hero: poster-scale light grotesque, eyebrow with section counter, F. mark in the header lockup](/images/blog/the-swiss-rebuild-glyph/home-hero.jpg)
 
 *The homepage after the pass: type as architecture, flush left, eyebrow and `01 / 04` counter as publication furniture.*
 
@@ -56,7 +56,7 @@ Midway through the site-wide pass the brief widened: incorporate a Nothing-style
 
 The research hit the environment's limits immediately. A static fetch of the Nothing thread returned 981 bytes because the site needs JavaScript; the page was screenshotted with a JavaScript-enabled profile at a tall window and read from the render instead.[^2] That workaround became standard for the rest of the session.
 
-![The Nothing glyph-matrix thread rendered in headless Firefox: dot-matrix LED glyphs, one clear function per glyph](/images/blog/redesigning-this-site-glyph/nothing-thread.jpg)
+![The Nothing glyph-matrix thread rendered in headless Firefox: dot-matrix LED glyphs, one clear function per glyph](/images/blog/the-swiss-rebuild-glyph/nothing-thread.jpg)
 
 *The research screenshot. Each glyph on the phone's back panel has one clear function, is glanceable, and stays low-distraction. That restraint — not the dots — was the part worth importing.*
 
@@ -83,7 +83,7 @@ Each dot is a `<span>` carrying a `--d` delay index, and the matrix exposes `--g
 
 A second alphabet is only safe if it shares the first one's machinery. Every glyph here sits on the same grid, the same token colours, and the same reveal system as the type. It is not a decoration layer bolted on; it is another output of the same rules.
 
-![The 404 poster page: digit glyphs 404 at large scale above the headline, arrow glyph inside the Back home pill](/images/blog/redesigning-this-site-glyph/error-404.jpg)
+![The 404 poster page: digit glyphs 404 at large scale above the headline, arrow glyph inside the Back home pill](/images/blog/the-swiss-rebuild-glyph/error-404.jpg)
 
 *Error pages took digit glyphs at `glyph-lg` — the error code itself, set in dots, with the arrow glyph inside the CTA pill.*
 
@@ -95,19 +95,19 @@ Two placements were approved and one was refused, and the refusal is the interes
 
 **The eyebrow markers.** Every eyebrow on the site except one — thirteen markers across components and pages — carried a solid CSS square from a `::before` rule. That block became a `square` glyph from the matrix: a 3×3 pixel outline, inserted in markup at `glyph-xs`, with the `::before` deleted. Thirteen insertions is a lot of markup to add for a marker, and the steelman for leaving the CSS square is strong: one pseudo-element, no component, no import. It lost because the marker now belongs to the same alphabet as the footer, so the site has one visual language instead of a CSS shape that resembles one. A borrowed shape that merely looks like a glyph is worse than either.
 
-![The homepage hero after the eyebrow change: pixel-outline square glyph beside the name eyebrow, section counter at right](/images/blog/redesigning-this-site-glyph/eyebrow-desktop.jpg)
+![The homepage hero after the eyebrow change: pixel-outline square glyph beside the name eyebrow, section counter at right](/images/blog/the-swiss-rebuild-glyph/eyebrow-desktop.jpg)
 
 *The eyebrow square is a glyph from the same system as the footer strip — one matrix, every scale.*
 
 **The mobile header.** The brand link was mark plus name at every width, which crowded a 390px bar. Below `md` the name is now hidden and the link keeps an `aria-label` carrying it, so the bar is the mark, a theme toggle, and a menu button. The mark is the identity; the name was the redundancy.
 
-![The mobile header after the change: F. mark only, name text hidden below md](/images/blog/redesigning-this-site-glyph/mobile-icon-header.jpg)
+![The mobile header after the change: F. mark only, name text hidden below md](/images/blog/the-swiss-rebuild-glyph/mobile-icon-header.jpg)
 
 *Icon only below `md`. The aria-label carries the name; the bar carries just the mark.*
 
 **The refusal.** The real test came later, when the menu numerals were built at two sizes and deleted on sight (part five). The rule survived because it was stated as a rule: a glyph is a status display, and a navigation label is not a status. Without that sentence the matrix would have been a style to apply; with it, every placement had to answer a question first.
 
-![The header at phone width before the icon-only change: mark and name, theme toggle and menu at right](/images/blog/redesigning-this-site/header-logo-mobile.png)
+![The header at phone width before the icon-only change: mark and name, theme toggle and menu at right](/images/blog/the-swiss-rebuild/header-logo-mobile.png)
 
 *The crowded version: mark and name competing for the same 390px, with the controls pushed right.*
 

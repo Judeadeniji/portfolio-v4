@@ -21,7 +21,7 @@ Because it had four faults stacked, and each fix exposed the next. The footer is
 
 The steelman is reasonable: a colophon is article furniture, a footer is site furniture, and merging them makes one component carry two layouts. The counter-argument is that the reader does not experience two things, only one page ending twice.
 
-![Article footer: the written-by row at heading scale](/images/blog/redesigning-this-site-glyph/footer-article.jpg)
+![Article footer: the written-by row at heading scale](/images/blog/the-swiss-rebuild-glyph/footer-article.jpg)
 
 *One footer, one sign-off: the author colophon lives inside the footer now.*
 
@@ -31,11 +31,11 @@ That is a rule now: **the name appears twice in the footer, once as a heading an
 
 **Fault three: the mobile span.** At 390px the footer looked like two footers stacked. The legal row's children had no `col-span-12`, so they sat in a single grid track and `© 2026 …` wrapped one character per line down the page. Adding the spans, flattening the nav into one wrapping row, and tightening the vertical rhythm fixed it. Desktop never showed the bug, because desktop had twelve columns to spare.
 
-![The footer heading, glyph strip, and a legal line carrying only the year](/images/blog/redesigning-this-site-glyph/footer-name-fix.jpg)
+![The footer heading, glyph strip, and a legal line carrying only the year](/images/blog/the-swiss-rebuild-glyph/footer-name-fix.jpg)
 
 *Two appearances of the name, by design. The legal line no longer repeats the strip.*
 
-![The mobile footer: one horizontal nav row, glyph strip intact](/images/blog/redesigning-this-site-glyph/footer-mobile.jpg)
+![The mobile footer: one horizontal nav row, glyph strip intact](/images/blog/the-swiss-rebuild-glyph/footer-mobile.jpg)
 
 *390px, after the fix: one footer, one axis, no vertical text column.*
 
@@ -47,7 +47,7 @@ By derivation, not by eye. The band is a container (`container-type: inline-size
 
 The delay had to be derived too. The name is 490 dot cells, 98 columns by 5 rows. At 22ms per dot the reveal would take `490 × 22ms ≈ 10.8 seconds`, which is not an animation; it is a loading state. Scaled delays — 2ms per dot for the scroll reveal, 1.5ms for the ripple — bring it to roughly a second and keep the reading-order lift. The strip is also a control: an anchor to `#main-content`.[^2]
 
-![The full-width footer strip: the name set edge to edge in dots](/images/blog/redesigning-this-site-glyph/footer-full-width.jpg)
+![The full-width footer strip: the name set edge to edge in dots](/images/blog/the-swiss-rebuild-glyph/footer-full-width.jpg)
 
 *The signature strip at desktop width — readable edge to edge, and clickable back to top.*
 
@@ -78,7 +78,7 @@ N: ["110", "101", "101", "101", "101"],
 
 Two iterations, one letter, both caught by looking at a render rather than at the pattern strings. The matrix is data, and data has no opinion about legibility. Only the display size does.
 
-![The footer strip after the n fix: the arch at full cap height](/images/blog/redesigning-this-site-glyph/glyph-n-final.jpg)
+![The footer strip after the n fix: the arch at full cap height](/images/blog/the-swiss-rebuild-glyph/glyph-n-final.jpg)
 
 *The n carries its shoulder in the top row now — same height as its neighbours, unmistakably not an M.*
 
@@ -92,7 +92,7 @@ The verdict was still no: *"I don't like it. Remove it completely."* Removal mea
 
 The deletion is the design decision. A glyph layer that only ever grows is a decoration layer with a good story. The test is whether it can lose an argument with the person looking at it.
 
-![The rejected menu numerals at their largest: dot-matrix digits beside each label](/images/blog/redesigning-this-site-glyph/menu-glyphs-rejected.png)
+![The rejected menu numerals at their largest: dot-matrix digits beside each label](/images/blog/the-swiss-rebuild-glyph/menu-glyphs-rejected.png)
 
 *The experiment at its best. Removed anyway — taste is design input, not an obstacle.*
 
@@ -106,7 +106,7 @@ The rebuild downscaled the 1024px master with Lanczos to 16, 32, 48, 64, 128, an
 
 Two icon tags is not redundancy; it is a priority order.
 
-![The generated ICO at 256px beside the logo at 48 and 16](/images/blog/redesigning-this-site-glyph/favicon-check.png)
+![The generated ICO at 256px beside the logo at 48 and 16](/images/blog/the-swiss-rebuild-glyph/favicon-check.png)
 
 *The ICO at three sizes: the mark survives down to tab size.*
 
@@ -118,7 +118,7 @@ The report was one sentence — *"In the blog posts the first heading looks very
 
 The fix is one rule placed directly above the H2 rule it has to outrank: 2rem, weight 300, tight leading. The hierarchy is structural now — H1 2rem, H2 1.875rem, H3 1.125rem — so no future post can open with a heading smaller than its sections.
 
-![The article start after the fix: the in-body H1 above the H2](/images/blog/redesigning-this-site-glyph/article-h1.jpg)
+![The article start after the fix: the in-body H1 above the H2](/images/blog/the-swiss-rebuild-glyph/article-h1.jpg)
 
 *The H1 now outranks its H2. The crop that proved it took four attempts — screenshot-hunting is also work.*
 
