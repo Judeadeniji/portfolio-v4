@@ -1,6 +1,6 @@
 {
   "name": "Servex",
-  "description": "A high-performance HTTP server framework built from scratch in TypeScript. Inspired by Express and Fastify to deliver blazing speed and reliability.",
+  "description": "An HTTP server framework built from scratch in TypeScript, inspired by Express and Fastify.",
   "technologies": [
     "TypeScript",
     "Bun",
