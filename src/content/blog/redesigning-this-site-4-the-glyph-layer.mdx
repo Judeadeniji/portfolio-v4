@@ -11,95 +11,25 @@ seriesOrder: 4
 
 # How does a Swiss site grow a second alphabet?
 
-**TL;DR:** A strict system plus a decorative second system is how sites become noisy. The glyph layer was allowed in on one condition — a glyph is a status display, not decoration — and that condition decided every placement, every deletion, and the size of the footer signature.
+**TL;DR:** A strict system plus a decorative second system is how sites become noisy. The glyph layer was allowed in on one condition — a glyph is a status display, not decoration — and that condition decided every placement, every deletion, and the size of the footer signature. What it did not decide is the edge of the character set.
 
 ## Why move the motion layer into the layout?
 
 The first homepage pass kept reveals, smooth scroll, film grain, and the custom cursor inside `index.astro`. That is a reasonable default: a homepage is where motion earns its keep, and every other page can stay still.
 
-It produced a site where every route except the homepage arrived dead. Navigation from the homepage to an article looked like leaving a designed site for an undressed one. The fix was to move the whole motion layer into `Layout.astro`:
+It produced a site where every route except the homepage arrived dead. Navigation from the homepage to an article looked like leaving a designed site for an undressed one. The fix was to move the whole motion layer into `Layout.astro`: the wide container became the default for every page, `lang` defaulted to `en-NG`, and the ambient fixtures, grain, and cursor became layout fixtures. Lenis was configured once — `lerp: 0.08`, `duration: 1.2`, `anchors: true` — and code blocks and tables were tagged `data-lenis-prevent` so the smooth-scroll transform does not fight their native horizontal scrolling.
 
-- The wide container became the default for every page.
-- `lang` defaulted to `en-NG`.
-- A head script added `swiss-site` and `js-reveal` to `<html>` **only when reduced motion is not requested**, so no-JS and reduced-motion visitors never see hidden content.
-- Ambient fixtures, grain, and the cursor became layout fixtures.
-- Lenis was configured once: `lerp: 0.08`, `duration: 1.2`, `anchors: true`. The `anchors` setting matters later, when the footer glyph becomes a back-to-top control that glides instead of jumping.
-- Code blocks and tables were tagged `data-lenis-prevent` so the smooth-scroll transform does not fight their native horizontal scrolling.
-
-Two decisions in that layer prevented whole classes of failure, and both are about failure rather than taste. The reveal and cursor script is a plain inline script, separate from the bundled Lenis module, so a failed bundle cannot strand content at `opacity: 0`. And the headline's line-mask markup is unconditional; only the transform is JavaScript-gated. A headline must never be a blank page for a crawler or a no-JS visitor.
-
-The same pass rebuilt the homepage components on the system — hero, selected work, writing, contact, footer, mobile menu — so that arriving anywhere on the site felt like the same site. The old `animate-enter` classes came out of the pages; one reveal system replaced two competing ones.
+Three decisions in that layer prevented whole classes of failure, and all of them are about failure rather than taste. A head script adds `swiss-site` and `js-reveal` to `<html>` only when reduced motion is not requested, so no-JS and reduced-motion visitors never see hidden content. The reveal and cursor script is a plain inline script, separate from the bundled Lenis module, so a failed bundle cannot strand content at `opacity: 0`. And the headline's line-mask markup is unconditional; only the transform is JavaScript-gated. A headline must never be a blank page for a crawler or a no-JS visitor.
 
 ![The redesigned homepage hero: poster-scale light grotesque, eyebrow with section counter, F. mark in the header lockup](/images/blog/redesigning-this-site-glyph/home-hero.jpg)
 
 *The homepage after the pass: type as architecture, flush left, eyebrow and `01 / 04` counter as publication furniture.*
 
-## What does a glyph have to do to earn a place?
-
-Midway through the site-wide pass the brief widened: incorporate a Nothing-style glyph matrix, sparingly, but with one memorable full-width glyph in the footer.
-
-The research hit the environment's limits immediately. A static fetch of the Nothing thread returned 981 bytes because the site needs JavaScript; the page was screenshotted with a JavaScript-enabled profile at a very tall window and read from the render instead. That workaround became standard for the rest of the session.
-
-![The Nothing glyph-matrix thread rendered in headless Firefox: dot-matrix LED glyphs, one clear function per glyph](/images/blog/redesigning-this-site-glyph/nothing-thread.jpg)
-
-*The research screenshot. Each glyph on the phone's back panel has one clear function, is glanceable, and stays low-distraction. That restraint — not the dots — was the part worth importing.*
-
-What the render showed was not a dot-matrix aesthetic to copy. It was a discipline, and the dots are the medium rather than the message. The principle taken from it was adopted verbatim: **a glyph is a status display, not decoration.** It earns its place only where it says something text would say worse.
-
-That principle decided every placement that followed:
-
-- `signal` — availability bars in the hero. A status, glanceable.
-- `arrow` — inside the arrow-in-circle CTA pills. The action's own icon.
-- Digits (`404`, `500`) on the error pages. The error code *is* the content.
-- Later, the eyebrow square marker and the footer name.
-
-Everything else that could have been a glyph was not.
-
-## How does the matrix actually work?
-
-`GlyphMatrix.astro` resolves its input in a fixed order: named glyphs first, then digit strings, then uppercase text.
-
-- **Named glyphs** cover the one-off status marks: `signal`, `arrow`, and later `square`.
-- **Digits** are a 3×5 dot-matrix set, so `404`, `500`, or `01` render as LED numerals.
-- **Text** is a 3×5 letterform set with two blank columns between characters, so a word sets in dots at any length.
-
-Each dot is a `<span>` carrying a `--d` delay index, and the matrix exposes `--glyph-cols`, which the footer later uses for container-relative sizing. Size steps (`glyph-xs`, `glyph-sm`, `glyph-lg`, `glyph-full`), an `on-canvas` colour variant, a scroll-triggered reveal sweep, an interactive hover ripple, and reduced-motion guards all live in `global.css`. The layout's reveal observer includes `.glyph-matrix`, so glyphs sweep in with the rest of the page.
-
-A second alphabet is only safe if it shares the first one's machinery. Every glyph here sits on the same grid, the same token colours, and the same reveal system as the type. It is not a decoration layer bolted on; it is another output of the same rules.
-
-![The 404 poster page: digit glyphs 404 at large scale above the headline, arrow glyph inside the Back home pill](/images/blog/redesigning-this-site-glyph/error-404.jpg)
-
-*Error pages took digit glyphs at `glyph-lg` — the error code itself, set in dots, with the arrow glyph inside the CTA pill.*
-
-## How far should a second alphabet spread?
-
-That question is where a glyph layer usually goes wrong, because the honest answer is "not far", and "not far" is hard to hold once the system exists. A 3×5 matrix can draw almost anything; the constraint has to be social rather than technical.
-
-Two placements were approved and one was refused, and the refusal is the interesting one.
-
-**The eyebrow markers.** Every eyebrow on the site — twelve usages across components and pages — carried a solid CSS square from a `::before` rule. That block became a `square` glyph from the matrix: a 3×3 pixel outline, inserted in markup at `glyph-xs`, with the `::before` deleted. Twelve insertions is a lot of markup to add for a marker, and the steelman for leaving the CSS square is strong: one pseudo-element, no component, no import. It lost because the marker now belongs to the same alphabet as the footer, so the site has one visual language instead of a CSS shape that resembles one. A borrowed shape that merely looks like a glyph is worse than either.
-
-![The homepage hero after the eyebrow change: pixel-outline square glyph beside the name eyebrow, section counter at right](/images/blog/redesigning-this-site-glyph/eyebrow-desktop.jpg)
-
-*The eyebrow square is a glyph from the same system as the footer strip — one matrix, every scale.*
-
-**The mobile header.** The brand link was mark plus name at every width, which crowded a 390px bar. Below `md` the name is now hidden and the link keeps an `aria-label` carrying it, so the bar is the mark, a theme toggle, and a menu button. The mark is the identity; the name was the redundancy.
-
-![The mobile header after the change: F. mark only, name text hidden below md](/images/blog/redesigning-this-site-glyph/mobile-icon-header.jpg)
-
-*Icon only below `md`. The aria-label carries the name; the bar carries just the mark.*
-
-**The line that held.** The real test came later, when the menu numerals were built at two sizes and deleted on sight (part five). The rule survived because it was stated as a rule: a glyph is a status display, and a navigation label is not a status. Without that sentence the matrix would have been a style to apply; with it, every placement had to answer a question first.
-
-![The header at phone width before the icon-only change: mark and name, theme toggle and menu at right](/images/blog/redesigning-this-site/header-logo-mobile.png)
-
-*The crowded version: mark and name competing for the same 390px, with the controls pushed right.*
-
 ## Why did the ambient gradient lose?
 
 The first homepage pass included a soft radial glow behind the hero. Ambient parallax is a real agency idiom, and on a dark page a glow can separate the hero from the ground without a line or a border.
 
-It was removed entirely — CSS, keyframes, print and reduced-motion references, and the fixture div — when the no-gradients constraint resurfaced. This is the one place where a skill idiom lost to an explicit owner constraint, and the constraint won without argument. A rule about gradients is not negotiable by aesthetic preference; that is what makes it a rule rather than a preference.
+It was removed entirely — CSS, keyframes, print and reduced-motion references, and the fixture div — when the no-gradients constraint resurfaced.[^1] This is the one place where a skill idiom lost to an explicit owner constraint, and the constraint won without argument. A rule about gradients is not negotiable by aesthetic preference; that is what makes it a rule rather than a preference.
 
 The grain stayed. Grain is texture, not gradient, and it survives in print and reduced-motion as a static layer.
 
@@ -116,11 +46,78 @@ The dark palette was warm stone, brown-leaning blacks. The brief asked for more 
 
 The `theme-color` meta was updated to match. The result is the same system as light mode, one hue ordered by opacity, rather than a second palette with its own temperature.
 
-## What could not be verified?
+One thing could not be checked. Headless Firefox in this environment will not emulate `prefers-color-scheme`, so dark mode was verified by token values and computed styles, not by a screenshot of the rendered page. The tokens are right, and nobody has looked at the result at 390px with a system dark preference.
 
-Headless Firefox in this environment will not emulate `prefers-color-scheme`. Dark mode was therefore verified by token values and computed styles, not by a screenshot of the dark page. That is a real gap: the tokens are right, and nobody has looked at the rendered result at 390px with a system dark preference.
+n.b. This is the kind of gap that is easy to hide, because a token table looks like evidence.
 
-n.b. This is the kind of gap that is easy to hide. A token table is not a render. If you are checking your own dark mode, take the screenshot on a machine that can actually switch the preference before believing the table.
+## What does a glyph have to do to earn a place?
+
+Midway through the site-wide pass the brief widened: incorporate a Nothing-style glyph matrix, sparingly, but with one memorable full-width glyph in the footer.
+
+The research hit the environment's limits immediately. A static fetch of the Nothing thread returned 981 bytes because the site needs JavaScript; the page was screenshotted with a JavaScript-enabled profile at a tall window and read from the render instead.[^2] That workaround became standard for the rest of the session.
+
+![The Nothing glyph-matrix thread rendered in headless Firefox: dot-matrix LED glyphs, one clear function per glyph](/images/blog/redesigning-this-site-glyph/nothing-thread.jpg)
+
+*The research screenshot. Each glyph on the phone's back panel has one clear function, is glanceable, and stays low-distraction. That restraint — not the dots — was the part worth importing.*
+
+What the render showed was not an aesthetic to copy. The dots are just the rendering; the discipline was in what each glyph was allowed to do. The principle taken from it was adopted verbatim: **a glyph is a status display, not decoration.** It earns its place only where it says something text would say worse.
+
+That principle decided every placement that followed:
+
+- `signal` — availability bars in the hero. A status, glanceable.
+- `arrow` — inside the arrow-in-circle CTA pills. The action's own icon.
+- Digits (`404`, `500`) on the error pages. The error code *is* the content.
+- Later, the eyebrow square marker and the footer name.
+
+Everything else that could have been a glyph was not.
+
+## How does the matrix actually work?
+
+`GlyphMatrix.astro` resolves its input in a fixed order: named glyphs first, then digit strings, then uppercase text.
+
+- **Named glyphs** cover the one-off status marks: `signal`, `arrow`, and later `square`.
+- **Digits** are a 3×5 dot-matrix set, so `404` and `500` render as LED numerals.
+- **Text** is a 3×5 letterform set with two blank columns between characters, so a word sets in dots at any length.
+
+Each dot is a `<span>` carrying a `--d` delay index, and the matrix exposes `--glyph-cols`, which the footer later uses for container-relative sizing. The layout's reveal observer includes `.glyph-matrix`, so glyphs sweep in with the rest of the page.
+
+A second alphabet is only safe if it shares the first one's machinery. Every glyph here sits on the same grid, the same token colours, and the same reveal system as the type. It is not a decoration layer bolted on; it is another output of the same rules.
+
+![The 404 poster page: digit glyphs 404 at large scale above the headline, arrow glyph inside the Back home pill](/images/blog/redesigning-this-site-glyph/error-404.jpg)
+
+*Error pages took digit glyphs at `glyph-lg` — the error code itself, set in dots, with the arrow glyph inside the CTA pill.*
+
+## How far should a second alphabet spread?
+
+That question is where a glyph layer usually goes wrong, because the honest answer is "not far", and "not far" is hard to hold once the system exists. A 3×5 matrix can draw almost anything; the constraint has to be social rather than technical.
+
+Two placements were approved and one was refused, and the refusal is the interesting one.
+
+**The eyebrow markers.** Every eyebrow on the site except one — thirteen markers across components and pages — carried a solid CSS square from a `::before` rule. That block became a `square` glyph from the matrix: a 3×3 pixel outline, inserted in markup at `glyph-xs`, with the `::before` deleted. Thirteen insertions is a lot of markup to add for a marker, and the steelman for leaving the CSS square is strong: one pseudo-element, no component, no import. It lost because the marker now belongs to the same alphabet as the footer, so the site has one visual language instead of a CSS shape that resembles one. A borrowed shape that merely looks like a glyph is worse than either.
+
+![The homepage hero after the eyebrow change: pixel-outline square glyph beside the name eyebrow, section counter at right](/images/blog/redesigning-this-site-glyph/eyebrow-desktop.jpg)
+
+*The eyebrow square is a glyph from the same system as the footer strip — one matrix, every scale.*
+
+**The mobile header.** The brand link was mark plus name at every width, which crowded a 390px bar. Below `md` the name is now hidden and the link keeps an `aria-label` carrying it, so the bar is the mark, a theme toggle, and a menu button. The mark is the identity; the name was the redundancy.
+
+![The mobile header after the change: F. mark only, name text hidden below md](/images/blog/redesigning-this-site-glyph/mobile-icon-header.jpg)
+
+*Icon only below `md`. The aria-label carries the name; the bar carries just the mark.*
+
+**The refusal.** The real test came later, when the menu numerals were built at two sizes and deleted on sight (part five). The rule survived because it was stated as a rule: a glyph is a status display, and a navigation label is not a status. Without that sentence the matrix would have been a style to apply; with it, every placement had to answer a question first.
+
+![The header at phone width before the icon-only change: mark and name, theme toggle and menu at right](/images/blog/redesigning-this-site/header-logo-mobile.png)
+
+*The crowded version: mark and name competing for the same 390px, with the controls pushed right.*
+
+## What does the second alphabet not cover?
+
+The matrix resolves named glyphs first, then digits, then text, and the text path is guarded by one regular expression: `/^[A-Z ]+$/`. The alphabet is twenty-six capitals and a space. Lowercase, punctuation, and accented characters are outside it.
+
+For the footer that is enough, because the string it renders is `OLUWAFERANMI ADENIJI`, which is capitals and one space. The guard is also silent. A name with a hyphen, an apostrophe, or an accent does not fail loudly: the test fails, the pattern comes back empty, `--glyph-cols` resolves to zero, and the matrix emits no dots at all. The first time the strip is used for another name, it may simply not be there.
+
+I have not decided which fix is right. Adding punctuation to a 3×5 set is easy and adds columns that then have to be judged at 16px like everything else. Leaving the set as it is amounts to saying the strip exists for one string, which is honest and is also the kind of assumption a system is supposed to remove. For now the alphabet is exactly as wide as the name it was built for, and that is the part of this design I trust least.
 
 Next: [part 5 — what does the system forget?](/blog/redesigning-this-site-5-what-the-system-forgot)
 

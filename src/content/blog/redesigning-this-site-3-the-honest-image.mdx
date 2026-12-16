@@ -11,7 +11,7 @@ seriesOrder: 3
 
 # What image does each thing deserve?
 
-**TL;DR:** Code should be shown as code, generated once and committed; a face should be shown at the size it is meant to be seen; a mark should be legible at 16px before it is pretty at 128px. The first two rules cost a hardcoded template and a cropped figure. The third cost six candidates and one fake `.ico`.
+**TL;DR:** Three things needed an image, and each one needed a different kind. Code should be shown as code, generated once and committed; a face should be shown at the size it is meant to be seen; a mark should be legible at 16px before it is pretty at 128px. Each answer came from the medium rather than from taste, and the portrait is still the one with a loose end.
 
 ## Why not hardcode the article?
 
@@ -35,7 +35,7 @@ The first render was 1600×686, screenshotted from an HTML snippet with a stone 
 
 The second failure was worse because it looked fine on desktop. The plate component's mobile crop is 4:3, so a wide figure lost its left and right edges on phones. The correction arrived as two words — *"This is 4:3"* — and the asset was regenerated at **1600×1200** with larger type, then wired as an uncropped `natural` ratio so the whole frame shows at every width.
 
-The arithmetic is the lesson: a 1600×686 image in a 4:3 frame loses `1600 − (686 × 4/3) = 1600 − 915 = 685px` of width, or 43% of the image. At 390px the code was not small; it was gone. A figure that is correct at one viewport and cropped at another is not a figure.
+The arithmetic is simple and unforgiving: a 1600×686 image in a 4:3 frame loses `1600 − (686 × 4/3) = 1600 − 915 = 685px` of width, or 43% of the image. At 390px the code was not small; it was gone. A figure that is correct at one viewport and cropped at another is not a figure.
 
 ![The Go article on desktop: the uncropped 4:3 code plate beneath the title](/images/blog/redesigning-this-site/go-article-desktop.jpg)
 
@@ -49,7 +49,7 @@ The arithmetic is the lesson: a 1600×686 image in a 4:3 frame loses `1600 − (
 
 The avatar asset is a 194×194 JPEG despite its `.png` name. It had been displayed at about 80px to stay under native resolution, on the theory that upscaling would blur it.
 
-The theory is technically true and the result was wrong. The picture was visibly tiny next to the bio, and the constraint it was obeying — never upscale — was a rule about image quality, not about layout. Display size won: 96px on mobile, two grid columns on desktop, with a 192px source. At those sizes the image is still at or below native resolution on standard displays, so nothing is actually upscaled.
+The theory is technically true and the result was wrong. The picture was visibly tiny next to the bio, and the constraint it was obeying — never upscale — was a rule about image quality, not about layout. Display size won: 96px on mobile, two grid columns on desktop, from a 194px source. At those sizes the image is still at or below native resolution on standard displays, so nothing is actually upscaled.
 
 **Mistake, stated plainly:** resolution was used as an excuse for a layout decision. The asset's pixel count is a constraint on *how large it can be*, not on *how large it should be*. The second question is answered by the page.
 
@@ -68,13 +68,13 @@ At 128px most of them worked. At 16px the field narrowed:
 - A square-cut version of the old prompt stayed legible but kept the generic developer motif.
 - A plain `A` read well at 128 and nearly filled its counter at 16.
 - Three period squares were minimal and anonymous; there was no identity in them.
-- `F` plus a period won: a geometric F built from square-cut bars, with the square period from the homepage headline at its baseline. Initial and punctuation system in one mark, distinct at 16px.
+- `F` plus a period won: a geometric F built from square-cut bars, with the square period from the homepage headline at its baseline. The initial and the site's punctuation system in one mark, distinct at 16px.
 - `F` alone was cleanest and lost the tie to the headline's full stop.
 - `A` plus a period smudged at 16px, the period collapsing into the A's foot.
 
 ![Six favicon candidates at 128px over their true 16px renders: square-cut prompt, A, period squares, F with period, plain F, A with period](/images/blog/redesigning-this-site/favicon-candidates.png)
 
-*Six candidates, each shown at 128px and again at true 16px, pixel-scaled so the tab version can be judged. Two of these die at the smaller size.*
+*Six candidates, each shown at 128px and again at true 16px, pixel-scaled so the tab version can be judged.*
 
 The final mark is a full-bleed square field with no rounding and an ink/canvas pair that inverts in dark mode. The same geometry was then made into `LogoMark.astro`, an inline SVG whose fills use the site's theme tokens, so it inverts with the site's toggle rather than the OS setting. Rendered at 32px in the header and 24px in the mobile menu, it stays crisp at any size because it is vector; the 1024×1024 PNG exists only for contexts that need an image file.
 
@@ -86,13 +86,11 @@ A mark earns its place by surviving reduction. The 128px version is a portfolio 
 
 ## What do the three have in common?
 
-Each answer was decided by the medium, not by taste:
+Less than I expected. Each answer came from the medium rather than from taste: code is text, so its image is a rendering of text; a face is a photograph, so its size is a layout question and its pixel count is only a ceiling; a mark is a reduction, so it is drawn at 16px and scaled up. Those are three different tests, and only the first one generalises into something a template can enforce.
 
-- **Code** is text, so the honest image is a rendering of the text, generated once and committed, never special-cased in a template.
-- **A face** is a photograph, so its display size is a layout question and its pixel count is only a ceiling.
-- **A mark** is a reduction, so it is designed at the smallest size it must survive and scaled up, not the other way round.
+What they share is a question, not an answer: what does this thing have to do that text cannot? For the code plate the answer was "show the code". For the portrait it was "show the person". For the mark it was "be recognisable at 16px". When the answer was "fill the layout", the image was wrong — which is the same failure as the GoLodge pool, arriving from a different direction.
 
-The shared rule is the one from the doctrine, restated for images: an image has to say something the title does not. Code says what the code is. A portrait says who wrote it. A mark says which site this is at tab size. None of them is decoration, and all three were wrong at least once before they were right.
+The portrait is the one answer with a loose end. The source is 194×194. At 96px on a 3× phone the browser wants 288 device pixels, so the asset is upscaled by 1.5×. At 2× it is fine. I have not looked at the 3× render, and I do not know whether the fix is a larger asset or a smaller display size — and the second would undo the correction this part is about.
 
 n.b. The favicon `.ico` was still the old single-size placeholder through all of this, because designing the mark and packaging it are separate jobs. That is part 5.
 

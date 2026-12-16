@@ -11,21 +11,21 @@ seriesOrder: 2
 
 # When the doctrine arrives, what survives the first pass?
 
-**TL;DR:** The first Swiss pass rebuilt the whole site correctly and was wrong in five places by evening. The corrections were not derivations from the doctrine; they were the doctrine meeting evidence. The rules that survived contact were the ones that could be measured or that carried information, not the ones that merely sounded consistent.
+**TL;DR:** The first Swiss pass rebuilt the whole site in one commit and was wrong in five places by evening. Only one of the five corrections followed from the doctrine. The rest came from measuring and looking. What survived contact was whatever the doctrine made checkable, not whatever sounded consistent.
 
 ## What did the doctrine actually say?
 
 At 12:26 a design skill was loaded and the site was rebuilt on its system. The interesting part is not the list of rules; it is which of them turned out to be negotiable.
 
-The rebuild changed type, colour, plates, numerals, categories, and alignment in one commit of 29 files.[^1] IBM Plex Sans and Mono replaced Inter. Headings went light. The display type went to poster scale. The stone palette stayed exactly as it was, now ordered by opacity: foreground at full strength, muted at 70%, tertiary at 62%. The 62 is deliberate; the skill suggested 40%, but 12px metadata at 40% does not clear 4.5:1 on the stone ground. Code blocks and inline code took square corners. Right alignment was removed everywhere.
+The rebuild changed type, colour, plates, numerals, categories, and alignment in one commit of 29 files.[^1] IBM Plex Sans and Mono replaced Inter. Headings went light. The display type went to poster scale. The stone palette stayed exactly as it was, now ordered by opacity: foreground at full strength, muted at 70%, tertiary at 62%. The 62 is the first correction. The skill suggested 40%, and 12px metadata at 40% does not clear 4.5:1 on the stone ground, so the number was raised in the same commit. Code blocks and inline code took square corners. Right alignment was removed everywhere.
 
 The doctrine, as written down, was eight lines. As it behaved, it was three: one grid, one hue family, whitespace instead of lines. The rest were consequences.
 
 ## What changed without an argument?
 
-Most of the pass was mechanical, and it is worth separating that from the parts that were contested. The homepage components were rebuilt on the system — hero, selected work, writing, contact, footer, the mobile menu — and the old `animate-enter` classes were removed from pages so there would be one reveal system instead of two competing ones. A shared eyebrow class replaced hand-rolled square-label markup everywhere. Reveals were applied to mastheads, rows, and article furniture, but never to the long article body, which could strand content below the observer's threshold on a very long post.
+Most of the pass was mechanical, and it is worth separating that from the parts that were contested. The homepage components were rebuilt on the system, the old `animate-enter` classes were removed so there would be one reveal system instead of two competing ones, and a shared eyebrow class replaced hand-rolled square-label markup everywhere. Reveals were applied to mastheads, rows, and article furniture, but never to the long article body, which could strand content below the observer's threshold on a long post.
 
-Every other route moved onto the wide container and the spacing scale: about, blog index, category pages, articles, case studies. The 404 and 500 pages became posters — eyebrow, two-line display headline with line masks, one arrow-in-circle action. The resume was rewritten standalone onto the project tokens: Plex, flush left, eyebrow section heads, no `border-bottom` rules, and print forcing the light palette.
+Every other route moved onto the wide container and the spacing scale: about, blog index, category pages, articles, and case studies. The 404 and 500 pages became posters — eyebrow, two-line display headline with line masks, one arrow-in-circle action. The resume was rewritten standalone onto the project tokens: Plex, flush left, eyebrow section heads, no `border-bottom` rules, and print forcing the light palette.
 
 ![The rebuilt resume: flush left, eyebrow section heads, competencies as two-column rows](/images/blog/redesigning-this-site-glyph/resume.jpg)
 
@@ -47,13 +47,13 @@ The accent became the ink itself: `#1c1917` in light mode, `#fafaf9` in dark. Nu
 
 ## Is code exempt from "monochrome"?
 
-The first pass read "every image black-and-white, no borders" as a global rule and flattened Shiki code blocks to monochrome ink as well. That is a coherent reading. A monochrome site with coloured code has a hole in it; the code blocks look like a different website embedded in this one.
+The first pass read "every image black-and-white, no borders" as a global rule and flattened Shiki code blocks to monochrome ink as well. That is a coherent reading. A monochrome site with coloured code has a hole in it; the code blocks look like a different site embedded in this one.
 
 It was still wrong, because code colour is not decoration. Syntax highlighting encodes structure: keyword, string, comment, type. Flattening it removes information the reader was using. The correction restored colour in both themes while keeping the monochrome ground.[^2]
 
 The rule that survived is narrower and more useful: imagery is monochrome, code keeps its colour, and the semantic red/green status colours inside the interactive demos stay because those are data, not chrome. A rule scoped to what it is actually about stops producing absurd consequences.
 
-The imagery half of the rule held without argument. Every photograph on the site went black-and-white and lost its border: the facade plate, the portrait, the case-study shots. That is the one place where the Swiss brief and the owner's constraint agreed completely, and the result is that the only colour on a page is the part the reader has to decode.
+The imagery half of the rule held without argument. Every photograph on the site went black-and-white and lost its border: the facade plate, the portrait, and the case-study shots. That is the one place where the Swiss brief and the owner's constraint agreed completely, and the result is that the only colour left on a page is the part the reader has to decode.
 
 ![Homepage after the monochrome pass: poster headline, enlarged portrait beside the colophon, black-and-white facade plate, borderless and unframed](/images/blog/redesigning-this-site/home-after-monochrome.jpg)
 
@@ -89,9 +89,9 @@ The steelman for the helper is obvious: duplication is a maintenance cost, and a
 
 ## What survived contact?
 
-Of the five corrections, two came from the doctrine (the accent and the imagery rule were already implied by "one hue" and "objective photography") and three came from review (code colour, the no-image rule, the contents rail). The doctrine supplied the vocabulary. The screenshots and the corrections supplied the decisions.
+Of the five corrections, only the accent was a consequence of the doctrine. One was a contrast measurement. Three came from looking at the result and finding it wrong. The doctrine supplied the vocabulary for the corrections; the evidence supplied the decisions.
 
-That is not a criticism of the doctrine. It is what a doctrine is for: it makes the disagreements legible. "No red" is a position you can argue with. "It feels off" is not. By 12:26 the site had enough rules that every later correction could be stated as a rule, applied, and verified. The cost was that the first pass looked finished before it was.
+That is what the title question actually resolves to. What survives a first pass is not the doctrine — it is whatever the doctrine made checkable. "One hue" is checkable, because you can count hues. "No borders" is checkable. "Monochrome imagery" is not, because it never says whether code counts as an image. The rules that failed were the ones that had to be interpreted at the point of use.
 
 n.b. It is still not clear to me whether "no red" is right in general or right for this site. The argument from one hue is strong here because the site already had an opacity hierarchy. A site without one might reasonably keep red. I would want to see it tried before claiming the rule travels.
 

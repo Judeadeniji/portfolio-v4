@@ -1,6 +1,6 @@
 ---
 title: "What does the system forget?"
-description: "The redesign's last failures were not doctrine violations. A footer that stacked on mobile, a menu that stayed open, one letter that read as another, and a heading tag nobody had styled — all at the joints between rules."
+description: "The redesign's last failures were not doctrine violations. A footer that stacked on mobile, a menu that stayed open, one letter that read as another, and a heading tag nobody had styled — each one at a joint between rules."
 date: 2026-12-16
 category: "Design"
 author: Oluwaferanmi Adeniji
@@ -11,65 +11,61 @@ seriesOrder: 5
 
 # What does the system forget?
 
-**TL;DR:** Every rule in the system was a rule about a component. The failures that outlasted the rebuild were about the seams between components: two sign-offs in a row, a grid span missing at one width, a click handler that trusted the wrong element, a heading tag with no rule at all. A design system can tell you what a footer is. It cannot tell you that your footer is two footers.
+**TL;DR:** Every rule in the system was about a component. The failures that outlasted the rebuild were about the seams: a footer that signed off twice and stacked on mobile, a menu that stayed open, a letter one dot from another, numerals that were legible and still deleted, an icon file nobody had packaged, and a heading tag with no rule. A design system can tell you what a footer is. It cannot tell you that your footer is two footers.
 
 ## Why did the footer take four attempts?
 
-Because it had four faults stacked, and each fix exposed the next. The footer is also the only component that appears on every page type, so every fault in it was multiplied by the whole site.
+Because it had four faults stacked, and each fix exposed the next. The footer is also the only component on every page type, so each fault was multiplied by the whole site.
 
-**Fault one: two sign-offs.** Articles ended with a standalone author colophon, and then the site footer, which also began with the author's name. Two identical sign-offs in a row, one directly above the other. The resolution was a merge rather than a deletion: the colophon came out of the article template, and the footer grew a `withAuthor` prop so that on articles it opens with a written-by row — portrait, name at heading scale, role, links — while keeping the ordinary name heading everywhere else.[^1]
+**Fault one: two sign-offs.** Articles ended with a standalone author colophon, then the site footer, which also began with the author's name. Two identical sign-offs, one above the other. The fix was a merge rather than a deletion: the colophon came out of the article template, and the footer grew a `withAuthor` prop, so on articles it opens with a written-by row — portrait, name at heading scale, role, links — and keeps the ordinary name heading elsewhere.[^1]
 
-The steelman for keeping them separate is reasonable. A colophon is article furniture; a footer is site furniture. Different jobs, different scopes, and merging them makes one component carry two layouts. The counter-argument is that the reader does not experience them as two things. They experience one page ending twice.
+The steelman is reasonable: a colophon is article furniture, a footer is site furniture, and merging them makes one component carry two layouts. The counter-argument is that the reader does not experience two things, only one page ending twice.
 
-![An article footer with the withAuthor variant: a written-by row at heading scale replaces the generic name heading](/images/blog/redesigning-this-site-glyph/footer-article.jpg)
+![Article footer: the written-by row at heading scale](/images/blog/redesigning-this-site-glyph/footer-article.jpg)
 
 *One footer, one sign-off: the author colophon lives inside the footer now.*
 
-**Fault two: the name, three times.** After the merge, the name appeared as the footer heading, in the full-width glyph strip, and in `© 2026 Oluwaferanmi Adeniji`. Two appearances read as a signature; three read as a stutter. The legal line lost the name and kept the year.
+**Fault two: the name, three times.** After the merge the name appeared as the footer heading, in the full-width glyph strip, and in `© 2026 Oluwaferanmi Adeniji`. Two appearances read as a signature; three read as a stutter. The legal line lost the name and kept the year.
 
-That one is a rule now, and it is the kind of rule a system should hold: **the name appears twice in the footer, once as a heading and once as a signature.** It is checkable in a screenshot, which is the only reason I trust it.
+That is a rule now: **the name appears twice in the footer, once as a heading and once as a signature.** It is checkable in a screenshot, which is the only reason I trust it.
 
-**Fault three: the mobile span.** At 390px the footer looked like two footers stacked. The cause was a missing `col-span-12` on the legal row's children: with no span, they sat in a single grid track, and `© 2026 …` wrapped one character per line down the page. Adding the spans, flattening the nav into one wrapping row, and tightening the vertical rhythm on mobile fixed it. Desktop had never shown the bug, because desktop had twelve columns to spare.
+**Fault three: the mobile span.** At 390px the footer looked like two footers stacked. The legal row's children had no `col-span-12`, so they sat in a single grid track and `© 2026 …` wrapped one character per line down the page. Adding the spans, flattening the nav into one wrapping row, and tightening the vertical rhythm fixed it. Desktop never showed the bug, because desktop had twelve columns to spare.
 
-![The footer after the repetition fix: heading, glyph strip, and a legal line that carries only the year](/images/blog/redesigning-this-site-glyph/footer-name-fix.jpg)
+![The footer heading, glyph strip, and a legal line carrying only the year](/images/blog/redesigning-this-site-glyph/footer-name-fix.jpg)
 
-*Two appearances of the name, by design. The legal line no longer repeats what the strip says at poster scale.*
+*Two appearances of the name, by design. The legal line no longer repeats the strip.*
 
-![The mobile footer after the stacking fix: horizontal nav row, tightened spacing, glyph strip intact](/images/blog/redesigning-this-site-glyph/footer-mobile.jpg)
+![The mobile footer: one horizontal nav row, glyph strip intact](/images/blog/redesigning-this-site-glyph/footer-mobile.jpg)
 
 *390px, after the fix: one footer, one axis, no vertical text column.*
 
-**Fault four: the glyph strip's placement.** The strip started as an "OA" monogram at poster scale, right-aligned, which was tasteful and forgettable. The correction was absolute — *"The glyph should run along the full width"* — and that correction is what turned the footer from a sign-off into the one piece of the site people screenshot.
+**Fault four: the glyph strip's placement.** The strip started as an "OA" monogram at poster scale, right-aligned — tasteful and forgettable. The correction was absolute, *"The glyph should run along the full width"*, and it turned the footer from a sign-off into the one piece of the site people screenshot.
 
 ## How do you size a signature?
 
-By derivation, not by eye. The strip sets the full name in dots, edge to edge, so the dot pitch has to be a function of the container width rather than a fixed value.
+By derivation, not by eye. The band is a container (`container-type: inline-size`), the matrix exposes `--glyph-cols`, and the pitch is computed in `cqw` from those columns, with a `rem` fallback for browsers without container queries. The name spans the container exactly, because the span is the computation.
 
-The mechanism: the band is a container (`container-type: inline-size`), the matrix exposes `--glyph-cols` — its own column count — and the pitch is computed in `cqw` units from those columns, with a `rem` fallback for browsers without container queries. The name always spans the container exactly, because the span is the computation.
+The delay had to be derived too. The name is 490 dot cells, 98 columns by 5 rows. At 22ms per dot the reveal would take `490 × 22ms ≈ 10.8 seconds`, which is not an animation; it is a loading state. Scaled delays — 2ms per dot for the scroll reveal, 1.5ms for the ripple — bring it to roughly a second and keep the reading-order lift. The strip is also a control: an anchor to `#main-content`.[^2]
 
-The delay had to be derived too. The name is about 490 dot cells. At the standard 22ms-per-dot sweep, the reveal would take `490 × 22ms ≈ 10.8 seconds`, which is not an animation; it is a loading state. Scaled delays — 2ms per dot for the scroll reveal, 1.5ms for the hover ripple — bring the same sweep to roughly a second and keep the reading-order lift that makes the strip feel like a display rather than an image.[^2]
-
-And the strip is a control, not a picture: it is an anchor to `#main-content`, with Lenis's `anchors: true` making the return to the top glide instead of jump. A signature that also works is a better signature than one that only looks like one.
-
-![The full-width footer glyph strip: the name set edge to edge in dots, sweeping in on scroll](/images/blog/redesigning-this-site-glyph/footer-full-width.jpg)
+![The full-width footer strip: the name set edge to edge in dots](/images/blog/redesigning-this-site-glyph/footer-full-width.jpg)
 
 *The signature strip at desktop width — readable edge to edge, and clickable back to top.*
 
 ## Why did the menu stay open?
 
-Because the handler asked the wrong element who had been clicked. The mobile menu closed on `e.target.tagName === 'A'` — but every menu link wraps its label in a span, so the click landed on the span, the check failed, and the menu stayed open on top of the destination. External links and same-page anchors both stranded it.
+Because the handler asked the wrong element who had been clicked. The menu closed on `e.target.tagName === 'A'`, but every link wraps its label in a span, so the click landed on the span, the check failed, and the menu stayed open on top of the destination, for external links and same-page anchors alike.
 
-The steelman for `target` is that it is explicit and cheap: you check the thing that was clicked. It works perfectly until an interactive element contains children, which is to say it works until someone adds an icon or a wrapped label. `closest('a')` asks the better question — *is this click inside a link?* — and continues to work when the markup grows.
+The steelman for `target` is that it is explicit and cheap: check the thing that was clicked. It works until an interactive element contains children, which is to say until someone adds an icon or a wrapped label. `closest('a')` asks the better question — *is this click inside a link?* — and keeps working when the markup grows.
 
-The fix also closed on any click inside the nav and on a backdrop tap, and turned the hamburger into a toggle rather than an open-only button. But the generalisable line is the small one: **delegate on `closest`, never on `target` identity.** It is the sort of bug that markup review cannot see and one real tap finds immediately.
+The fix also closed on any click inside the nav and on a backdrop tap, and turned the hamburger into a toggle. But the generalisable line is the small one: **delegate on `closest`, never on `target` identity.** Markup review cannot see the bug; one real tap finds it.
 
 ## When is a letter wrong?
 
 When it is one dot away from another letter at the size it is actually displayed.
 
-The owner's report was exact: *"In the glyph m an n looks alike."* In a 3×5 grid, uppercase `M` is `101/111/101/101/101` and uppercase `N` is `101/111/111/101/101`. One centre dot apart. At strip size — dots a few pixels wide, viewed at arm's length — they collapse, and the two words in the footer (`OLUWAFERANMI ADENIJI`) blur at precisely the letters that distinguish them.
+The owner's report was exact: *"In the glyph m an n looks alike."* In a 3×5 grid, uppercase `M` is `101/111/101/101/101` and `N` is `101/111/111/101/101`. One centre dot apart. At strip size they collapse, and the footer's `OLUWAFERANMI ADENIJI` blurs at exactly the letters that distinguish it.
 
-The first fix replaced `N` with a lowercase arch, `000/110/101/101/101`. Distinct immediately, and wrong in a new way: the blank top row parked the arch at x-height while its neighbours stood at cap height, so the letter looked undersized in a word where every other letter was a capital. The second fix stretched the arch to the full five rows:
+The first fix replaced `N` with a lowercase arch, `000/110/101/101/101`. Distinct immediately, and wrong in a new way: the blank top row parked the arch at x-height while its neighbours stood at cap height, so the letter looked undersized in a word of capitals. The second fix stretched the arch to all five rows:
 
 ```ts
 /* Lowercase n form: the uppercase 3×5 N differs from M by one centre
@@ -82,39 +78,35 @@ N: ["110", "101", "101", "101", "101"],
 
 Two iterations, one letter, both caught by looking at a render rather than at the pattern strings. The matrix is data, and data has no opinion about legibility. Only the display size does.
 
-![The footer strip after the n fix: the arch stands at full cap height, distinct from M](/images/blog/redesigning-this-site-glyph/glyph-n-final.jpg)
+![The footer strip after the n fix: the arch at full cap height](/images/blog/redesigning-this-site-glyph/glyph-n-final.jpg)
 
 *The n carries its shoulder in the top row now — same height as its neighbours, unmistakably not an M.*
 
 ## What did the menu numerals teach?
 
-That a system is defined by what it refuses.
+That they were legible and still wrong.
 
-The request was to turn the menu's mono numerals into glyphs. The first attempt was mush at `glyph-xs`: the digits collapsed into dotted blobs. A larger step and a widened numeral column helped; a `no-grid` variant that dropped the unlit dots helped more, because at that size the faint background grid read as noise and blurred the strokes into rectangles. Scaled down about 30%, the digits were subordinate and legible.
+The request was to turn the menu's mono numerals into glyphs. The first attempt was mush at `glyph-xs`: the digits collapsed into dotted blobs. A larger step and a widened numeral column helped; a `no-grid` variant that dropped the unlit dots helped more, because the faint grid read as noise and blurred the strokes into rectangles. Scaled down about 30%, the digits were subordinate and legible.
 
-The verdict was still no: *"I don't like it. Remove it completely."* Removal meant the mono numerals back, the column back to its old width, the import gone from the header, and both new CSS classes deleted, confirmed by grep. The surviving glyphs — footer strip, eyebrow squares, hero signal, CTA arrows, error digits — were untouched.
+The verdict was still no: *"I don't like it. Remove it completely."* Removal meant the mono numerals back, the column back to its old width, the import gone from the header, and both new CSS classes deleted, confirmed by grep. The surviving glyphs went untouched.
 
-I keep this in the series because the deletion is the design decision. A glyph layer that only ever grows is a decoration layer with a good story. The test is whether it can lose an argument with the person looking at it.
+The deletion is the design decision. A glyph layer that only ever grows is a decoration layer with a good story. The test is whether it can lose an argument with the person looking at it.
 
-![The rejected menu numerals at their largest: legible dot-matrix digits beside each menu label — and still deleted](/images/blog/redesigning-this-site-glyph/menu-glyphs-rejected.png)
+![The rejected menu numerals at their largest: dot-matrix digits beside each label](/images/blog/redesigning-this-site-glyph/menu-glyphs-rejected.png)
 
-*The experiment at its best. It was removed completely anyway — taste is design input, not an obstacle to it.*
+*The experiment at its best. Removed anyway — taste is design input, not an obstacle.*
 
 ## Why package an icon twice?
 
-Because designing a mark and shipping a mark are different jobs, and the second one is older than the first.
+Because designing a mark and shipping a mark are different jobs, and this site had only done the first.
 
-The mark itself was settled in part three. What remained was the actual file: `favicon.ico` had been a placeholder for the entire life of the site, a small single-purpose payload pretending to be a multi-resolution icon. The inspection found three entries at 16, 32, and 48, 946 bytes total — technically valid, and not the mark.
+The mark was settled in part three. What remained was the file: `favicon.ico` had been a placeholder for the life of the site, a single-purpose payload pretending to be a multi-resolution icon. The inspection found three entries at 16, 32, and 48px, 946 bytes — technically valid, and not the mark.
 
-The rebuild downscaled the 1024px master with Lanczos to 16, 32, 48, 64, 128, and 256, then assembled the ICO with a short Python `struct` writer: six entries, 32-bit, 5,145 bytes. It was verified three ways, because an icon has three audiences:
+The rebuild downscaled the 1024px master with Lanczos to 16, 32, 48, 64, 128, and 256, then assembled the ICO with a short Python `struct` writer: six entries, 32-bit, 5,145 bytes. It was verified three ways, because an icon has three audiences: parsed (six entries, every payload carrying a PNG signature), rendered (256px beside the logo at 48 and 16, legible at every size), and served (`<link rel="icon" type="image/x-icon">` after the SVG icon, so modern browsers keep the vector, with the server returning `200 image/x-icon`).
 
-1. **Parsed** — header re-read: six entries, every payload carrying a PNG signature.
-2. **Rendered** — a test page showing the ICO at 256px beside the logo at 48 and 16, screenshotted: legible at every size.
-3. **Served** — `<link rel="icon" type="image/x-icon">` added *after* the SVG icon, so modern browsers keep the vector and the ICO is the fallback, with the server returning `200 image/x-icon`.
+Two icon tags is not redundancy; it is a priority order.
 
-Two icon tags is not redundancy; it is a priority order. The SVG is the mark at any size; the ICO is the mark for the browsers and contexts that still ask for a file.
-
-![The generated favicon.ico rendered at 256px beside the logo at 48px and 16px](/images/blog/redesigning-this-site-glyph/favicon-check.png)
+![The generated ICO at 256px beside the logo at 48 and 16](/images/blog/redesigning-this-site-glyph/favicon-check.png)
 
 *The ICO at three sizes: the mark survives down to tab size.*
 
@@ -122,28 +114,23 @@ Two icon tags is not redundancy; it is a priority order. The SVG is the mark at 
 
 Because there was no rule for it, and nobody had looked above the fold of an article body.
 
-The report was one sentence — *"In the blog posts the first heading looks very small"* — and the diagnosis took three probes. The served HTML confirmed that the page's own masthead H1 was followed by an in-body H1, as expected for a post that opens with `#`. But `global.css` styled `.article-content h2` and `.article-content h3` and had **no `.article-content h1` rule at all**. Preflight left the in-body H1 at body size: smaller than the H2s beneath it. An inverted hierarchy, sitting in plain sight, invisible to every screenshot that cropped below the article's first heading.
+The report was one sentence — *"In the blog posts the first heading looks very small"* — and the diagnosis took three probes. The served HTML confirmed the masthead H1 was followed by an in-body H1, as expected for a post that opens with `#`. But `global.css` styled `.article-content h2` and `.article-content h3` and had **no `.article-content h1` rule at all**. Preflight left the in-body H1 at body size: smaller than the H2s beneath it. An inverted hierarchy, invisible to every screenshot that cropped below the article's first heading.
 
-The fix is one rule placed directly above the H2 rule it has to outrank: 2rem, weight 300, tight leading. The hierarchy is now structural — H1 2rem, H2 1.875rem, H3 1.125rem — so no future post can open with a heading smaller than its own sections.
+The fix is one rule placed directly above the H2 rule it has to outrank: 2rem, weight 300, tight leading. The hierarchy is structural now — H1 2rem, H2 1.875rem, H3 1.125rem — so no future post can open with a heading smaller than its sections.
 
-![The article start after the fix: the in-body H1 at 2rem, correctly above the 1.875rem H2 that follows](/images/blog/redesigning-this-site-glyph/article-h1.jpg)
+![The article start after the fix: the in-body H1 above the H2](/images/blog/redesigning-this-site-glyph/article-h1.jpg)
 
 *The H1 now outranks its H2. The crop that proved it took four attempts — screenshot-hunting is also work.*
 
-n.b. The rule assumes every post opens with an H1 in the body. If a post opens with an image or a standfirst, the same hierarchy exists but nothing enforces it. That is a hole in the system, and I have not decided whether it needs a rule or a convention.
-
 ## What did the system forget?
 
-It forgot the joints. Every fault in this part is an integration fault: two components that each obeyed the rules and contradicted each other when stacked. No doctrine catches that. Only looking at the whole page, at more than one width, does.
+It forgot the joints. Every fault here is an integration fault: two components that each obeyed the rules and contradicted each other when stacked. No doctrine catches that. Only looking at the whole page, at more than one width, does.
 
-It also forgot the parts of the page that have no component: a bare `h1` in a markdown body, a favicon file, a click handler's assumption about markup it did not write. A design system is a description of what exists. The unbounded parts are where the description runs out.
+It also forgot the parts with no component: a bare `h1` in a markdown body, a favicon file, a click handler's assumption about markup it did not write. A design system describes what exists, and the unbounded parts are where the description runs out.
 
-And one thing remains genuinely unknown: dark mode was verified by token values, not by a rendered screenshot, because this environment cannot emulate `prefers-color-scheme`. The tokens are right. Nobody has looked at them at 390px with a system dark preference, and until someone does, that claim is arithmetic rather than evidence.[^3]
-
-The series ends there, which is the honest place for it to end. Five parts, one afternoon, and the last sentence is a list of what has not been checked. That is not a failure of the redesign. It is what a redesign looks like when you write down what actually happened.
+The h1 rule is the one I am least sure about. It is written for posts that open with `#`, which is all of them so far. If a post opens with an image or a standfirst, the same hierarchy exists and nothing enforces it. I have not decided whether that needs a rule or a convention. At the moment it is neither.
 
 Start again from [part 1](/blog/redesigning-this-site-1-before-swiss), or read the whole series on the [series page](/blog/series/redesigning-this-site).
 
 [^1]: The colophon was deleted from `blog/[slug].astro` and the footer grew `withAuthor`. One component with two layouts is a cost; two components printing the same name one above the other is a worse one.
-[^2]: Roughly 490 cells is an estimate from the rendered strip's column count, not a counted constant. The delay figures are read from the CSS, so the arithmetic is a derivation from them rather than a measurement of the animation.
-[^3]: Dark mode has since been reachable through the site's own toggle, which is a different path from the OS preference. The gap that remains is specific: the *system* dark preference, before any toggle, at phone width.
+[^2]: The strip is 98 columns by 5 rows, so 490 cells. The 98 is both the fallback in `--glyph-cols` and the column count the name produces. The delay figures are read from the CSS, so the arithmetic is a derivation from them rather than a measurement of the animation.
