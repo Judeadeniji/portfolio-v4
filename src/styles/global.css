@@ -302,6 +302,24 @@ html.dark .astro-code span {
   display: block;
 }
 
+/* Vertical scroll must chain from these horizontal scrollers to the page.
+   Layout tags pre/table with data-lenis-prevent so Lenis leaves their
+   horizontal scrolling native, and lenis.css answers that attribute with
+   `overscroll-behavior: contain` — which also kills vertical chaining: a
+   horizontal-only scroller is always at its vertical boundary, so a
+   vertical swipe (or wheel) starting on a tall code block or table never
+   reaches the page and the block becomes a scroll dead zone. Restore
+   chaining on the y axis only; x stays contained so sideways overscroll
+   doesn't chain either. Scoped under .lenis — specificity (0,2,1) beats
+   lenis.css's (0,2,0), and the contain rule only applies while Lenis is
+   active anyway. Horizontal panning itself needs no touch-action help:
+   the default (auto) lets the browser scroll the element sideways. */
+.lenis .article-content pre,
+.lenis .article-content table {
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
 .article-content thead {
   border-bottom: 1px solid var(--color-border);
 }
