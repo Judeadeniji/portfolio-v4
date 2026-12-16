@@ -43,7 +43,9 @@ export function personSchema(siteOrigin: string, profile: ProfileLike) {
     name: profile.name,
     jobTitle: "Product Engineer",
     url: origin,
-    image: new URL(profile.avatarUrl, origin).href,
+    // 22KB WebP for crawlers; the 245KB PNG stays build-time-only as
+    // the OG endpoints' takumi source and is never referenced in HTML.
+    image: new URL("/avatar.webp", origin).href,
     email: profile.contact.email,
     address: {
       "@type": "PostalAddress",
