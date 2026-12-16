@@ -12,9 +12,10 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  // Defaults to production (Vercel); override per-deploy, e.g.
-  // SITE_URL=https://judeadeniji.github.io/ bun run build
-  site: process.env.SITE_URL ?? 'https://oferanmi.vercel.app/',
+  // Primary domain: GitHub Pages. Vercel/Netlify are mirrors — leave
+  // SITE_URL unset there (or set it to the GitHub URL) so every deploy
+  // canonicalizes to GitHub Pages and search signals consolidate.
+  site: process.env.SITE_URL ?? 'https://judeadeniji.github.io/',
   redirects: {
     // The featured-posts archive was folded into the writing index.
     '/blog/featured': '/blog',

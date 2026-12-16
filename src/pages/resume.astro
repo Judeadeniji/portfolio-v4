@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 
 const profileCollection = await getCollection('profile');
 const profile = profileCollection[0].data;
+const portfolioUrl = new URL('/', Astro.site ?? 'https://judeadeniji.github.io/').href;
 
 const experiences = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -279,7 +280,7 @@ const coreCompetencies = [
             <span>{profile.contact.phone}</span>
             <a href={profile.contact.github}>GitHub</a>
             <a href={profile.contact.linkedin}>LinkedIn</a>
-            <a href="https://oferanmi.netlify.app/">Portfolio</a>
+            <a href={portfolioUrl}>Portfolio</a>
         </div>
     </header>
 

@@ -14,13 +14,13 @@ export const GET: APIRoute = async ({ site }) => {
   // Sort posts by date descending
   posts.sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
   
-  const base = site ? site.toString() : 'https://oferanmi.vercel.app/';
+  const base = site ? site.toString() : 'https://judeadeniji.github.io/';
   
   // Strip markdown and HTML from the first sentence of the bio
   const cleanBio = profile.bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, '');
   
   const blogList = posts.map(post => {
-    const url = new URL(`llms.txt/blog/${post.id}.md`, base).href;
+    const url = new URL(`llms/blog/${post.id}.md`, base).href;
     return `- [${post.data.title}](${url}): ${post.data.description}`;
   }).join('\n');
 
