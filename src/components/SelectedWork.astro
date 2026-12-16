@@ -44,7 +44,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
       <div class="col-span-4 flex min-w-0 flex-col items-end gap-1 sm:col-span-4">
         <span class="hidden font-mono text-caption tabular-nums text-tertiary sm:block" aria-hidden="true">02 / 04</span>
         {hasMore && (
-          <a href="/work" class="link-grow inline-flex min-h-6 items-center font-sans text-caption font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">view all →</a>
+          <a href="/work" class="link-grow inline-flex min-h-6 items-center font-sans text-caption font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">view all&nbsp;→</a>
         )}
       </div>
     </div>
@@ -81,7 +81,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
             {project.url && (
               <span class="text-tertiary">
                 {" · "}
-                <a href={project.url} target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-foreground">live site ↗</a>
+                <a href={project.url} target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-foreground">live site&nbsp;↗</a>
               </span>
             )}
           </p>

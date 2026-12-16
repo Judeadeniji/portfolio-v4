@@ -92,7 +92,7 @@ const articleSchema = {
         Both flush left — the period starts where columns 9–12 start. */}
     <div class="flex flex-wrap items-baseline gap-x-6 font-mono text-caption text-tertiary sm:grid sm:grid-swiss" data-reveal>
       <a href="/work" class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-8">
-        ← work
+        ←&nbsp;work
       </a>
       <span class="sm:col-span-4">{data.period}</span>
     </div>
@@ -118,7 +118,7 @@ const articleSchema = {
             <dt class="sr-only">live site</dt>
             <dd>
               <a href={data.url} target="_blank" rel="noopener noreferrer" class="link-grow inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
-                live site ↗
+                live site&nbsp;↗
               </a>
             </dd>
           </div>
@@ -195,13 +195,13 @@ const articleSchema = {
     {nextExp && nextExp.id !== exp.id && (
       <nav class="font-mono text-caption text-tertiary" aria-label="Next case study" data-reveal>
         <a href={`/work/${nextExp.id}`} class="link-grow inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">
-          next: {nextExp.data.company} →
+          next: {nextExp.data.company}&nbsp;→
         </a>
       </nav>
     )}
 
     <div class="font-mono text-caption text-tertiary" data-reveal>
-      <a href="/work" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">← all work</a>
+      <a href="/work" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">←&nbsp;all work</a>
     </div>
 
     <Contact />

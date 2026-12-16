@@ -32,7 +32,7 @@ const readMinutes = (body: string | undefined) =>
       <div class="col-span-4 flex min-w-0 flex-col items-end gap-1 sm:col-span-4">
         <span class="hidden font-mono text-caption tabular-nums text-tertiary sm:block" aria-hidden="true">03 / 04</span>
         <a href="/blog" class="link-grow inline-flex min-h-6 items-center font-sans text-caption font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">
-          all writings →
+          all writings&nbsp;→
         </a>
       </div>
     </div>
@@ -56,7 +56,7 @@ const readMinutes = (body: string | undefined) =>
           </div>
           <p class:list={["col-span-12 min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:col-span-6", i === 1 && "sm:col-start-4"]}>
             <span>{formatDate(new Date(post.data.date))} · {readMinutes(post.body)} min read · </span>
-            <a href={categoryHref(post.data.category)} class="link-grow inline-flex min-h-11 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-6" aria-label={`more writing in ${post.data.category}`}>{post.data.category} →</a>
+            <a href={categoryHref(post.data.category)} class="link-grow inline-flex min-h-11 items-center font-medium text-foreground transition-colors hover:text-accent sm:min-h-6" aria-label={`more writing in ${post.data.category}`}>{post.data.category}&nbsp;→</a>
           </p>
         </article>
       ))}

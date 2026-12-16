@@ -109,7 +109,7 @@ const articleSchema = {
   <div class="flex flex-col gap-[var(--space-2xl)]">
     {/* Masthead line: back link on the main axis, date on the marginalia axis. */}
     <div class="grid grid-swiss gap-y-1 font-mono text-caption text-tertiary" data-reveal>
-      <a href="/blog" class="link-grow col-span-12 inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-8">← writing</a>
+      <a href="/blog" class="link-grow col-span-12 inline-flex min-h-6 items-center transition-colors hover:text-foreground sm:col-span-8">←&nbsp;writing</a>
       <span class="col-span-12 sm:col-span-4 sm:col-start-9">{formatDate(new Date(post.data.date))}</span>
     </div>
 
@@ -157,7 +157,7 @@ const articleSchema = {
         </div>
       ) : (
         <p class="font-mono text-caption leading-relaxed text-tertiary">
-          <a href={categoryHref(post.data.category)} class="link-grow inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">browse {post.data.category.toLowerCase()} →</a>
+          <a href={categoryHref(post.data.category)} class="link-grow inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground">browse {post.data.category.toLowerCase()}&nbsp;→</a>
         </p>
       )}
     </section>
@@ -166,11 +166,11 @@ const articleSchema = {
     <nav class="grid grid-swiss gap-y-2 font-mono text-caption text-tertiary" aria-label="Article navigation" data-reveal>
       {nextPost && (
         <a href={`/blog/${nextPost.id}`} class="link-grow col-span-12 inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground sm:col-span-9">
-          next: {nextPost.data.title} →
+          next: {nextPost.data.title}&nbsp;→</a>
         </a>
       )}
       <a href="/blog" class="link-grow col-span-12 inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground sm:col-span-9">
-        ← all writing
+        ←&nbsp;all writing
       </a>
     </nav>
   </div>

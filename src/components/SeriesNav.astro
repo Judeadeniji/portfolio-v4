@@ -31,12 +31,12 @@ const next = index >= 0 && index < series.parts.length - 1 ? series.parts[index 
   </a>
   <div class="col-span-12 flex items-baseline justify-between gap-6 sm:col-span-8">
     {prev ? (
-      <a href={`/blog/${prev.id}`} class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground">← part {index}</a>
+      <a href={`/blog/${prev.id}`} class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground">←&nbsp;part {index}</a>
     ) : (
       <span class="opacity-50">first part</span>
     )}
     {next ? (
-      <a href={`/blog/${next.id}`} class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground">part {index + 2} →</a>
+      <a href={`/blog/${next.id}`} class="link-grow inline-flex min-h-6 items-center transition-colors hover:text-foreground">part {index + 2}&nbsp;→</a>
     ) : (
       <span class="opacity-50">last part</span>
     )}
