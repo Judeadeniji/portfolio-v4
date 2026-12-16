@@ -6,6 +6,7 @@ import PageMasthead from "../../components/PageMasthead.astro";
 import PostRow from "../../components/PostRow.astro";
 import CategoryNav from "../../components/CategoryNav.astro";
 import SeriesList from "../../components/SeriesList.astro";
+import Subscribe from "../../components/Subscribe.astro";
 import SwissFigure from "../../components/SwissFigure.astro";
 import { IMAGES } from "../../lib/images";
 
@@ -16,7 +17,7 @@ const rawPosts = await getCollection("blog");
 const posts = rawPosts
   .sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
 
-const description = `Explore articles, tutorials, and thoughts on software engineering by ${name}.`;
+const description = `Essays on design systems, interface decisions, web architecture, infrastructure, and software engineering by ${name}.`;
 const siteOrigin = (Astro.site ?? Astro.url).href;
 
 const schema = {
@@ -27,7 +28,7 @@ const schema = {
   "url": new URL("/blog/", siteOrigin).href,
   "about": {
     "@type": "Thing",
-    "name": "Software Engineering Articles"
+    "name": "Design and Software Engineering Articles"
   },
   "mainEntity": {
     "@type": "ItemList",
@@ -46,14 +47,16 @@ const schema = {
 
   <PageMasthead
     title="writing"
-    meta={[`${String(posts.length).padStart(2, "0")} essays`, "architecture · infrastructure"]}
+    meta={[`${String(posts.length).padStart(2, "0")} essays`, "design · architecture · infrastructure"]}
     back={{ href: "/", label: "home" }}
-    description="Essays on web architecture, infrastructure models, and software engineering practices."
+    description="Essays on design systems, web architecture, infrastructure, and the decisions between them."
   />
 
   <CategoryNav posts={posts} />
 
   <SeriesList />
+
+  <Subscribe />
 
   <div class="grid grid-swiss">
     <SwissFigure {...IMAGES.code} reveal class="col-span-12 sm:col-span-9 sm:col-start-4" />

@@ -119,6 +119,7 @@ const finalSchema = schema || defaultSchema;
             rel="stylesheet"
         />
         <title>{title}</title>
+        <link rel="alternate" type="application/rss+xml" title={`${profile.name} | Writing`} href={new URL("/rss.xml", siteOrigin).href} />
         {plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js"></script>}
         
         <!-- Prevent FOUC: apply theme before paint -->

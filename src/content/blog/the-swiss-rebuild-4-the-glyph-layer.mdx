@@ -64,14 +64,14 @@ What the render showed was not an aesthetic to copy. The dots are just the rende
 
 That principle decided every placement that followed:
 
-- `signal` — availability bars in the hero. A status, glanceable.
-- `arrow` — inside the arrow-in-circle CTA pills. The action's own icon.
+- `signal`: availability bars in the hero. A status, glanceable.
+- `arrow`: inside the arrow-in-circle CTA pills. The action's own icon.
 - Digits (`404`, `500`) on the error pages. The error code *is* the content.
 - Later, the eyebrow square marker and the footer name.
 
 Everything else that could have been a glyph was not.
 
-## How does the matrix actually work?
+## How the 3×5 dot-matrix glyph system works
 
 `GlyphMatrix.astro` resolves its input in a fixed order: named glyphs first, then digit strings, then uppercase text.
 
@@ -105,7 +105,7 @@ Two placements were approved and one was refused, and the refusal is the interes
 
 *Icon only below `md`. The aria-label carries the name; the bar carries just the mark.*
 
-**The refusal.** The real test came later, when the menu numerals were built at two sizes and deleted on sight (part five). The rule survived because it was stated as a rule: a glyph is a status display, and a navigation label is not a status. Without that sentence the matrix would have been a style to apply; with it, every placement had to answer a question first.
+**The refusal.** The real test came later, when the menu numerals were built at two sizes and deleted on sight ([part five](/blog/the-swiss-rebuild-5-what-the-system-forgot)). The rule survived because it was stated as a rule: a glyph is a status display, and a navigation label is not a status. Without that sentence the matrix would have been a style to apply; with it, every placement had to answer a question first.
 
 ![The header at phone width before the icon-only change: mark and name, theme toggle and menu at right](/images/blog/the-swiss-rebuild/header-logo-mobile.png)
 
@@ -119,7 +119,7 @@ For the footer that is enough, because the string it renders is `OLUWAFERANMI AD
 
 I have not decided which fix is right. Adding punctuation to a 3×5 set is easy and adds columns that then have to be judged at 16px like everything else. Leaving the set as it is amounts to saying the strip exists for one string, which is honest and is also the kind of assumption a system is supposed to remove. For now the alphabet is exactly as wide as the name it was built for, and that is the part of this design I trust least.
 
-Next: [part 5 — what does the system forget?](/blog/the-swiss-rebuild-5-what-the-system-forgot)
+Next: [part 5 — what does the system forget?](/blog/the-swiss-rebuild-5-what-the-system-forgot). All parts: [The Swiss rebuild series](/blog/series/the-swiss-rebuild).
 
 [^1]: The skill was installed globally and copied into the project, where OpenCode discovered it under the id `swiss-design`. The three owner constraints that framed the work were: keep the existing tokens, no horizontal dividers, no gradients.
 [^2]: The Nothing thread dump was 981 bytes via `--dump-dom`; the screenshot route was the only way to read a JavaScript-rendered page in this environment.

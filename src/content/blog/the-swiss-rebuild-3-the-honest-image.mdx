@@ -1,6 +1,6 @@
 ---
 title: "What image does each thing deserve?"
-description: "Every image here had to answer a question before it was drawn: what does this thing have to do that text cannot? A hero engraving, a new portrait, a mark — and the cover that passed its brief and still failed the series."
+description: "Every image had to do what text cannot: a hand-ruled grid, a portrait at real size, a favicon judged at 16px. The cover passed its brief and still failed."
 date: 2026-12-16
 category: "Design"
 author: Oluwaferanmi Adeniji
@@ -21,7 +21,7 @@ The homepage used to carry a stock photograph of a glass facade. It was a good p
 
 *The hero plate. The grid is being drawn by hand, in the same language the site draws it in code.*
 
-That replacement is the rule in miniature. An image earns its place by doing something text cannot. The facade answered "what does a grid look like?" The engraving answers "where does this grid come from?" — which is the series' actual subject: rules that are drawn, corrected, and then inherited by a system.
+That replacement is the rule in miniature. An image earns its place by doing something text cannot. The facade answered "what does a grid look like?" The engraving answers "where does this grid come from?" That is the series' actual subject: rules that are drawn, corrected, and then inherited by a system.
 
 The same question, asked of different things, produced different answers. A face is a person, so its image should be shown at the size a person is read. A mark is a reduction, so it should be drawn at the size it will be reduced to. A cover is an argument, so it should argue the series.
 
@@ -53,9 +53,9 @@ Two decisions changed, and only one of them was about pixels. The size changed b
 
 **Mistake, stated plainly:** resolution was used as an excuse for a layout decision. The asset's pixel count is a constraint on *how large it can be*, not on *how large it should be*. The second question is answered by the page.
 
-At 192px, a 3× display asks for 576 device pixels; the source is 512, so the portrait is 64 pixels short — a 12.5% upscale. At 2× it has room to spare. I have not looked at the 3× render. The old file had a larger version of this problem; the new one has a smaller one, which is not the same as none.
+At 192px, a 3× display asks for 576 device pixels; the source is 512, so the portrait is 64 pixels short, a 12.5% upscale. At 2× it has room to spare. I have not looked at the 3× render. The old file had a larger version of this problem; the new one has a smaller one, which is not the same as none.
 
-## What makes a mark a mark?
+## What makes a favicon mark work at 16px?
 
 The favicon was the last piece of old branding: a green `#22c55e` terminal prompt on a rounded dark tile, `rx="28"`, every rule of the new system broken at once. Six candidates were drawn and rendered at 128px and at **true 16px**, the second row pixel-scaled ×8 so the tab-size version could be judged honestly.[^1]
 
@@ -92,8 +92,8 @@ What they share is a question, not an answer: what does this thing have to do th
 
 The portrait still has a loose end: 512 pixels for a 192px display is 64 short at 3×. The cover has a larger one. It is the only image in the series that passed its brief and failed the page, and it is still the one on the series page.
 
-n.b. The favicon `.ico` was still the old single-size placeholder through all of this, because designing the mark and packaging it are separate jobs. That is part 5.
+n.b. The favicon `.ico` was still the old single-size placeholder through all of this, because designing the mark and packaging it are separate jobs. That is [part 5](/blog/the-swiss-rebuild-5-what-the-system-forgot).
 
-Next: [part 4 — how does a Swiss site grow a second alphabet?](/blog/the-swiss-rebuild-4-the-glyph-layer)
+Next: [part 4 — how does a Swiss site grow a second alphabet?](/blog/the-swiss-rebuild-4-the-glyph-layer). All parts: [The Swiss rebuild series](/blog/series/the-swiss-rebuild).
 
 [^1]: Rendering at true 16px matters because a browser tab is roughly 16×16. A mark judged only at 128px is judged at a size nobody sees.

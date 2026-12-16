@@ -1,0 +1,160 @@
+---
+title: "How to build a 3×5 dot-matrix font in CSS"
+description: "Store a 3×5 dot-matrix alphabet as five rows of bits, render it with CSS grid, scale it by container width, and fix glyphs that collide at 16px."
+date: 2026-12-16
+category: "Design"
+author: Oluwaferanmi Adeniji
+featured: false
+---
+
+## What is a 3×5 dot-matrix font?
+
+A 3×5 dot-matrix font draws each character on a grid three dots wide and five dots tall. Each dot is either lit or unlit, so a glyph is just five strings of `0` and `1`. The format is small enough to store in a component, legible enough for short strings, and expressive enough to become a second typographic voice when it stays tied to the main system.
+
+On this site the matrix draws named status marks, error numerals like `404`, and the full-name signature strip in the footer. It is not a replacement for body type. The full-write-up of where glyphs were allowed is in [part 4 of The Swiss rebuild](/blog/the-swiss-rebuild-4-the-glyph-layer), and the collisions that had to be fixed are in [part 5](/blog/the-swiss-rebuild-5-what-the-system-forgot).
+
+![The 404 poster page: digit glyphs 404 at large scale above the headline](/images/blog/the-swiss-rebuild-glyph/error-404.jpg)
+
+*Digits are the easiest case: the error code is the content, so setting it in dots adds meaning instead of decoration.*
+
+## How do you store each glyph as five rows of bits?
+
+Use a lookup table keyed by character. Every value is an array of five strings, each three characters wide. Here is the alphabet that runs in the site's footer strip:
+
+```ts
+const LETTERS: Record<string, string[]> = {
+  " ": ["000", "000", "000", "000", "000"],
+  A: ["010", "101", "111", "101", "101"],
+  B: ["110", "101", "110", "101", "110"],
+  C: ["011", "100", "100", "100", "011"],
+  D: ["110", "101", "101", "101", "110"],
+  E: ["111", "100", "110", "100", "111"],
+  F: ["111", "100", "110", "100", "100"],
+  G: ["011", "100", "101", "101", "011"],
+  H: ["101", "101", "111", "101", "101"],
+  I: ["111", "010", "010", "010", "111"],
+  J: ["001", "001", "001", "101", "010"],
+  K: ["101", "101", "110", "101", "101"],
+  L: ["100", "100", "100", "100", "111"],
+  M: ["101", "111", "101", "101", "101"],
+  N: ["110", "101", "101", "101", "101"],
+  O: ["010", "101", "101", "101", "010"],
+  P: ["111", "101", "111", "100", "100"],
+  Q: ["010", "101", "101", "010", "001"],
+  R: ["111", "101", "110", "101", "101"],
+  S: ["011", "100", "010", "001", "110"],
+  T: ["111", "010", "010", "010", "010"],
+  U: ["101", "101", "101", "101", "111"],
+  V: ["101", "101", "101", "101", "010"],
+  W: ["101", "101", "101", "111", "101"],
+  X: ["101", "101", "010", "101", "101"],
+  Y: ["101", "101", "010", "010", "010"],
+  Z: ["111", "001", "010", "100", "111"],
+};
+```
+
+Digits can use the same shape, with one row set per numeral. A single `patternFor()` function can resolve named glyphs first, then digit strings, then uppercase text. When joining letters, insert two blank columns between characters so adjacent glyphs never touch:
+
+```ts
+function textToRows(input: string): string[] {
+  const text = input.toUpperCase();
+  if (!/^[A-Z ]+$/.test(text)) return [];
+
+  const glyphs = [...text].map((character) => LETTERS[character]);
+  return Array.from({ length: 5 }, (_, row) =>
+    glyphs.map((glyph) => glyph[row]).join("00"),
+  );
+}
+```
+
+That width calculation matters. `"OLUWAFERANMI ADENIJI"` is 20 characters, so it produces `20 × 3 + 19 × 2 = 98` columns and `98 × 5 = 490` dot cells. The component exposes the column count as `--glyph-cols` so CSS can size the strip from the same number.
+
+## How do you render the matrix with CSS grid?
+
+Flatten the rows into booleans in reading order, then let CSS grid place one element per cell. Each dot carries a `--d` index for the reveal animation:
+
+```ts
+const rows = textToRows("OLUWAFERANMI ADENIJI");
+const columns = Math.max(...rows.map((row) => row.length), 0);
+const cells = rows.flatMap((row) =>
+  Array.from({ length: columns }, (_, column) => row[column] === "1"),
+);
+```
+
+Render the grid with the column count in a custom property:
+
+```css
+.glyph-matrix {
+  --glyph-dot: 0.5rem;
+  --glyph-gap: 0.3rem;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--glyph-cols, 1), auto);
+  gap: var(--glyph-gap);
+  vertical-align: middle;
+}
+
+.glyph-dot {
+  width: var(--glyph-dot);
+  height: var(--glyph-dot);
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.glyph-dot.on {
+  background: var(--color-accent);
+}
+```
+
+The unlit dots stay faintly visible rather than transparent. That keeps the grid legible as a grid and gives the lit dots a consistent frame at small sizes. For icons inside a filled pill, flip the unlit dots to transparent and the lit dots to the canvas colour so the glyph sits on the control's ink.
+
+## How do you scale a matrix to full width?
+
+Give the containing band `container-type: inline-size`, then derive the dot size and gap from the container width divided by `--glyph-cols`. The markup supplies the exact column count, so the word spans the band edge to edge at every viewport:
+
+```css
+.footer-glyph-band {
+  container-type: inline-size;
+}
+
+.glyph-matrix.glyph-full {
+  --glyph-dot: 0.55rem;
+  --glyph-gap: 0.32rem;
+  --glyph-dot: calc((100cqw / var(--glyph-cols, 98)) * 0.62);
+  --glyph-gap: calc((100cqw / var(--glyph-cols, 98)) * 0.38);
+  width: 100%;
+}
+```
+
+The rem declarations above the `calc()` lines are fallbacks for engines without container query units. The split of `0.62` and `0.38` sums to the full pitch, leaving a small breathing gap between dots. At a narrower viewport the whole word scales down together instead of wrapping or leaving a ragged right edge.
+
+## How do you fix letters that collide at small sizes?
+
+Look at a rendered strip before trusting the bit patterns. In the 3×5 set, an uppercase `M` is `101 / 111 / 101 / 101 / 101` and an uppercase `N` is `101 / 111 / 111 / 101 / 101`. They differ by one centre dot. At footer size with 490 cells on screen, that dot disappears into the surrounding grid and the two letters collapse into each other.
+
+The first fix replaced `N` with a lowercase arch drawn in the top three rows. It was distinct but sat at x-height, so it looked undersized beside its capital neighbours. The shipped fix stretches the arch across all five rows, with the shoulder in the top row:
+
+```ts
+N: ["110", "101", "101", "101", "101"],
+```
+
+Both attempts were judged from renders, not from the strings. A glyph table has no opinion about legibility; only the displayed size does. The final strip is shown here at full width:
+
+![The footer strip after the n fix: the arch at full cap height](/images/blog/the-swiss-rebuild-glyph/glyph-n-final.jpg)
+
+*The n carries its shoulder in the top row and matches the cap height of its neighbours.*
+
+## How do you animate the dots without hiding content?
+
+Use a per-dot delay driven by the flat cell index, and keep a lit resting state. The site's reveal starts lit dots at a dim tint of the accent, then transitions to full ink when the matrix enters the viewport. If the observer script never runs, the glyph is still readable instead of invisible. Visitors who request reduced motion and visitors without JavaScript get the fully lit static matrix.
+
+Delay scales with cell count. At 22ms per cell, 490 cells would take about 10.8 seconds, which is a loading state rather than an animation. The footer's full-width strip scales the reveal to 2ms per cell and the interactive ripple to 1.5ms, bringing each sweep near a second while preserving the reading-order movement.
+
+Mark decorative matrices `aria-hidden="true"`. Where a glyph carries information that is not repeated nearby, give the container an `aria-label` and `role="img"` so assistive technology receives the same meaning as the lit dots.
+
+## What are the limits of a capitals-only alphabet?
+
+The text path in the site's component is guarded by `/^[A-Z ]+$/`. Lowercase letters, punctuation, and accented characters are outside the set. A name with a hyphen, apostrophe, or accent fails the guard silently: the pattern returns empty, `--glyph-cols` resolves to zero, and the matrix renders no dots at all.
+
+Adding punctuation means defining new glyphs and checking each one at 16px, just like every other mark in the matrix. Leaving it as a capitals-only set means the signature strip works for one exact string and may vanish for the next. If you extend the table, test the characters your real content uses before shipping it.
+
+The design rule that governs the whole system, that a glyph is a status display rather than decoration, is documented in [part 4](/blog/the-swiss-rebuild-4-the-glyph-layer). The refusal that proved the rule is in [part 5](/blog/the-swiss-rebuild-5-what-the-system-forgot). Both sit on [the series hub](/blog/series/the-swiss-rebuild).

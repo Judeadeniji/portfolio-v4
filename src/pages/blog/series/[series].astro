@@ -4,7 +4,10 @@ import Footer from "../../../components/Footer.astro";
 import PageMasthead from "../../../components/PageMasthead.astro";
 import PostRow from "../../../components/PostRow.astro";
 import SwissFigure from "../../../components/SwissFigure.astro";
-import { getSeries } from "../../../lib/series";
+import GlyphMatrix from "../../../components/GlyphMatrix.astro";
+import { getCollection } from "astro:content";
+import { getSeries, type Series } from "../../../lib/series";
+import { personSchema, personId } from "../../../lib/schema";
 
 export async function getStaticPaths() {
   const series = await getSeries();
@@ -14,14 +17,71 @@ export async function getStaticPaths() {
   }));
 }
 
+interface Props {
+  series: Series;
+}
+
 const { series } = Astro.props;
+
+const profileCollection = await getCollection("profile");
+const author = profileCollection[0].data;
 
 const intro = series.intro ?? series.parts[0]?.data.description ?? "";
 const words = series.parts.reduce((sum, p) => sum + (p.body ? p.body.trim().split(/\s+/).length : 0), 0);
 const minutes = Math.max(1, Math.ceil(words / 200));
+
+const siteOrigin = Astro.site ? new URL(Astro.site).href : Astro.url.origin;
+const canonicalURL = new URL(`/blog/series/${series.slug}/`, siteOrigin);
+
+const seriesSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    personSchema(siteOrigin, author),
+    {
+      "@type": "CollectionPage",
+      "@id": canonicalURL.href,
+      "url": canonicalURL.href,
+      "name": `${series.name} | Series`,
+      "description": intro,
+      "inLanguage": "en-NG",
+      "author": { "@id": personId(siteOrigin) },
+      "isPartOf": {
+        "@type": "Blog",
+        "name": "Writing",
+        "url": new URL("/blog/", siteOrigin).href,
+      },
+      "mainEntity": {
+        "@type": "CreativeWorkSeries",
+        "name": series.name,
+        "description": intro,
+        "url": canonicalURL.href,
+        "creator": { "@id": personId(siteOrigin) },
+        "hasPart": series.parts.map((part, i) => ({
+          "@type": "TechArticle",
+          "position": i + 1,
+          "name": part.data.title,
+          "url": new URL(`/blog/${part.id}/`, siteOrigin).href,
+        })),
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": new URL("/", siteOrigin).href },
+        { "@type": "ListItem", "position": 2, "name": "Writing", "item": new URL("/blog/", siteOrigin).href },
+        { "@type": "ListItem", "position": 3, "name": series.name, "item": canonicalURL.href },
+      ],
+    },
+  ],
+};
 ---
 
-<Layout title={`${series.name} | Series | Blog`} description={intro} image={series.image?.src}>
+<Layout
+  title={`${series.name} | Series | Blog`}
+  description={intro}
+  image={series.image?.src}
+  schema={seriesSchema}
+>
   <PageMasthead
     title={series.name}
     meta={[`${String(series.parts.length).padStart(2, "0")} parts`, `${minutes} min read`, "read in order"]}
@@ -30,14 +90,62 @@ const minutes = Math.max(1, Math.ceil(words / 200));
   />
 
   {series.image && (
-    <div class="grid grid-swiss">
+    <div class="grid grid-swiss gap-y-4">
       <SwissFigure {...series.image} width={630} height={630} reveal class="col-span-12 sm:col-span-6" />
+      {series.imageNote && (
+        <p class="col-span-12 self-end font-mono text-caption leading-relaxed text-tertiary sm:col-span-5 sm:col-start-8">
+          {series.imageNote}
+        </p>
+      )}
     </div>
   )}
 
-  <div class="space-y-[var(--space-2xl)]">
-    {series.parts.map((part, i) => <PostRow post={part} index={i} />)}
-  </div>
+  {series.points.length > 0 && (
+    <section aria-label="What the series answers" data-reveal>
+      <p class="eyebrow mb-[var(--space-md)]"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />what the series answers</p>
+      <ol class="grid grid-swiss gap-y-4">
+        {series.points.map((point, i) => (
+          <li class="col-span-12 grid grid-cols-[auto_1fr] gap-x-4 sm:col-span-9">
+            <span class="pt-1 font-mono text-caption tabular-nums text-tertiary">{String(i + 1).padStart(2, "0")}</span>
+            <span class="text-body leading-relaxed text-foreground">{point}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {series.facts.length > 0 && (
+    <section aria-label="Measured in the rebuild" data-reveal>
+      <p class="eyebrow mb-[var(--space-md)]"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />measured in the rebuild</p>
+      <dl class="grid grid-swiss gap-x-6 gap-y-[var(--space-md)]">
+        {series.facts.map((fact) => (
+          <div class="col-span-6 sm:col-span-4">
+            <dt class="font-mono text-caption uppercase leading-relaxed tracking-wider text-tertiary">{fact.label}</dt>
+            <dd class="mt-1 text-heading font-light leading-none text-foreground tabular-nums">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+
+  <section aria-label="Parts">
+    <p class="eyebrow mb-[var(--space-md)]"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />the parts</p>
+    <div class="space-y-[var(--space-2xl)]">
+      {series.parts.map((part, i) => <PostRow post={part} index={i} />)}
+    </div>
+  </section>
+
+  {series.guides.length > 0 && (
+    <section aria-label="Companion guides">
+      <p class="eyebrow mb-[var(--space-md)]"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />companion guides</p>
+      <p class="mb-[var(--space-lg)] max-w-[60ch] text-body leading-relaxed text-muted-foreground">
+        Standalone, searchable walkthroughs for the techniques inside the series. Each one uses the rebuild as its worked example and links back to the part it came from.
+      </p>
+      <div class="space-y-[var(--space-2xl)]">
+        {series.guides.map((guide, i) => <PostRow post={guide} index={i} />)}
+      </div>
+    </section>
+  )}
 
   <Footer />
 </Layout>

@@ -1,0 +1,21 @@
+---
+/**
+ * Lightweight follow band: an RSS feed for readers who use one, and an
+ * email path that works without a newsletter vendor or a backend. The
+ * mailto subject is pre-filled so replies can be filtered by hand.
+ */
+import { getEntry } from "astro:content";
+import GlyphMatrix from "./GlyphMatrix.astro";
+
+const profile = (await getEntry("profile", "main"))!.data;
+const email = profile.contact.email;
+const subject = encodeURIComponent("Subscribe to new posts");
+---
+
+<section id="follow" aria-label="Follow new posts" class="grid grid-swiss gap-y-2" data-reveal>
+  <p class="eyebrow col-span-12 mb-[var(--space-xs)]"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />follow</p>
+  <p class="col-span-12 max-w-[60ch] text-body leading-relaxed text-muted-foreground sm:col-span-8">
+    New essays arrive in the <a href="/rss.xml" class="link-grow inline-flex min-h-6 items-center text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-accent">RSS feed</a>.
+    If you would rather get them by email, <a href={`mailto:${email}?subject=${subject}`} class="link-grow inline-flex min-h-6 items-center text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-accent">send a note</a> with the subject "Subscribe" and I will write when something new is published.
+  </p>
+</section>

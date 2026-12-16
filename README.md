@@ -1,7 +1,8 @@
 # Oluwaferanmi Adeniji — Portfolio
 
 Personal site of Oluwaferanmi Adeniji, product engineer (Lagos, remote):
-case studies, writing on web architecture/infrastructure, and resume.
+case studies, writing on design systems/interface decisions and web
+architecture/infrastructure, and resume. Writing feed at `/rss.xml`.
 Built with Astro + Tailwind + React islands.
 
 ## Hosting & canonical domain

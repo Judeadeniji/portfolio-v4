@@ -1,0 +1,141 @@
+---
+title: "How to make a favicon that survives 16px"
+description: "A repeatable favicon pipeline: judge candidates at true 16px, draw a vector mark, package a multi-size .ico, and verify what browsers receive."
+date: 2026-12-16
+category: "Design"
+author: Oluwaferanmi Adeniji
+featured: false
+---
+
+## Why judge a favicon at 16px first?
+
+A favicon is not a small logo. It is a 16×16 signal in a browser tab, often sitting beside a dozen other tabs, and most marks that look good at 128px lose their shape at that size. The site's old icon made every mistake at once: a green `#22c55e` terminal prompt on a rounded dark tile with `rx="28"`, borrowed from developer-tool branding rather than from the site.
+
+The rebuild replaced it with an F and a square period: the initial built from square-cut bars, and the full stop borrowed from the homepage headline's punctuation. It survives 16px because the field is a full-bleed square, the glyph is one thick shape, and the period is a separate solid block. This guide is the pipeline that produced it, from candidate grid to verified `.ico`.
+
+The narrative version, including the cover that failed its own brief, is in [part 3 of The Swiss rebuild](/blog/the-swiss-rebuild-3-the-honest-image).
+
+![Six favicon candidates at 128px over their true 16px renders: square-cut prompt, A, period squares, F with period, plain F, A with period](/images/blog/the-swiss-rebuild/favicon-candidates.png)
+
+*Six candidates shown at 128px and at true 16px. The F with period won because the shape stays readable in a tab.*
+
+## How do you test candidates at true 16px?
+
+Render every candidate at 128px and again at exactly 16×16. Then enlarge the 16px render with nearest-neighbor scaling and put both rows on one sheet. That last step is the useful one: it lets you inspect the pixels a browser will actually display instead of guessing from a smoothed vector preview.
+
+In the rebuild, six candidates were drawn this way:
+
+- A square-cut version of the old prompt stayed legible but kept the borrowed developer motif.
+- A plain `A` read well at 128px and nearly filled its counter at 16px.
+- Three period squares were minimal and anonymous.
+- `F` plus a period won. The initial and the site's punctuation system were one mark.
+- `F` alone was cleanest and lost to the headline's full stop.
+- `A` plus a period smudged at 16px because the period collapsed into the A's foot.
+
+The lesson is to judge the small size first. A mark that is only tested at 128px has not been tested at all.
+
+## How do you draw the mark as a vector?
+
+Use one square field and one colour pair, then let the mark invert with the page. The site's SVG icon is built from five rectangles (the field and four solid bars) on a 128×128 viewBox:
+
+```html
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <style>
+    .field { fill: #1c1917; }
+    .glyph { fill: #fafaf9; }
+    @media (prefers-color-scheme: dark) {
+      .field { fill: #fafaf9; }
+      .glyph { fill: #1c1917; }
+    }
+  </style>
+  <rect class="field" width="128" height="128"/>
+  <rect class="glyph" x="26" y="26" width="20" height="76"/>
+  <rect class="glyph" x="26" y="26" width="66" height="20"/>
+  <rect class="glyph" x="26" y="54" width="44" height="18"/>
+  <rect class="glyph" x="72" y="82" width="20" height="20"/>
+</svg>
+```
+
+Keep the corners square and the field full bleed. The inline `LogoMark.astro` component uses the same geometry, but its fills take the site's theme tokens instead of the OS colour scheme, so the mark follows the site's own light and dark toggle.
+
+## How do you package favicon.ico from one master?
+
+Export a 1024×1024 PNG master, then downscale it with Lanczos into six sizes: 16, 32, 48, 64, 128, and 256. Browsers no longer need a legacy `.ico` for the address bar, but the file is still requested by default, by bookmark tools, and by older contexts. An icon pipeline that ships only an SVG leaves that request to a 404 or a forgotten placeholder.
+
+The rebuild's old `favicon.ico` was a 946-byte file with three entries at 16, 32, and 48px. The replacement had six PNG-compressed entries and weighed 5,145 bytes. This script builds the container without extra icon tooling:
+
+```python
+import io
+import struct
+from PIL import Image
+
+sizes = [16, 32, 48, 64, 128, 256]
+master = Image.open("favicon-1024.png").convert("RGBA")
+
+pngs = []
+for size in sizes:
+    frame = master.resize((size, size), Image.Resampling.LANCZOS)
+    buffer = io.BytesIO()
+    frame.save(buffer, format="PNG", optimize=True)
+    pngs.append(buffer.getvalue())
+
+header = struct.pack("<HHH", 0, 1, len(sizes))
+offset = 6 + 16 * len(sizes)
+entries = b""
+payload = b""
+
+for size, data in zip(sizes, pngs):
+    dimension = 0 if size == 256 else size
+    entries += struct.pack(
+        "<BBBBHHII",
+        dimension,
+        dimension,
+        0,
+        0,
+        1,
+        32,
+        len(data),
+        offset,
+    )
+    payload += data
+    offset += len(data)
+
+with open("favicon.ico", "wb") as output:
+    output.write(header + entries + payload)
+```
+
+The `0` width and height bytes are the ICO convention for 256px. Each entry stores its PNG payload, an offset, and a 32-bit depth; the directory header says there are six images.
+
+## How do you link and verify the files?
+
+Declare the vector icon first and the ICO second in the document head:
+
+```html
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+```
+
+Modern browsers take the SVG; contexts that ask for `/favicon.ico` still get a complete multi-size file. Then verify the icon the way it will be consumed: parse the container, look at the sizes, and request the URLs from the server.
+
+```python
+import struct
+
+data = open("favicon.ico", "rb").read()
+reserved, kind, count = struct.unpack_from("<HHH", data, 0)
+print(count, "entries")
+
+for i in range(count):
+    width, height, colors, reserved, planes, bits, size, offset = struct.unpack_from(
+        "<BBBBHHII", data, 6 + 16 * i
+    )
+    signature = data[offset : offset + 8] == b"\x89PNG\r\n\x1a\n"
+    print(width or 256, height or 256, size, signature)
+```
+
+Check three things: the directory parses and every payload starts with the PNG signature, a rendered sheet of the exported files stays legible at 16px, and the server returns `200` with the right content type for both `/favicon.svg` and `/favicon.ico`.
+
+![The generated ICO at 256px beside the logo at 48 and 16](/images/blog/the-swiss-rebuild-glyph/favicon-check.png)
+
+*The generated ICO at 256px beside the mark at 48px and 16px. The export is only done when the small one still reads.*
+
+The design decisions behind the mark are in [part 3](/blog/the-swiss-rebuild-3-the-honest-image), and the packaging round, including the bugs it caught, is in [part 5](/blog/the-swiss-rebuild-5-what-the-system-forgot). The whole story sits on [the series hub](/blog/series/the-swiss-rebuild).

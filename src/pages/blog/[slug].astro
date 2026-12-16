@@ -9,6 +9,7 @@ import PostRow from "../../components/PostRow.astro";
 import SeriesNav from "../../components/SeriesNav.astro";
 import { categoryHref } from "../../lib/categories";
 import { postPlate } from "../../lib/images";
+import { getSeriesForPost } from "../../lib/series";
 import { personSchema, personId } from "../../lib/schema";
 
 export async function getStaticPaths() {
@@ -32,6 +33,7 @@ export async function getStaticPaths() {
 const { post, nextPost, relatedPosts } = Astro.props;
 const plate = postPlate(post.id);
 const { Content, headings } = await render(post);
+const series = await getSeriesForPost(post);
 
 const words = post.body ? post.body.trim().split(/\s+/).length : 0;
 const readingTime = Math.max(1, Math.ceil(words / 200));
@@ -72,6 +74,13 @@ const articleSchema = {
       "inLanguage": "en-NG",
       "url": canonicalURL.href,
       "image": new URL(`/blog/${post.id}/og.png`, canonicalURL).href,
+      ...(series ? {
+        "isPartOf": {
+          "@type": "CreativeWorkSeries",
+          "name": series.name,
+          "url": new URL(`/blog/series/${series.slug}/`, siteOrigin).href,
+        },
+      } : {}),
     },
     {
       "@type": "BreadcrumbList",

@@ -1,6 +1,6 @@
 ---
 title: "What does the system forget?"
-description: "The redesign's last failures were not doctrine violations. A footer that stacked on mobile, a menu that stayed open, one letter that read as another, and a heading tag nobody had styled — each one at a joint between rules."
+description: "The redesign's last failures sat at the joints: a footer that stacked on mobile, a menu that stayed open, an M that read as N, and an unstyled H1 in posts."
 date: 2026-12-16
 category: "Design"
 author: Oluwaferanmi Adeniji
@@ -94,13 +94,13 @@ The deletion is the design decision. A glyph layer that only ever grows is a dec
 
 ![The rejected menu numerals at their largest: dot-matrix digits beside each label](/images/blog/the-swiss-rebuild-glyph/menu-glyphs-rejected.png)
 
-*The experiment at its best. Removed anyway — taste is design input, not an obstacle.*
+*The experiment at its best. Removed anyway: taste is design input, not an obstacle.*
 
-## Why package an icon twice?
+## How do you package a favicon.ico from one master?
 
 Because designing a mark and shipping a mark are different jobs, and this site had only done the first.
 
-The mark was settled in part three. What remained was the file: `favicon.ico` had been a placeholder for the life of the site, a single-purpose payload pretending to be a multi-resolution icon. The inspection found three entries at 16, 32, and 48px, 946 bytes — technically valid, and not the mark.
+The mark was settled in [part three](/blog/the-swiss-rebuild-3-the-honest-image). What remained was the file: `favicon.ico` had been a placeholder for the life of the site, a single-purpose payload pretending to be a multi-resolution icon. The inspection found three entries at 16, 32, and 48px, 946 bytes — technically valid, and not the mark.
 
 The rebuild downscaled the 1024px master with Lanczos to 16, 32, 48, 64, 128, and 256, then assembled the ICO with a short Python `struct` writer: six entries, 32-bit, 5,145 bytes. It was verified three ways, because an icon has three audiences: parsed (six entries, every payload carrying a PNG signature), rendered (256px beside the logo at 48 and 16, legible at every size), and served (`<link rel="icon" type="image/x-icon">` after the SVG icon, so modern browsers keep the vector, with the server returning `200 image/x-icon`).
 
@@ -110,7 +110,7 @@ Two icon tags is not redundancy; it is a priority order.
 
 *The ICO at three sizes: the mark survives down to tab size.*
 
-## Why did the first heading look small?
+## Why did the first heading in posts look smaller than H2?
 
 Because there was no rule for it, and nobody had looked above the fold of an article body.
 
@@ -120,7 +120,7 @@ The fix is one rule placed directly above the H2 rule it has to outrank: 2rem, w
 
 ![The article start after the fix: the in-body H1 above the H2](/images/blog/the-swiss-rebuild-glyph/article-h1.jpg)
 
-*The H1 now outranks its H2. The crop that proved it took four attempts — screenshot-hunting is also work.*
+*The H1 now outranks its H2. The crop that proved it took four attempts. Screenshot-hunting is also work.*
 
 ## What did the system forget?
 

@@ -3,13 +3,25 @@ import type { SwissImage } from "./images";
 
 export type BlogPost = CollectionEntry<"blog">;
 
+export interface SeriesFact {
+  value: string;
+  label: string;
+}
+
 export interface Series {
   name: string;
   slug: string;
   intro?: string;
   /** Cover plate, declared on any part (convention: part 1, like intro). */
   image?: SwissImage;
+  /** Note printed under the cover on the hub (e.g. the cover's own story). */
+  imageNote?: string;
+  /** What the series answers, declared on any part (convention: part 1). */
+  points: string[];
+  facts: SeriesFact[];
   parts: BlogPost[];
+  /** Standalone guides that extend the series, in declared order. */
+  guides: BlogPost[];
 }
 
 /** URL-safe slug for a series name. */
@@ -47,7 +59,14 @@ export async function getSeries(): Promise<Series[]> {
           ratio: "natural",
         }
       : undefined;
-    return { name, slug: seriesSlug(name), intro, image, parts: ordered };
+    const imageNote = ordered.find((p) => p.data.seriesImageNote)?.data.seriesImageNote;
+    const points = ordered.flatMap((p) => p.data.seriesPoints ?? []);
+    const facts = ordered.flatMap((p) => p.data.seriesFacts ?? []);
+    const guideIds = ordered.flatMap((p) => p.data.seriesGuides ?? []);
+    const guides = guideIds
+      .map((id) => posts.find((p) => p.id === id))
+      .filter((p): p is BlogPost => Boolean(p));
+    return { name, slug: seriesSlug(name), intro, image, imageNote, points, facts, parts: ordered, guides };
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 

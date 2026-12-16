@@ -1,6 +1,6 @@
 ---
 title: "When the doctrine arrives, what survives the first pass?"
-description: "At 12:26 the Swiss system loaded and the site was rebuilt in one commit. By evening, five things about that pass were wrong. Which corrections came from the doctrine, and which came from review?"
+description: "The Swiss system loaded at 12:26 and rebuilt the site in one commit. By evening, five things were wrong; only one correction came from the doctrine."
 date: 2026-12-16
 category: "Design"
 author: Oluwaferanmi Adeniji
@@ -25,7 +25,7 @@ The doctrine, as written down, was eight lines. As it behaved, it was three: one
 
 Most of the pass was mechanical, and it is worth separating that from the parts that were contested. The homepage components were rebuilt on the system, the old `animate-enter` classes were removed so there would be one reveal system instead of two competing ones, and a shared eyebrow class replaced hand-rolled square-label markup everywhere. Reveals were applied to mastheads, rows, and article furniture, but never to the long article body, which could strand content below the observer's threshold on a long post.
 
-Every other route moved onto the wide container and the spacing scale: about, blog index, category pages, articles, and case studies. The 404 and 500 pages became posters — eyebrow, two-line display headline with line masks, one arrow-in-circle action. The resume was rewritten standalone onto the project tokens: Plex, flush left, eyebrow section heads, no `border-bottom` rules, and print forcing the light palette.
+Every other route moved onto the wide container and the spacing scale: about, blog index, category pages, articles, and case studies. The 404 and 500 pages became posters: eyebrow, two-line display headline with line masks, one arrow-in-circle action. The resume was rewritten standalone onto the project tokens: Plex, flush left, eyebrow section heads, no `border-bottom` rules, and print forcing the light palette.
 
 ![The rebuilt resume: flush left, eyebrow section heads, competencies as two-column rows](/images/blog/the-swiss-rebuild-glyph/resume.jpg)
 
@@ -33,11 +33,11 @@ Every other route moved onto the wide container and the spacing scale: about, bl
 
 ![The header after the Swiss pass: the F. mark at 32px beside the name, flush on the left axis with the nav at right](/images/blog/the-swiss-rebuild/header-logo-desktop.png)
 
-*The header lockup: mark and name on the left axis, navigation at the right. The F. is the same geometry as the favicon that arrives in part three.*
+*The header lockup: mark and name on the left axis, navigation at the right. The F. is the same geometry as the favicon that arrives in [part three](/blog/the-swiss-rebuild-3-the-honest-image).*
 
 That work is not a decision, which is exactly why it is easy to get wrong. A doctrine tells you what a page should look like; carrying it to every other route is repetition with a checklist, and every skipped element is a page that quietly still belongs to the old site. The interesting corrections all came after this half was done.
 
-## Was red the obvious accent?
+## Why did the one-hue opacity palette beat Swiss Red?
 
 The first pass used Swiss Red as the accent, and there is a good case for it. Red is the canonical Swiss accent. Müller-Brockmann used it. It is historically grounded, high contrast, and unambiguous against stone. If you are rebuilding in the International Typographic Style and you want one accent, red is the choice a designer would defend in a review.
 
@@ -91,12 +91,12 @@ The steelman for the helper is obvious: duplication is a maintenance cost, and a
 
 Of the five corrections, only the accent was a consequence of the doctrine. One was a contrast measurement. Three came from looking at the result and finding it wrong. The doctrine supplied the vocabulary for the corrections; the evidence supplied the decisions.
 
-That is what the title question actually resolves to. What survives a first pass is not the doctrine — it is whatever the doctrine made checkable. "One hue" is checkable, because you can count hues. "No borders" is checkable. "Monochrome imagery" is not, because it never says whether code counts as an image. The rules that failed were the ones that had to be interpreted at the point of use.
+That is what the title question actually resolves to. What survives a first pass is not the doctrine. It is whatever the doctrine made checkable. "One hue" is checkable, because you can count hues. "No borders" is checkable. "Monochrome imagery" is not, because it never says whether code counts as an image. The rules that failed were the ones that had to be interpreted at the point of use.
 
 n.b. It is still not clear to me whether "no red" is right in general or right for this site. The argument from one hue is strong here because the site already had an opacity hierarchy. A site without one might reasonably keep red. I would want to see it tried before claiming the rule travels.
 
-Next: [part 3 — what image does each thing deserve?](/blog/the-swiss-rebuild-3-the-honest-image)
+Next: [part 3 — what image does each thing deserve?](/blog/the-swiss-rebuild-3-the-honest-image). All parts: [The Swiss rebuild series](/blog/series/the-swiss-rebuild).
 
-[^1]: `7f34fbf` — *feat(design): rebuild on the Swiss design skill system* — 29 files. The correction round followed as `3236992`, 10 files, including the generated goroutine plate.
+[^1]: `7f34fbf` (*feat(design): rebuild on the Swiss design skill system*), 29 files. The correction round followed as `3236992`, 10 files, including the generated goroutine plate.
 [^2]: The served HTML confirmed coloured token spans (`#D73A49`, `#6F42C1`, `#24292E`), which is a better proof than trusting the theme config: the question is what the browser got, not what the config intended.
 [^3]: At the time of the correction there were five posts. One got a generated code plate, one got servers, two kept photographs that matched their subject, and one got nothing. That distribution is the rule.

@@ -21,8 +21,8 @@ const toc = headings.filter((h) => h.depth <= 2);
 
 {toc.length > 0 && (
   <>
-    <details class="col-span-12 min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:hidden">
-      <summary class="flex min-h-11 cursor-pointer items-center uppercase">contents</summary>
+    <details class="col-span-12 min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:hidden" open>
+      <summary class="flex min-h-11 cursor-pointer items-center gap-x-2 uppercase">contents<span class="toggle-triangle" aria-hidden="true"></span></summary>
       <ol class="mt-2 space-y-1">
         {toc.map((heading, i) => (
           <li class="grid grid-cols-[1.75rem_1fr] gap-x-1">
@@ -32,8 +32,8 @@ const toc = headings.filter((h) => h.depth <= 2);
         ))}
       </ol>
     </details>
-    <nav class="col-span-12 hidden min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:block" aria-label="Contents">
-      <p>contents</p>
+    <details class="col-span-12 hidden min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:block" aria-label="Contents">
+      <summary class="flex min-h-11 cursor-pointer items-center gap-x-2 uppercase">contents<span class="toggle-triangle" aria-hidden="true"></span></summary>
       <ol class="mt-2 space-y-1">
         {toc.map((heading, i) => (
           <li class="grid grid-cols-[1.75rem_1fr] gap-x-1">
@@ -42,6 +42,6 @@ const toc = headings.filter((h) => h.depth <= 2);
           </li>
         ))}
       </ol>
-    </nav>
+    </details>
   </>
 )}

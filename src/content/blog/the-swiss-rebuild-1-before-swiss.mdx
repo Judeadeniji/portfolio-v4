@@ -1,6 +1,6 @@
 ---
 title: "What did this site believe before it was Swiss?"
-description: "Minimal styling is not minimal composition. The homepage used almost no colour and no photography, and still felt cluttered; the rebuild started from that question."
+description: "Minimal styling is not minimal composition: a quiet homepage with seven stacked sections still felt cluttered, and the rebuild began there."
 date: 2026-12-16
 category: "Design"
 author: Oluwaferanmi Adeniji
@@ -11,15 +11,59 @@ seriesIntro: "Five parts on the December 2026 rebuild of this portfolio. The sit
 seriesImage: "/images/series/the-swiss-rebuild.jpg"
 seriesImageAlt: "Halftone engraving of a scholar in classical dress resting his chin on his hand beside an armillary sphere, stacked books, a skull and a scroll, a domed skyline behind him"
 seriesImageCaption: "the contemplative scholar — five parts on looking carefully"
+seriesImageNote: "The cover above is the scholar engraving that part 3 argues passed its brief and still failed the series."
+seriesPoints:
+  - "Why a page can be minimal in styling and still cluttered in composition."
+  - "The five corrections a first Swiss pass needed by evening, and the one that came from the doctrine."
+  - "How an image earns its place: a grid-drawing hero, a true-16px favicon, and the cover that failed the series."
+  - "Why a dot-matrix glyph layer was allowed in on one rule: a glyph is a status display, not decoration."
+  - "The failures at the joints: a stacked footer, a menu that stayed open, an M that read as N, and an unstyled heading."
+seriesFacts:
+  - value: "29"
+    label: "files in the first Swiss commit"
+  - value: "5"
+    label: "corrections after the first pass"
+  - value: "13"
+    label: "eyebrow markers moved to glyphs"
+  - value: "490"
+    label: "dot cells in the footer signature"
+  - value: "5,145 B"
+    label: "packaged favicon.ico in six sizes, from a 946 B placeholder"
+seriesGuides:
+  - "favicon-that-survives-16px"
+  - "one-hue-opacity-palette"
+  - "3x5-dot-matrix-font"
 ---
 
 ## Why did my homepage feel cluttered even though the design was minimal?
 
-The site was a personal portfolio: a homepage, a writing index, project pages, and an about page. The homepage had seven stacked sections — hero, selected work, writing, about, capabilities, open source, contact — with content in columns 1–8 and metadata in 9–12. The palette was stone, the type was one family, the labels were mono, and there was no photography. By the usual measures, it was a minimal design.
+The redesign did not begin with a doctrine. It began with a question I put to an assistant about my own site: *why does my homepage feel cluttered when the design is minimalistic?*
 
-It did not feel minimal. The header nav was flush right, the dates were flush right, the section links sat on the container edge, and type sizes had been chosen component by component: `text-2xl` here, `text-6xl` there. Each section was internally tidy. Across the page, nothing agreed on an axis.
+The answer was a diagnosis, and it rejected the premise that minimal styling and minimal composition are the same thing: *"You minimized decoration, not content or decisions."* The styling was genuinely minimal — one canvas colour, one foreground, no shadows, no cards, Inter for body text and JetBrains Mono for labels. The architecture was not. `src/pages/index.astro` stacked seven sections plus header and footer on a single page:
 
-Minimal styling is not minimal composition. The site had the first and needed the second. The rebuild that afternoon would give it a written doctrine for the first time: a design skill — a set of rules an agent loads and follows — built on Swiss International Style, with flush-left grids, one grotesque, hierarchy by scale, and no decoration that was not doing a job. But the first move that morning was smaller than a doctrine. It was a question about the homepage's job.
+```
+ProfileHeader → About → Capabilities → SelectedWork
+→ BlogHighlight → OpenSource → Contact → Footer
+```
+
+![The homepage before the redesign started: name and avatar above the headline, seven stacked sections from about and capabilities through selected work, dates flush right](/images/blog/the-swiss-rebuild/before-redesign-desktop.jpg)
+
+*The site as it stood before the redesign began — seven stacked sections, Inter body and JetBrains Mono labels, metadata flush right, no photography. Captured from the last commit before the rebuild (`13ec8ba`, 17 September 2026) by serving that revision separately. Every argument in this part is visible here in its starting position.*
+
+The diagnosis named six causes, each one specific enough to go and check:
+
+1. **Everything had the same visual weight.** Every section used the identical recipe — a `text-xs font-mono uppercase tracking-wider text-tertiary` label, then `text-sm text-muted-foreground` body, then `text-xs font-mono text-tertiary` links — so About, Work, Blog, Open Source, and Contact all looked equally important. The only large text on the page was the hero headline at `text-xl sm:text-3xl`; below it, a wall of 14px text with nowhere for the eye to land.
+2. **One continuous list, no chapters.** `Layout.astro` put `gap-12` (48px) between every section, uniformly. Uniform spacing reads as a metronome, not a rhythm, so the sections blurred into one long document instead of distinct moments.
+3. **Too many equal items, all expanded by default.** Roughly twenty content blocks and more than thirty links above the contact CTA — `Read case study →`, `Visit live site ↗`, `GitHub ↗`, `Read article →`, `View all →`, dates, read-times, categories — every one styled as the same tiny mono link. When every action whispers at the same volume, the brain treats all of them as urgent.
+4. **The same story told three times.** The hero claimed the outcome; About immediately repeated it nearly verbatim; Capabilities restated the services *before* Selected Work offered any proof of them. Saskatoon Roofing appeared twice — in Selected Work and in Open Source — with identical descriptions, which makes a reader pause and re-read.
+5. **Text-only minimal is document clutter.** Selected Work rendered no images at all, even though project screenshots sat unused in `src/assets/`. The minimalism had removed the anchors that chunk content, leaving paragraph after paragraph of the same shape.
+6. **Mono everywhere becomes speckle.** Mono was meant as an accent, but it carried every label, date, role, tech tag, link, and footer item — three or four grey fragments on each baseline. An accent used everywhere stops being an accent.
+
+The prescription came in priority order: **cut sections rather than restyle them** — hero, top three work items, contact, with the rest one click away; **one clear hierarchy** with a single oversized hero and a single filled primary CTA; **vary the rhythm** and narrow the measure to about 65 characters; **de-duplicate** so each project appears once; and **add one visual anchor per work item**, because a strong image reduces perceived clutter by replacing a paragraph the brain has to parse.
+
+That last recommendation is worth pausing on. It contradicts the instinct that a minimal page should stay text-only, and it is the sentence that eventually produced the monochrome plates in parts 3 and 4. The problem was never decoration. It was the absence of decisions, and of anything for the eye to land on. Minimal styling is not minimal composition, and the page had the first while missing the second.
+
+What the afternoon added was not more styling but a written doctrine: a design skill — a set of rules an agent loads and follows — built on Swiss International Style, with flush-left grids, one grotesque, hierarchy by scale, and no decoration that was not doing a job. The morning's moves came first, and each was smaller than a doctrine. The first was a question about what the homepage was for.
 
 ## What job was the homepage doing?
 
@@ -43,7 +87,7 @@ The steelman for the seven-section homepage is easy to write, because it is the 
 
 ![The homepage in its pre-Swiss state: two-pillar layout, mono meta in a right-hand rail, no photography](/images/blog/the-swiss-rebuild/home-hard-right-rail.jpg)
 
-*The morning homepage: Selected Work and Writing only, mono meta living in columns 9–12. The type is still Inter, and every margin is a hard container edge.*
+*The morning homepage: Selected Work and Writing only, mono meta living in columns 9–12. The type is still Inter and JetBrains Mono, and every margin is a hard container edge.*
 
 **One grid.** Twelve columns with a single `--gutter` token, applied everywhere instead of repeating `grid-cols-12 gap-x-*` in every component. Content in columns 1–8, mono metadata in 9–12. That is a 2:1 split, which is why the metadata reads as marginalia rather than a second column.
 
@@ -88,7 +132,7 @@ The interesting question is not why the edge changed. It is why the morning felt
 
 What makes that uncomfortable is that the measurement habit could not have caught it. The screenshots could tell me the edge was flush; they could not tell me it was wrong. Every check the morning ran, it ran against the morning's own intentions. The only thing that found the error was changing the doctrine and watching what broke. That is a decision, not a measurement. I still do not have a check that would have found it earlier.
 
-Next: [part 2 — when the doctrine arrives, what survives the first pass?](/blog/the-swiss-rebuild-2-the-first-wrong-pass)
+Next: [part 2 — when the doctrine arrives, what survives the first pass?](/blog/the-swiss-rebuild-2-the-first-wrong-pass). All parts: [The Swiss rebuild series](/blog/series/the-swiss-rebuild).
 
 [^1]: `fc1229e` (*feat(homepage): always highlight the latest blog post*) at 09:12 and `a8ecbfe` (*revert(homepage): restore featured highlight and feature go deep dive*) at 09:17. The investigation is 3,686 words by `wc -w`. The revert was cheaper than debugging around the signal, which is the whole argument.
 [^2]: Screenshot rounds ran at 390, 768, 900, 1024, 1280, and 1440, plus overflow probes at 360 and 390. The full file list stays in the commit history rather than the post.
