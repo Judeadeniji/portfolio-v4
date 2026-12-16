@@ -15,13 +15,11 @@ seriesImageCaption: "the contemplative scholar — five parts on looking careful
 
 ## Why did my homepage feel cluttered even though the design was minimal?
 
-**TL;DR:** Minimal styling is not minimal composition. The page was quiet in colour and busy in structure: seven sections, a right-aligned header, a metadata rail, and a type size chosen per component.
-
 The site was a personal portfolio: a homepage, a writing index, project pages, and an about page. The homepage had seven stacked sections — hero, selected work, writing, about, capabilities, open source, contact — with content in columns 1–8 and metadata in 9–12. The palette was stone, the type was one family, the labels were mono, and there was no photography. By the usual measures, it was a minimal design.
 
 It did not feel minimal. The header nav was flush right, the dates were flush right, the section links sat on the container edge, and type sizes had been chosen component by component: `text-2xl` here, `text-6xl` there. Each section was internally tidy. Across the page, nothing agreed on an axis.
 
-Minimalism can be a surface treatment or a structural one. The site had the first and needed the second. The rebuild that afternoon would give it a written doctrine for the first time: a design skill — a set of rules an agent loads and follows — built on Swiss International Style, with flush-left grids, one grotesque, hierarchy by scale, and no decoration that was not doing a job. But the first move that morning was smaller than a doctrine. It was a question about the homepage's job.
+Minimal styling is not minimal composition. The site had the first and needed the second. The rebuild that afternoon would give it a written doctrine for the first time: a design skill — a set of rules an agent loads and follows — built on Swiss International Style, with flush-left grids, one grotesque, hierarchy by scale, and no decoration that was not doing a job. But the first move that morning was smaller than a doctrine. It was a question about the homepage's job.
 
 ## What job was the homepage doing?
 
@@ -31,7 +29,7 @@ The case for "latest" is easy to make, and I made it: a portfolio is a body of w
 
 That case lost because a portfolio is not a feed. The newest thing that morning was a 3,700-word investigation into why Go feels effortless; the newest featured post was a project write-up from August. "Latest" gave them equal billing by accident of the calendar, and the homepage started to read like a changelog.
 
-The revert is the part worth keeping. It did not demote the investigation — it set `featured: true` on it in the same commit, so the highlight landed on the same post either way. The difference is that one route let the calendar decide and the other wrote the decision down as one line of frontmatter. Reverting took five minutes. Debugging around a signal that happened to be right would have taken longer.[^1]
+The revert is the part worth keeping. It did not demote the investigation: it set `featured: true` on it in the same commit, so the highlight landed on the same post either way. The difference is that one route let the calendar decide and the other wrote the decision down as one line of frontmatter. Reverting took five minutes. Debugging around a signal that happened to be right would have taken longer.[^1]
 
 First recorded mistake of the day, and a useful one: the homepage's job is not to be current. It is to make a good first impression, which is a different problem.
 
@@ -63,7 +61,7 @@ Consistency is not correctness. A right edge is a legitimate composition; it giv
 
 ![The same homepage minutes later, meta pushed to a hard right edge: right-aligned role lines, right-aligned dates, "view all" at the container edge](/images/blog/the-swiss-rebuild/home-hard-right-edge.jpg)
 
-*The hard-right-edge iteration. This was a deliberate morning decision, later reversed wholesale — "flush left, nothing right-aligned" was a correction, not a starting axiom.*
+*The hard-right-edge iteration. This was a deliberate morning decision, later reversed wholesale: "flush left, nothing right-aligned" was a correction, not a starting axiom.*
 
 n.b. The morning was not wasted. The pillars, the grid, the type ladder, and the measurement habit all survived; only the edge was reversed. The pre-Swiss design was not a false start. It was the first draft of the argument.
 
@@ -82,13 +80,13 @@ The infrastructure work earlier that morning belongs to the same habit. The site
 
 ## What survived, and what didn't?
 
-Three of the four beliefs survived: the pillars, the grid, the type ladder. The fourth, the hard right edge, was reversed at 12:26 — not because the new doctrine was better argued, but because it was a different composition.
+Three of the four beliefs survived: the pillars, the grid, the type ladder. The fourth, the hard right edge, was reversed at 12:26, not because the new doctrine was better argued, but because it was a different composition.
 
 Seen from the question it started with, the morning was not a false start. It cut seven sections to four, replaced per-component type sizes with a ladder, and made every section share the same axes instead of negotiating its own. The afternoon reduced those axes from two to one. The disagreement was never about whether to have a system; it was about which edge the system sat on.
 
 The interesting question is not why the edge changed. It is why the morning felt finished. It felt finished because every element agreed with every other element, and agreement is easy to mistake for correctness. A design can be internally consistent and still be the wrong design.
 
-What makes that uncomfortable is that the measurement habit could not have caught it. The screenshots could tell me the edge was flush; they could not tell me it was wrong. Every check the morning ran, it ran against the morning's own intentions. The only thing that found the error was changing the doctrine and watching what broke — and that is a decision, not a measurement. I still do not have a check that would have found it earlier.
+What makes that uncomfortable is that the measurement habit could not have caught it. The screenshots could tell me the edge was flush; they could not tell me it was wrong. Every check the morning ran, it ran against the morning's own intentions. The only thing that found the error was changing the doctrine and watching what broke. That is a decision, not a measurement. I still do not have a check that would have found it earlier.
 
 Next: [part 2 — when the doctrine arrives, what survives the first pass?](/blog/the-swiss-rebuild-2-the-first-wrong-pass)
 
