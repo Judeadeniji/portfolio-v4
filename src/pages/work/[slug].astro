@@ -8,6 +8,7 @@ import SectionIndex from "../../components/SectionIndex.astro";
 import SwissFigure from "../../components/SwissFigure.astro";
 import GlyphMatrix from "../../components/GlyphMatrix.astro";
 import { projectPlate } from "../../lib/images";
+import { personSchema, personId } from "../../lib/schema";
 import type { RenderResult } from "astro:content";
 import type { MarkdownHeading } from "astro";
 
@@ -53,29 +54,26 @@ const siteOrigin = Astro.site ? new URL(Astro.site).href : Astro.url.origin;
 const articleSchema = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "Person",
-      "@id": `${siteOrigin}#person`,
-      "name": author.name,
-      "jobTitle": "Product Engineer",
-      "url": siteOrigin,
-      "image": new URL(author.avatarUrl, canonicalURL).href,
-      "sameAs": [
-        "https://github.com/Judeadeniji",
-        "https://www.linkedin.com/in/feranmi-adeniji",
-        "https://x.com/iam_feranmi_"
-      ]
-    },
+    personSchema(siteOrigin, author),
     {
       "@type": "TechArticle",
       "headline": title,
       "description": data.description,
-      "author": { "@id": `${siteOrigin}#person` },
+      "author": { "@id": personId(siteOrigin) },
+      "publisher": { "@id": personId(siteOrigin) },
+      "mainEntityOfPage": canonicalURL.href,
       "url": canonicalURL.href,
       "image": image ? new URL(image, canonicalURL).href : new URL("/og.png", canonicalURL).href,
-      "publisher": { "@id": `${siteOrigin}#person` }
-    }
-  ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": siteOrigin },
+        { "@type": "ListItem", "position": 2, "name": "Work", "item": new URL("/work", canonicalURL).href },
+        { "@type": "ListItem", "position": 3, "name": title, "item": canonicalURL.href },
+      ],
+    },
+  ],
 };
 
 const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif}');
