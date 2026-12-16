@@ -46,7 +46,7 @@ export const GET: APIRoute<{
   };
   const series = await getSeriesForPost(post);
   const plateSrc =
-    localImageDataUri(postPlate(post.id)?.src ?? post.data.seriesImage ?? series?.image?.src) ??
+    localImageDataUri(post.data.image ?? postPlate(post.id)?.src ?? post.data.seriesImage ?? series?.image?.src) ??
     localImageDataUri(author.avatarUrl) ??
     author.avatarUrl;
 

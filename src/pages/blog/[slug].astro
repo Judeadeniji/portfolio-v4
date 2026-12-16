@@ -8,7 +8,7 @@ import SwissFigure from "../../components/SwissFigure.astro";
 import PostRow from "../../components/PostRow.astro";
 import SeriesNav from "../../components/SeriesNav.astro";
 import { categoryHref } from "../../lib/categories";
-import { postPlate } from "../../lib/images";
+import { postPlate, type SwissImage } from "../../lib/images";
 import { getSeriesForPost } from "../../lib/series";
 import { personSchema, personId } from "../../lib/schema";
 
@@ -31,7 +31,17 @@ export async function getStaticPaths() {
 }
 
 const { post, nextPost, relatedPosts } = Astro.props;
-const plate = postPlate(post.id);
+const plate: SwissImage | undefined = post.data.image
+  ? {
+      src: post.data.image,
+      alt: post.data.imageAlt ?? post.data.title,
+      caption: post.data.imageCaption ?? post.data.title,
+      credit: post.data.imageCredit,
+      ratio: post.data.imageRatio ?? "natural",
+      width: post.data.imageWidth,
+      height: post.data.imageHeight,
+    }
+  : postPlate(post.id);
 const { Content, headings } = await render(post);
 const series = await getSeriesForPost(post);
 

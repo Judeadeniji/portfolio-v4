@@ -52,6 +52,14 @@ const blog = defineCollection({
     seriesFacts: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
     /** Slugs of standalone companion guides to list on the series hub. */
     seriesGuides: z.array(z.string()).optional(),
+    /** Optional opening plate and OG plate declared by the post itself. */
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
+    imageCaption: z.string().optional(),
+    imageCredit: z.string().optional(),
+    imageRatio: z.enum(["wide", "standard", "natural"]).optional(),
+    imageWidth: z.number().optional(),
+    imageHeight: z.number().optional(),
   }),
 });
 
