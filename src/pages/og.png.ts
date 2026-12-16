@@ -168,7 +168,7 @@ export const GET: APIRoute = async ({ url }) => {
           letterSpacing: '-0.015em',
         },
       },
-      'I help businesses build software that actually works for their users.'
+      'I work on systems people use every day.'
     ),
 
     // Supporting positioning
@@ -185,7 +185,7 @@ export const GET: APIRoute = async ({ url }) => {
           lineHeight: '1.45',
         },
       },
-      'From concept to production — and worth shipping when it arrives.'
+      'Bookings, billing, dashboards — and the unglamorous parts underneath.'
     ),
 
     // Vertical microtype along the portrait seam
