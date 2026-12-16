@@ -44,7 +44,7 @@ The research hit the environment's limits immediately. A static fetch of the Not
 
 *The research screenshot. Each glyph on the phone's back panel has one clear function, is glanceable, and stays low-distraction. That restraint — not the dots — was the part worth importing.*
 
-What the render showed was not a dot-matrix aesthetic to copy. It was a discipline: each glyph on the phone's back panel has a single clear function, is glanceable, and stays low-distraction. The dots are the medium, not the message. The principle taken from it was adopted verbatim: **a glyph is a status display, not decoration.** It earns its place only where it says something text would say worse.
+What the render showed was not a dot-matrix aesthetic to copy. It was a discipline, and the dots are the medium rather than the message. The principle taken from it was adopted verbatim: **a glyph is a status display, not decoration.** It earns its place only where it says something text would say worse.
 
 That principle decided every placement that followed:
 
@@ -75,7 +75,7 @@ A second alphabet is only safe if it shares the first one's machinery. Every gly
 
 That question is where a glyph layer usually goes wrong, because the honest answer is "not far", and "not far" is hard to hold once the system exists. A 3×5 matrix can draw almost anything; the constraint has to be social rather than technical.
 
-Two placements were approved and one was refused, and the refusals are the interesting ones.
+Two placements were approved and one was refused, and the refusal is the interesting one.
 
 **The eyebrow markers.** Every eyebrow on the site — twelve usages across components and pages — carried a solid CSS square from a `::before` rule. That block became a `square` glyph from the matrix: a 3×3 pixel outline, inserted in markup at `glyph-xs`, with the `::before` deleted. Twelve insertions is a lot of markup to add for a marker, and the steelman for leaving the CSS square is strong: one pseudo-element, no component, no import. It lost because the marker now belongs to the same alphabet as the footer, so the site has one visual language instead of a CSS shape that resembles one. A borrowed shape that merely looks like a glyph is worse than either.
 
@@ -121,8 +121,6 @@ The `theme-color` meta was updated to match. The result is the same system as li
 Headless Firefox in this environment will not emulate `prefers-color-scheme`. Dark mode was therefore verified by token values and computed styles, not by a screenshot of the dark page. That is a real gap: the tokens are right, and nobody has looked at the rendered result at 390px with a system dark preference.
 
 n.b. This is the kind of gap that is easy to hide. A token table is not a render. If you are checking your own dark mode, take the screenshot on a machine that can actually switch the preference before believing the table.
-
----
 
 Next: [part 5 — what does the system forget?](/blog/redesigning-this-site-5-what-the-system-forgot)
 

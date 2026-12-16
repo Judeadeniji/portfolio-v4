@@ -17,7 +17,7 @@ seriesOrder: 5
 
 Because it had four faults stacked, and each fix exposed the next. The footer is also the only component that appears on every page type, so every fault in it was multiplied by the whole site.
 
-**Fault one: two sign-offs.** Articles ended with a standalone author colophon, and then the site footer, which also began with the author's name. Two identical sign-offs in a row, forty pixels apart. The resolution was a merge rather than a deletion: the colophon came out of the article template, and the footer grew a `withAuthor` prop so that on articles it opens with a written-by row — portrait, name at heading scale, role, links — while keeping the ordinary name heading everywhere else.[^1]
+**Fault one: two sign-offs.** Articles ended with a standalone author colophon, and then the site footer, which also began with the author's name. Two identical sign-offs in a row, one directly above the other. The resolution was a merge rather than a deletion: the colophon came out of the article template, and the footer grew a `withAuthor` prop so that on articles it opens with a written-by row — portrait, name at heading scale, role, links — while keeping the ordinary name heading everywhere else.[^1]
 
 The steelman for keeping them separate is reasonable. A colophon is article furniture; a footer is site furniture. Different jobs, different scopes, and merging them makes one component carry two layouts. The counter-argument is that the reader does not experience them as two things. They experience one page ending twice.
 
@@ -142,10 +142,8 @@ And one thing remains genuinely unknown: dark mode was verified by token values,
 
 The series ends there, which is the honest place for it to end. Five parts, one afternoon, and the last sentence is a list of what has not been checked. That is not a failure of the redesign. It is what a redesign looks like when you write down what actually happened.
 
----
-
 Start again from [part 1](/blog/redesigning-this-site-1-before-swiss), or read the whole series on the [series page](/blog/series/redesigning-this-site).
 
-[^1]: The colophon was deleted from `blog/[slug].astro` and the footer grew `withAuthor`. One component with two layouts is a cost; two components printing the same name forty pixels apart is a worse one.
+[^1]: The colophon was deleted from `blog/[slug].astro` and the footer grew `withAuthor`. One component with two layouts is a cost; two components printing the same name one above the other is a worse one.
 [^2]: Roughly 490 cells is an estimate from the rendered strip's column count, not a counted constant. The delay figures are read from the CSS, so the arithmetic is a derivation from them rather than a measurement of the animation.
 [^3]: Dark mode has since been reachable through the site's own toggle, which is a different path from the OS preference. The gap that remains is specific: the *system* dark preference, before any toggle, at phone width.
