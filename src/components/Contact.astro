@@ -2,6 +2,15 @@
 import { getEntry } from 'astro:content';
 import GlyphMatrix from './GlyphMatrix.astro';
 
+interface Props {
+  /** Section counter furniture, e.g. "04 / 04". Only the homepage numbers
+      its sections; /work and /about render Contact without one. The
+      counter itself renders desktop-only (hidden below sm). */
+  counter?: string;
+}
+
+const { counter } = Astro.props;
+
 const profileEntry = await getEntry('profile', 'main');
 const profileData = profileEntry!.data;
 const { email } = profileData.contact;
@@ -10,7 +19,10 @@ const calLink = profileData.contact.cal || "#";
 
 <section id="contact" class="text-left">
   <div class="grid grid-swiss items-baseline gap-y-2 pt-[var(--space-md)]" data-reveal>
-    <p class="eyebrow col-span-12"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />Contact</p>
+    <p class="eyebrow col-span-8 sm:col-span-8"><GlyphMatrix glyph="square" class="glyph-xs shrink-0" />Contact</p>
+    {counter && (
+      <p class="col-span-4 hidden text-right font-mono text-caption tabular-nums text-tertiary sm:col-span-4 sm:block" aria-hidden="true">{counter}</p>
+    )}
   </div>
 
   <div class="mt-[var(--space-lg)] grid grid-swiss items-end gap-y-[var(--space-md)]">
