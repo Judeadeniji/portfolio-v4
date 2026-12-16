@@ -13,8 +13,16 @@ export const GET: APIRoute = async ({ site }) => {
   
   // Sort posts by date descending
   posts.sort((a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf());
-  
+
+  const experiences = await getCollection('experience');
+  experiences.sort((a, b) => a.data.order - b.data.order);
+
   const base = site ? site.toString() : 'https://judeadeniji.github.io/';
+
+  const workList = experiences.map(exp => {
+    const url = new URL(`work/${exp.id}/`, base).href;
+    return `- [${exp.data.company} — ${exp.data.role}](${url}): ${exp.data.description}`;
+  }).join('\n');
   
   // Strip markdown and HTML from the first sentence of the bio
   const cleanBio = profile.bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, '');
@@ -33,7 +41,14 @@ export const GET: APIRoute = async ({ site }) => {
 ### Main Sections
 
 - [Home](${base}): Product Engineer building interactive web applications.
+- [Work](${new URL('work/', base).href}): Case studies of shipped products.
+- [About](${new URL('about/', base).href}): Background, capabilities, and open source.
 - [Blog](${new URL('blog', base).href}): Articles on web development, AI orchestration, and software architecture.
+- [Resume](${new URL('resume/', base).href}): Printable resume — experience, projects, and competencies.
+
+### Case Studies
+
+${workList}
 
 ### Blog Posts
 

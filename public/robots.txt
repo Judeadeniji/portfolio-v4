@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: PerplexityBot
 Allow: /
+
+Sitemap: https://judeadeniji.github.io/sitemap-index.xml

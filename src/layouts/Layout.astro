@@ -51,6 +51,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url);
 const profileEntry = await getEntry("profile", "main");
 const profile = profileEntry!.data;
 const siteOrigin = (Astro.site ?? Astro.url).href;
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
 
 const defaultSchema = {
     "@context": "https://schema.org",
@@ -112,6 +113,7 @@ const finalSchema = schema || defaultSchema;
             rel="stylesheet"
         />
         <title>{title}</title>
+        {plausibleDomain && <script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js"></script>}
         
         <!-- Prevent FOUC: apply theme before paint -->
         <script is:inline>
