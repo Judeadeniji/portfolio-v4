@@ -612,6 +612,14 @@ html.js-reveal .back-to-top-float .glyph-matrix.on-canvas .glyph-dot.on {
   transition: background-color 140ms linear;
 }
 
+/* Dark mode: pull the dim further toward transparent so the pulse
+   stays visible on the dark disc (the 42% canvas mix nearly vanishes
+   against --color-canvas in dark mode). A lower canvas percentage
+   lightens the dot more strongly on the white disc. */
+:root.dark .back-to-top-float.is-shown .glyph-matrix.glyph-sm.glyph-interactive.on-canvas .glyph-dot.on.is-dim {
+  background: color-mix(in oklab, var(--color-canvas) 25%, transparent) !important;
+}
+
 /* No ambient gradient layer: the canvas stays flat colour (project
    decision — the skill's radial-light pattern was removed; the only
    "gradient" left in this file is the solid-stop background that draws
