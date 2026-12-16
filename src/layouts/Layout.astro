@@ -46,7 +46,10 @@ const {
 
 const isGeneratedOg = image === "/og.png" || /^\/blog\/[^/]+\/og\.png$/.test(image);
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url);
+const canonicalPathname = Astro.url.pathname === "/" || Astro.url.pathname.endsWith("/")
+    ? Astro.url.pathname
+    : `${Astro.url.pathname}/`;
+const canonicalURL = new URL(canonicalPathname, Astro.site || Astro.url);
 
 const profileEntry = await getEntry("profile", "main");
 const profile = profileEntry!.data;

@@ -168,7 +168,7 @@ export const GET: APIRoute = async ({ url }) => {
           letterSpacing: '-0.015em',
         },
       },
-      'I build websites that turn visitors into customers.'
+      'I help businesses build software that actually works for their users.'
     ),
 
     // Supporting positioning
@@ -185,7 +185,7 @@ export const GET: APIRoute = async ({ url }) => {
           lineHeight: '1.45',
         },
       },
-      'Strategy, design and development for businesses that want to look as good online as they do offline.'
+      'From concept to production — and worth shipping when it arrives.'
     ),
 
     // Vertical microtype along the portrait seam
@@ -205,7 +205,7 @@ export const GET: APIRoute = async ({ url }) => {
           color: colors.muted,
         },
       },
-      'WEB DESIGNER & DEVELOPER'
+      'PRODUCT ENGINEER — LAGOS'
     ),
 
     // Hairline above the signature band

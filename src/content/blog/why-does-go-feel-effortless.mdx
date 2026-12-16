@@ -7,7 +7,7 @@ author: Oluwaferanmi Adeniji
 featured: true
 ---
 
-# Why does `go` feel effortless?
+## Why does `go` feel effortless?
 
 **TL;DR:** Go's "effortless" `go` is earned only at the price of the memory model. Remove the tracing GC, and captured data dies with its allocator — the scheduler cannot save you. The two mechanisms — a tracing GC and growable stacks with a netpoller — are not scaffolding; they are the floor. This article earns the suspicion that the memory model, not the scheduler, is the hard problem.
 

@@ -45,7 +45,8 @@ const formatDate = (date: Date) => date.toLocaleDateString('en-US', {
   day: 'numeric'
 });
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url);
+const canonicalPathname = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonicalURL = new URL(canonicalPathname, Astro.site || Astro.url);
 const siteOrigin = Astro.site ? new URL(Astro.site).href : Astro.url.origin;
 
 const articleSchema = {
@@ -70,7 +71,7 @@ const articleSchema = {
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Home", "item": siteOrigin },
-        { "@type": "ListItem", "position": 2, "name": "Writing", "item": new URL("/blog", canonicalURL).href },
+        { "@type": "ListItem", "position": 2, "name": "Writing", "item": new URL("/blog/", canonicalURL).href },
         { "@type": "ListItem", "position": 3, "name": post.data.title, "item": canonicalURL.href },
       ],
     },
