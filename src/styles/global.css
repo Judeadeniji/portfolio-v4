@@ -183,6 +183,18 @@ img {
   color: var(--color-muted-foreground);
 }
 
+/* First heading inside the article body (some posts open with #). */
+.article-content h1 {
+  color: var(--color-foreground);
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 300;
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 2rem;
+}
+
 /* Section headings step down from the article title, not down to body size. */
 .article-content h2 {
   color: var(--color-foreground);
