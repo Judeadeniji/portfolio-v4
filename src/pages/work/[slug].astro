@@ -46,7 +46,9 @@ if (workEntry) {
 
 const title = `${data.company} — ${data.role}`;
 const plate = projectPlate(exp.id);
-const image = data.images && data.images.length > 0 ? `/assets/${data.images[0]}` : undefined;
+const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif}');
+const firstImageMeta = data.images?.[0] ? imageGlob[`/src/assets/${data.images[0]}`] : undefined;
+const image = firstImageMeta ? firstImageMeta().src : undefined;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url);
 const siteOrigin = Astro.site ? new URL(Astro.site).href : Astro.url.origin;
@@ -76,7 +78,6 @@ const articleSchema = {
   ],
 };
 
-const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif}');
 ---
 
 <Layout title={`${title} | ${author.name}`} description={data.description} image={image} schema={articleSchema} ogType="article">
@@ -141,7 +142,10 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
               <div class="overflow-hidden bg-muted">
                 <Image
                   src={imageGlob[imagePath]()}
-                  alt={`${data.company} project showcase`}
+                  alt={`${data.company} project screenshot ${i + 1}`}
+                  widths={[480, 800, 1200, 1600]}
+                  sizes="(min-width: 1024px) 1200px, 100vw"
+                  format="webp"
                   class="w-full h-auto"
                 />
               </div>

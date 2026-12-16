@@ -94,7 +94,7 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
             {localImage ? (
               <div class="group overflow-hidden bg-muted">
                 <a href={`/work/${project.slug}`} aria-label={`read case study: ${project.name}`} class="block">
-                  <Image src={localImage()} alt={`${project.name} interface`} class="h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.015]" />
+                  <Image src={localImage()} alt={`${project.name} interface`} widths={[400, 800, 1200]} sizes="(min-width: 768px) 50vw, 100vw" format="webp" class="h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.015]" />
                 </a>
               </div>
             ) : project.plate && (
