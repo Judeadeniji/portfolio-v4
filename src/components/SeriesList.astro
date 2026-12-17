@@ -16,7 +16,7 @@ const series = await getSeries();
       {series.map((s) => (
         <li class="col-span-12 sm:col-span-6">
           <a href={`/blog/series/${s.slug}`} class="title-link inline-flex min-h-11 flex-wrap items-center gap-x-3 text-heading font-light text-foreground sm:min-h-12">
-            {s.image && <img src={s.image.src} alt="" aria-hidden="true" loading="lazy" decoding="async" width="44" height="44" class="h-11 w-11 shrink-0 object-cover" />}
+            {s.image && <img src={s.slug === "the-swiss-rebuild" ? "/images/series/the-swiss-rebuild-thumb.webp" : s.image.src} alt="" aria-hidden="true" loading="lazy" decoding="async" width="44" height="44" class="h-11 w-11 shrink-0 object-cover" />}
             <span>{s.name}</span>
             <span class="font-mono text-caption tabular-nums text-accent">({String(s.parts.length).padStart(2, "0")})</span>
           </a>

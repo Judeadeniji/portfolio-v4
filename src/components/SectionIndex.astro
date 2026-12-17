@@ -23,22 +23,22 @@ const toc = headings.filter((h) => h.depth <= 2);
   <>
     <details class="col-span-12 min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:hidden" open>
       <summary class="flex min-h-11 cursor-pointer items-center gap-x-2 uppercase">contents<span class="toggle-triangle" aria-hidden="true"></span></summary>
-      <ol class="mt-2 space-y-1">
+      <ol class="mt-2 space-y-0.5">
         {toc.map((heading, i) => (
           <li class="grid grid-cols-[1.75rem_1fr] gap-x-1">
             <span class="tabular-nums text-tertiary">{String(i + 1).padStart(2, "0")}</span>
-            <a href={`#${heading.slug}`} class="text-muted-foreground transition-colors hover:text-foreground">{heading.text}</a>
+            <a href={`#${heading.slug}`} class="flex min-h-6 items-center py-0.5 text-muted-foreground transition-colors hover:text-foreground">{heading.text}</a>
           </li>
         ))}
       </ol>
     </details>
     <details class="col-span-12 hidden min-w-0 font-mono text-caption leading-relaxed text-tertiary sm:col-span-4 sm:col-start-9 sm:row-start-1 sm:block" aria-label="Contents" open>
       <summary class="flex min-h-11 cursor-pointer items-center gap-x-2 uppercase">contents<span class="toggle-triangle" aria-hidden="true"></span></summary>
-      <ol class="mt-2 space-y-1">
+      <ol class="mt-2 space-y-0.5">
         {toc.map((heading, i) => (
           <li class="grid grid-cols-[1.75rem_1fr] gap-x-1">
             <span class="tabular-nums text-tertiary">{String(i + 1).padStart(2, "0")}</span>
-            <a href={`#${heading.slug}`} class="text-muted-foreground transition-colors hover:text-foreground">{heading.text}</a>
+            <a href={`#${heading.slug}`} class="flex min-h-6 items-center py-0.5 text-muted-foreground transition-colors hover:text-foreground">{heading.text}</a>
           </li>
         ))}
       </ol>

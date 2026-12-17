@@ -19,13 +19,15 @@ interface Props extends SwissImage {
   reveal?: boolean;
 }
 
-const { src, alt, caption, credit, class: className = "", ratio = "wide", eager = false, reveal = false, width: imgW = 2000, height: imgH = 1333 } = Astro.props;
+const { src, srcset, sizes, alt, caption, credit, class: className = "", ratio = "wide", eager = false, reveal = false, width: imgW = 2000, height: imgH = 1333 } = Astro.props;
 ---
 
 <figure data-reveal={reveal || undefined} class:list={["min-w-0", className || "col-span-12"]}>
   <div class:list={["overflow-hidden bg-muted", ratio === "natural" ? "" : ratio === "wide" ? "aspect-[4/3] sm:aspect-[21/9]" : "aspect-[4/3] sm:aspect-[3/2]"]}>
     <img
       src={src}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"

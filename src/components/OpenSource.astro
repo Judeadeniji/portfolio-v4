@@ -5,11 +5,13 @@ import GlyphMatrix from './GlyphMatrix.astro';
 const allProjects = await getCollection('projects');
 // Projects already featured as case studies in Selected Work (experience
 // entries with the same name) are listed there, not repeated here.
+// A project with no working link (Permi: permi.app and its repo both 404)
+// stays listed, with its title rendered as plain text instead of a link.
 const experienceNames = new Set(
   (await getCollection('experience')).map(e => e.data.company)
 );
 const projects = allProjects
-  .filter(p => (p.data.repo || p.data.live_url) && !experienceNames.has(p.data.name))
+  .filter(p => !experienceNames.has(p.data.name))
   .sort((a, b) => a.data.order - b.data.order);
 ---
 
@@ -23,9 +25,11 @@ const projects = allProjects
     {projects.map((project, i) => (
       <article class="grid grid-swiss gap-y-1" data-reveal style={`--i:${Math.min(i, 3)}`}>
         <div class="order-2 col-span-12 min-w-0 sm:order-1 sm:col-span-8">
-          <h3 class="break-words text-heading font-light text-foreground">
-            <a href={project.data.repo || project.data.live_url} target="_blank" rel="noopener noreferrer" class="title-link">{project.data.name}</a>
-          </h3>
+          <h2 class="break-words text-heading font-light text-foreground">
+            {(project.data.repo || project.data.live_url) ? (
+              <a href={project.data.repo || project.data.live_url} target="_blank" rel="noopener noreferrer" class="title-link">{project.data.name}</a>
+            ) : project.data.name}
+          </h2>
           <p class="mt-2 max-w-[60ch] text-body leading-relaxed text-muted-foreground">
             {project.data.description}
           </p>

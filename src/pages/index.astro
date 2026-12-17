@@ -20,7 +20,10 @@ const schemaProjects = rawProjects.map(p => ({
   "description": p.data.description,
   "applicationCategory": "WebApplication",
   "operatingSystem": "Web",
-  "url": p.data.live_url || p.data.repo || siteOrigin
+  // Only projects with a URL of their own get one; a project with neither
+  // (Permi, whose live site and repo are gone) is listed without a url
+  // rather than pointing structured data at a dead or unrelated page.
+  ...((p.data.live_url || p.data.repo) ? { "url": p.data.live_url || p.data.repo } : {})
 }));
 
 const schema = {

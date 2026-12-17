@@ -18,6 +18,9 @@ const unsplash = (id: string) =>
 
 export interface SwissImage {
   src: string;
+  /** Optional responsive candidates, e.g. "a-480.webp 480w, a.jpg 630w". */
+  srcset?: string;
+  sizes?: string;
   alt: string;
   caption: string;
   credit?: string;
@@ -44,6 +47,9 @@ export const IMAGES: Record<string, SwissImage> = {
     ratio: "natural",
     width: 630,
     height: 630,
+    srcset: "/images/craftsman-grid-480.webp 480w, /images/craftsman-grid.jpg 630w",
+    // Mobile: full measure minus gutters. Desktop: cols 4-9 of 12.
+    sizes: "(min-width: 640px) 50vw, calc(100vw - 3rem)",
   },
   tiledBuilding: {
     src: unsplash("photo-1487958449943-2429e8be8625"),

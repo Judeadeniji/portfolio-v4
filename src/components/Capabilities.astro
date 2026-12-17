@@ -31,7 +31,7 @@ const capabilities = [
     {capabilities.map((cap, i) => (
       <div class="col-span-12 sm:col-span-6" data-reveal style={`--i:${i}`}>
         <span aria-hidden="true" class="mb-2 block font-mono text-caption tabular-nums text-accent">{String(i + 1).padStart(2, "0")}</span>
-        <h3 class="mb-2 break-words text-heading font-light text-foreground">{cap.title}</h3>
+        <h2 class="mb-2 break-words text-heading font-light text-foreground">{cap.title}</h2>
         <p class="max-w-[60ch] text-body leading-relaxed text-muted-foreground">
           {cap.body}
         </p>
