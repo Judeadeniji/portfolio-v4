@@ -1,10 +1,11 @@
 {
-  "order": 3,
+  "order": 2,
   "period": "Feb 2025",
   "role": "Fullstack Developer",
   "company": "Hospio360",
   "location": "Remote",
   "description": "Hotel management software covering the front desk, reservations, billing, and housekeeping.",
+  "outcome": "Replaced scattered spreadsheets and disconnected tools with one dashboard for the front desk, reservations, billing and housekeeping. [add: real result, e.g. hotels or staff using it]",
   "stack": ["Astro", "TypeScript", "Tailwind CSS", "Bootstrap"],
   "images": ["hospio360.png"],
   "url": "https://hospio360.netlify.app/",

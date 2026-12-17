@@ -1,10 +1,11 @@
 {
-  "order": 2,
+  "order": 1,
   "period": "March 2025",
   "role": "Fullstack Developer",
   "company": "Testgraders",
   "location": "Freelance",
   "description": "A global IELTS practice grading platform with automated grader distribution and bi-directional review systems.",
+  "outcome": "Shipped the full IELTS practice workflow: submission, grading, feedback and bidirectional review, with weighted grader distribution and real-time status tracking. [add: real result, e.g. submissions graded, graders or turnaround time]",
   "stack": ["Next.js", "Hono", "Cloudflare D1", "R2", "TanStack Table"],
   "images": [],
   "url": "",

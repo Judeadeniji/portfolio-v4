@@ -72,6 +72,9 @@ const experience = defineCollection({
     company: z.string(),
     location: z.string(),
     description: z.string(),
+    /** Draft outcome line for cards and case studies. May contain a
+        bracketed [add: ...] placeholder until the owner supplies a real result. */
+    outcome: z.string().optional(),
     highlights: z.array(z.string()).optional(),
     stack: z.array(z.string()).optional(),
     images: z.array(z.string()).optional(),

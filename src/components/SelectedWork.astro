@@ -23,6 +23,8 @@ const projects = visibleExperience.map(e => ({
   name: e.data.company,
   period: e.data.period,
   role: e.data.role,
+  location: e.data.location,
+  outcome: e.data.outcome,
   description: markdownToHtml(e.data.description).html,
   url: e.data.url,
   image: e.data.images?.[0],
@@ -69,6 +71,14 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
 
           <div class="mt-2 max-w-[60ch] text-body leading-relaxed text-muted-foreground transition-colors prose prose-zinc prose-sm prose-p:my-0 dark:prose-invert" set:html={project.description}>
           </div>
+
+          {/* Draft: outcome line. Bracketed [add: ...] text marks a result
+              only the owner can supply; replace or delete it before merge. */}
+          {project.outcome && (
+            <p class="mt-3 max-w-[60ch] text-body leading-relaxed text-foreground">
+              <span class="mr-2 font-mono text-caption uppercase text-tertiary">outcome</span>{project.outcome}
+            </p>
+          )}
         </div>
 
         {/* Meta on the same row as the title, as one flowing line rather than
@@ -78,6 +88,11 @@ const imageGlob = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{j
           <p class="leading-relaxed">
             <span class="text-muted-foreground">{project.role}</span>
             <span class="text-tertiary"> · {project.period}</span>
+            {/* Self-initiated concept work is labelled on the card itself,
+                so it is never mistaken for client work. */}
+            {project.location === "Concept Project" && (
+              <span class="text-accent"> · concept</span>
+            )}
             {project.url && (
               <span class="text-tertiary">
                 {" · "}

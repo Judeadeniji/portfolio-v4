@@ -109,6 +109,12 @@ const articleSchema = {
           <dt class="sr-only">role</dt>
           <dd class="text-muted-foreground">{data.role}</dd>
         </div>
+        {data.location === "Concept Project" && (
+          <div>
+            <dt class="sr-only">project type</dt>
+            <dd class="text-accent">concept project</dd>
+          </div>
+        )}
         <div>
           <dt class="sr-only">location</dt>
           <dd>{data.location}</dd>

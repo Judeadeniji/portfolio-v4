@@ -32,18 +32,40 @@ const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, ''
 
     {/* Type-as-architecture (skill §8.1): the headline is set as a tower of
         deliberate lines at viewport scale, each rising from behind its mask
-        (§8.6). The full sentence is the accessible name; "full‑stack" keeps
-        its non-breaking hyphen so the word never splits across lines. */}
+        (§8.6). The full sentence is the accessible name. Draft rewrite: the
+        headline now names the systems the bio below describes (bookings,
+        billing, dashboards) and their users, instead of the generic
+        "full-stack web products from architecture to production". Four lines
+        instead of five also helps bring the actions into the first screen. */}
     <h1
       class="reveal-lines -ml-[0.03em] text-[clamp(2.75rem,6vw,6.5rem)] font-light leading-[0.92] tracking-[-0.035em] text-foreground"
-      aria-label="I build and ship full-stack web products from architecture to production."
+      aria-label="I build the booking, billing and dashboard systems people use every day."
     >
-      <span class="reveal-line" style="--i:1"><span>I build and ship</span></span>
-      <span class="reveal-line" style="--i:2"><span>full&#8209;stack</span></span>
-      <span class="reveal-line" style="--i:3"><span>web products</span></span>
-      <span class="reveal-line" style="--i:4"><span>from architecture</span></span>
-      <span class="reveal-line" style="--i:5"><span>to production<span class="text-accent">.</span></span></span>
+      <span class="reveal-line" style="--i:1"><span>I build the booking,</span></span>
+      <span class="reveal-line" style="--i:2"><span>billing and dashboard</span></span>
+      <span class="reveal-line" style="--i:3"><span>systems people</span></span>
+      <span class="reveal-line" style="--i:4"><span>use every day<span class="text-accent">.</span></span></span>
     </h1>
+
+    {/* Actions (skill §8.2/§9): one arrow-in-circle pill as the primary
+        move, the rest as text links whose underlines grow. Placed directly
+        under the headline so all three sit in the first screen on desktop
+        and mobile. Round shapes belong to actions only — the eyebrow
+        above stays flat. */}
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-4" data-reveal style="--i:4">
+      <a href={calLink} target="_blank" rel="noopener noreferrer" class="cta-arrow">
+        <span>Book a call</span>
+        <span class="arrow-circle" aria-hidden="true">
+          <GlyphMatrix glyph="arrow" class="glyph-xs on-canvas" />
+        </span>
+      </a>
+      <a href="#selected-work" class="link-grow inline-flex min-h-11 items-center font-medium text-foreground">
+        See selected work
+      </a>
+      <a href="#writing" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
+        Read latest writing
+      </a>
+    </div>
 
     {/* Colophon row: portrait on the first columns, the bio set as a
         heading-scale statement across the middle measure, and the working
@@ -75,24 +97,6 @@ const bioLine = bio.split('\n')[0].replace(/<[^>]*>?/gm, '').replace(/\*\*/g, ''
           Lagos, Nigeria — remote
         </p>
       </div>
-    </div>
-
-    {/* Actions (skill §8.2/§9): one arrow-in-circle pill as the primary
-        move, the rest as text links whose underlines grow. Round shapes
-        belong to actions only — the eyebrow above stays flat. */}
-    <div class="flex flex-wrap items-center gap-x-8 gap-y-4" data-reveal style="--i:4">
-      <a href={calLink} target="_blank" rel="noopener noreferrer" class="cta-arrow">
-        <span>Book a call</span>
-        <span class="arrow-circle" aria-hidden="true">
-          <GlyphMatrix glyph="arrow" class="glyph-xs on-canvas" />
-        </span>
-      </a>
-      <a href="#selected-work" class="link-grow inline-flex min-h-11 items-center font-medium text-foreground">
-        See selected work
-      </a>
-      <a href="#writing" class="link-grow inline-flex min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground">
-        Read latest writing
-      </a>
     </div>
 
     {/* The poster needs an image, not only type: a craftsman ruling a
