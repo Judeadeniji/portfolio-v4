@@ -6,8 +6,20 @@
   "location": "Lagos, Nigeria (remote)",
   "description": "A booking platform built around multi-role reservations, partial payments, and host/guest workflows.",
   "outcome": "Shipped the booking flow from listing search through reservation and payment, including deposit-based partial payments, plus host onboarding and listing management. [add: real result, e.g. bookings handled, hosts onboarded or launch status]",
-  "stack": ["TypeScript", "Hono", "Turso", "Drizzle ORM", "Cloudinary", "Cloudflare", "Better Auth", "PostHog", "Sanity"],
-  "images": [],
+  "stack": [
+    "TypeScript",
+    "Hono",
+    "Turso",
+    "Drizzle ORM",
+    "Cloudinary",
+    "Cloudflare",
+    "Better Auth",
+    "PostHog",
+    "Sanity"
+  ],
+  "images": [
+    "golodge.png"
+  ],
   "url": "https://www.golodge.co/",
   "highlights": [
     "Architected and implemented a booking system handling partial payments and multi-role authorization logic (Host, User, Admin).",
