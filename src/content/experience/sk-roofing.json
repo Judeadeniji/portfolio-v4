@@ -5,7 +5,7 @@
   "company": "Saskatoon Roofing Co.",
   "location": "Concept Project",
   "description": "A website concept for a Saskatoon roofing company: services and estimates for customers, and a dashboard for managing enquiries.",
-  "outcome": "Concept: a guided estimate request that turns visitors into structured leads, handed to a contractor dashboard with an estimate builder and approval flow. [add: real result if any, e.g. demo enquiries handled]",
+  "outcome": "Concept: a guided estimate request that turns visitors into structured leads, handed to a contractor dashboard with an estimate builder and approval flow.",
   "stack": ["SvelteKit", "Tailwind CSS", "TypeScript"],
   "images": ["sk-roofing.png"],
   "url": "https://sk-roofing-dusky.vercel.app/"
