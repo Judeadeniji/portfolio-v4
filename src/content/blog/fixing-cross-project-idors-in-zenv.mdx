@@ -1,0 +1,114 @@
+---
+title: "Zero-Knowledge Doesn't Excuse Broken Authorization: Fixing IDORs in zEnv"
+description: "Yesterday I fixed cross-project IDOR vulnerabilities in zEnv, my zero-knowledge secret manager. Encryption doesn't paper over access control. Here's what I found, how I fixed it, and the attacker-perspective tests that now guard it."
+date: 2026-12-28
+category: "Engineering"
+featured: false
+image: "/images/blog/fixing-cross-project-idors-in-zenv/cover.jpg"
+imageAlt: "Black-and-white engraving of an older bearded man reading a document while a younger man looks over his shoulder, with classical ruins in the distance"
+imageCaption: "reading over someone's shoulder is only possible when nobody checks who is allowed to look"
+imageRatio: "natural"
+imageWidth: 1448
+imageHeight: 1086
+---
+
+I'm building [zEnv](https://github.com/Judeadeniji/zenv-sh), a zero-knowledge secret manager. The pitch is simple: your API keys, credentials, and passwords are encrypted on your device before they ever reach my server. The server is a ciphertext warehouse. Even I can't read your secrets.
+
+Yesterday, I spent the day fixing a class of bug that has nothing to do with cryptography and everything to do with whether that pitch actually holds up: **broken authorization**, specifically IDOR (Insecure Direct Object Reference) vulnerabilities in the zEnv API.
+
+This post is about what I found, how I fixed it, and what it taught me. zEnv is pre-alpha and not ready for real secrets yet, and writing this in public is part of how I'm holding myself to that standard.
+
+## The bug: trusting IDs from the request
+
+Several API handlers took a `project_id` or `organization_id` straight from the request and used it, without ever checking that the authenticated caller actually had access to that project or organization.
+
+Concretely, an authenticated user (or a service token scoped to one project) could pass *another* project's ID and the API would happily respond. That affected:
+
+- Reading and listing secrets through the SDK endpoints
+- Fetching project details, crypto material, and usage stats
+- Listing an organization's projects
+- Listing service tokens for a project
+- Reading and exporting audit logs
+- Starting, staging, committing, or cancelling key rotation
+
+Every one of those returned `200` when it should have returned `403`.
+
+## "But it's encrypted. Does it matter?"
+
+This is the question I had to sit with, because it's the trap zero-knowledge products can fall into. If the server only ever stores ciphertext, what does an attacker actually get?
+
+Quite a lot, it turns out:
+
+- **Ciphertext is still sensitive.** Unauthorized ciphertext disclosure expands the attack surface: depending on the encryption and key-derivation design, an attacker may be able to perform offline analysis without ever interacting with the server again. No rate limit, no audit log, no revocation. The whole point of client-side encryption is that the server never becomes a distribution point for other people's ciphertext.
+- **Metadata leaks.** Project structure, secret names (hashed, but still), usage patterns, audit logs with actor emails and IPs. That's a map of someone else's infrastructure.
+- **Integrity matters too.** Rotation endpoints being reachable cross-project isn't just a read problem. Key rotation is how a project moves its secrets onto fresh key material; letting an outsider start, stage, commit, or cancel that process for someone else's project means they can disrupt an in-flight rotation, interfere with the availability of secrets, or push a project toward an inconsistent key state. For a secret manager, availability and integrity failures are security failures.
+
+Zero-knowledge is a property of the encryption design. Authorization is a property of every single request. You need both, and one doesn't compensate for the other.
+
+## The fix
+
+The root cause was that authorization checks were ad hoc: present in some handlers, missing in others, with no shared helper. So the fix started there:
+
+- **`authorizeProject`** for the secrets path: if the request comes from a service token, the token's project must match the requested project. If it comes from a dashboard session, the user must be a member of the organization that owns the project.
+- **`requireOrgMember`** for project-level handlers: resolve the project to its organization, then verify membership before doing anything else.
+
+The distinction between the two caller types matters. A service token is a machine credential scoped to exactly one project: if a token issued for Project A asks for Project B, that's a `403`, full stop. The token's scope is the boundary. A dashboard session is a person: if that person belongs to Organization A and asks for a project owned by Organization B, that's also a `403`, because membership in the owning organization is the boundary. Same answer, two different reasons, and the code now says which one applies:
+
+```text
+Incoming request
+      |
+      v
+Authenticate caller
+      |
+      v
+Which kind of caller is this?
+      |
+      +---------------------------+
+      |                           |
+      v                           v
+Service token               Dashboard session
+      |                           |
+      v                           v
+Does the token's            Is the user a member of
+project match the           the organization that
+requested project?          owns the project?
+      |                           |
+      +-------------+-------------+
+                    |
+                    v
+              Yes -> allow
+              No  -> 403
+```
+
+Then I applied those helpers across secrets, projects, tokens, usage, audit logs, and rotation. Every cross-project and cross-org request that used to return `200` now returns `403`.
+
+Two smaller fixes rode along in the same PR:
+
+- **Vault setup duplicates:** re-submitting vault setup used to return `201` through an "idempotent retry" path. The documented contract says `409 Conflict`, because a vault is set up once per account, so now it always returns `409`.
+- **Vault unlock rate limiting:** repeated failed unlock attempts now lock the user out temporarily (5 failures in 15 minutes), checked before any key comparison.
+
+## Tests that think like an attacker
+
+The part I'm happiest with isn't the helpers. It's the tests. For each hole, I wrote a confirmation test that sets up a victim org and project, creates an attacker who is *not* a member, and asserts the attack now fails with `403`:
+
+```go
+// Attacker lists victim's project audit logs. Must be 403, not 200.
+resp := doReq(t, "GET",
+    ts.URL+"/v1/audit-logs?project_id="+victimProjectID.String()+"&per_page=10",
+    nil, attackerSess)
+assertStatus(t, resp, http.StatusForbidden)
+```
+
+These tests use the real production router against real Postgres and Redis (via testcontainers), so they're testing the actual request path, not a mock of it. All of `go test ./api/...`, `go build`, and `go vet` are green.
+
+Writing the attacker test first also changed how I think about the rest of the API: for every endpoint, the question is no longer "does this work for the owner?" but "what happens when someone else asks?"
+
+## What I took from this
+
+1. **Authentication is not authorization.** Every handler that accepts an ID from the client has to answer: does *this caller* have access to *this resource*? Authorization should be centralized, consistently enforced, and tested at the resource boundary. Shared helpers reduce duplication, but a handler can still forget to call one, or validate the wrong resource. Endpoint-level security tests are what ensure the checks are actually applied.
+2. **Encryption doesn't paper over access control.** Ciphertext, metadata, and integrity are all worth protecting in their own right.
+3. **Confirmation tests are the receipt.** A fix without a test that reproduces the attack is a claim. A test that sets up a victim and an attacker is proof, and it keeps proving it on every CI run.
+
+The full change is in [PR #13](https://github.com/Judeadeniji/zenv-sh/pull/13), closing [issue #14](https://github.com/Judeadeniji/zenv-sh/issues/14). zEnv is still pre-alpha: no production deployment, no security audit yet, and I wouldn't store real secrets in it today. But every hole like this that gets found and fixed in the open is a step toward a version I *would* trust with them.
+
+More build-in-public updates as I go.
