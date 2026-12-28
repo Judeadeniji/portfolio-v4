@@ -1,0 +1,264 @@
+---
+title: "Can you guess the next number?"
+description: "Four Math.random() values are enough to predict the next ones in Node. Here is what the function actually is, how people misuse it, a working predictor, and what to use instead."
+date: 2026-12-28
+category: "Engineering"
+featured: false
+image: "/images/blog/can-you-guess-the-next-number/cover.png"
+imageAlt: "Four solid black bars of uneven height on a measured grid, followed by a fifth taller bar drawn only as an outline with a question mark inside and a dashed line at its predicted height"
+imageCaption: "four observed values, and the fifth already known: the outline is the prediction"
+imageRatio: "natural"
+imageWidth: 1600
+imageHeight: 1600
+---
+
+Give me four numbers from `Math.random()` and I will tell you the next one.
+
+Not approximately. Not with better-than-chance odds. Exactly, digit for digit, along with the nine after it.
+
+Here is a run from my machine. These are the first four values a fresh Node process gave me:
+
+```text
+0.031534969298822935
+0.40731205021200967
+0.0486482885374937
+0.44949949865253425
+```
+
+From those four, my predictor said the next values would be:
+
+```text
+0.9522245585150291
+0.73050632878708
+0.47924175225711896
+```
+
+Node then produced exactly those values. I repeated the test against 20 fresh Node processes, predicting 10 values each time. It matched 20 times out of 20.
+
+That should bother you if you have ever used `Math.random()` to make a token, a password, a reset link, a session id, a verification code, or anything else whose whole job is to be unguessable. This post is about why the trick works, where people go wrong, and what to use instead.
+
+## What people think Math.random() is
+
+Most of us meet `Math.random()` early and form a mental model that is never corrected:
+
+- Every call reaches for fresh randomness, maybe from the operating system, maybe from hardware noise.
+- The seed is secret, so the sequence is secret.
+- A number with 16 decimal digits must contain a lot of entropy, so a string built from a few of them must be hard to guess.
+- If the output looks uniformly distributed and passes a quick eyeball test, it is random enough for anything.
+
+The last belief is the dangerous one, because it confuses two different properties. A generator can be statistically excellent and completely predictable at the same time. Uniformity says the values are spread evenly. It says nothing about whether someone who has seen some values can compute the rest.
+
+`Math.random()` is built for the first property. Security needs the second.
+
+## What it actually is
+
+The ECMAScript specification promises very little. It says `Math.random()` returns a number greater than or equal to 0 and less than 1, chosen randomly or pseudo-randomly with approximately uniform distribution, using an implementation-dependent algorithm. Read that again: the algorithm is up to the engine, and unpredictability is never mentioned.
+
+MDN is blunter. It says `Math.random()` does not provide cryptographically secure random numbers and should not be used for anything related to security.
+
+In practice, `Math.random()` is a pseudo-random number generator, a PRNG. That means it is a deterministic algorithm with a small internal state. The engine seeds that state once, and every value after that is arithmetic. Same state, same sequence, forever.
+
+In V8, the engine behind Chrome and Node, the generator is from the xorshift128 family. The state is 128 bits, held as two 64-bit words. Each step scrambles those words with a handful of XORs and bit shifts, and the returned double is built from the top 53 bits of one state word, divided by 2 to the power of 53. The V8 team [wrote about adopting this algorithm](https://v8.dev/blog/math-random) back in 2015, and even in that announcement they warned that it is still not cryptographically secure.
+
+Two details matter for the attack:
+
+1. **The operations are reversible.** XORs and shifts are linear operations on bits. There is no one-way function anywhere in the step, so outputs leak equations about the state, and those equations can be solved.
+2. **Each output leaks a lot.** One double exposes 53 bits of a 128-bit state. Four consecutive doubles expose more than enough information to pin the state down completely.
+
+There is also an implementation quirk in the Node version I tested, v24.22.1. V8 does not generate one value per call. It fills a cache of 64 values in a batch and hands them out newest first, so the values you receive arrive in the reverse of the order they were generated. The values still to come were generated before the ones you just saw. That sounds like it should help. It does not. It just means the attacker runs the algorithm backwards, which is easy when every step is reversible.
+
+## How people actually use it
+
+Used for the right things, `Math.random()` is fine. It is fast, it is everywhere, and its statistical quality is good. Shuffle a playlist with it. Scatter particles, add jitter to a retry timer, pick a placeholder avatar color, sample test data, animate a dice roll in a game where nothing is at stake.
+
+The trouble starts when the value has to be unguessable. These patterns are all over real codebases:
+
+```js
+// A token
+const token = Math.random().toString(36).slice(2);
+
+// A longer token, so it must be safer, right?
+const sessionId = Math.random().toString(36).slice(2) +
+                  Math.random().toString(36).slice(2);
+
+// A verification code
+const code = Math.floor(100000 + Math.random() * 900000);
+
+// A password character
+const ch = alphabet[Math.floor(Math.random() * alphabet.length)];
+
+// A hand-rolled UUID
+const id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+  const r = Math.random() * 16 | 0;
+  return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+});
+```
+
+Every one of these is predictable to anyone who can observe enough related output from the same process or page. And observing output is usually easy. IDs get returned in API responses. Nonces get embedded in pages. Shuffled orders, random names, request ids, and cache-busting values all leak the sequence. An attacker does not need your token. They need a few values generated near it, from the same generator, and then they can compute what came before and after.
+
+Making the token longer does not save you. Concatenating more `Math.random()` calls just gives the attacker more equations. The total unpredictability is capped by the 128-bit state, and as the next section shows, that state is recoverable from a handful of outputs. Length is not entropy when the source is predictable.
+
+Truncation does not save you either. If your code only exposes `Math.floor(Math.random() * 1000000)`, each sample leaks fewer bits, so the attacker needs more samples and has to solve inequalities instead of equalities. That is a speed bump, not a wall. Public tools already do this for common patterns like floored values and short codes.
+
+## The exploit
+
+Here is the working predictor. It takes consecutive full-precision values in the order `Math.random()` returned them, recovers the internal state with the Z3 solver, then steps the state backwards to produce the values that come next.
+
+```python
+import sys
+from z3 import BitVec, LShR, Solver, sat
+
+MASK = (1 << 64) - 1
+
+def step(s0, s1):
+    """One symbolic xorshift step, as V8 runs it in Node 24."""
+    x, y = s0, s1
+    x ^= x << 23
+    x ^= LShR(x, 17)
+    x ^= y
+    x ^= LShR(y, 26)
+    return y, x
+
+def undo_right_shift(y, shift):
+    x = y
+    for _ in range(6):
+        x = y ^ (x >> shift)
+    return x & MASK
+
+def undo_left_shift(y, shift):
+    x = y
+    for _ in range(6):
+        x = y ^ ((x << shift) & MASK)
+    return x & MASK
+
+def step_back(s0, s1):
+    """Invert one step. Every xor-shift in it is reversible."""
+    x = s1 ^ s0 ^ (s0 >> 26)
+    x = undo_right_shift(x, 17)
+    return undo_left_shift(x, 23), s0
+
+def predict(observed, count=10):
+    s0, s1 = BitVec("s0", 64), BitVec("s1", 64)
+    state, solver = (s0, s1), Solver()
+
+    # V8 fills a cache of 64 values and serves them newest first,
+    # so generation order is the reverse of the order we saw.
+    for value in reversed(observed):
+        solver.add(LShR(state[0], 11) == int(value * 2**53))
+        state = step(*state)
+
+    if solver.check() != sat:
+        raise SystemExit("No state fits. The values are not consecutive, or they cross a cache boundary.")
+
+    model = solver.model()
+    s0, s1 = model[s0].as_long(), model[s1].as_long()
+
+    # The next values were generated before the ones we saw,
+    # so walk the state backwards to reach them.
+    upcoming = []
+    for _ in range(count):
+        s0, s1 = step_back(s0, s1)
+        upcoming.append((s0 >> 11) / 2**53)
+    return upcoming
+
+if __name__ == "__main__":
+    for value in predict([float(v) for v in sys.argv[1:]]):
+        print(repr(value))
+```
+
+Try it yourself. Save the script as `predict.py`, install the solver with `pip install z3-solver`, then generate values from a fresh Node process and feed the first four to the predictor:
+
+```bash
+node -e 'for (let i = 0; i < 14; i++) console.log(Math.random())' > values.txt
+head -4 values.txt | xargs python predict.py
+tail -n +5 values.txt
+```
+
+The two lists will be identical.
+
+The logic is worth slowing down for, because there is no magic in it:
+
+- `s0` and `s1` start as unknown 64-bit values. Z3 treats them as symbols, not numbers.
+- For each observed value, in reverse order because of the cache, we add one constraint: the top 53 bits of the current state word must equal the bits that produced that double. Then we step the symbolic state forward.
+- Four values give four constraints. Z3 finds the one state that satisfies all of them. That is the generator's actual internal state at that point.
+- Since the cache serves values newest first, the next values you will receive were generated earlier, so we invert the step function and walk backwards, printing each value on the way.
+
+Notice what the attacker never needed: the seed. It does not matter how well the engine seeded the generator, or how much entropy went in at startup. The outputs themselves give the state away. A strong seed feeding a weak generator is still a weak generator.
+
+Two honest caveats. First, this exact script targets the behavior I tested in Node v24.22.1. Engine internals are not a spec, and details like the cache order and how the double is extracted can change between versions. When they do, the script needs adjusting, but the conclusion does not change, because the state is still small and the steps are still reversible. Second, the clean version of the attack wants consecutive values from the same generator. Values that cross a cache boundary, or unknown calls happening in between, make the solving messier. Messier is not the same as safe. It just means the attacker collects more samples and tries more offsets.
+
+## Why you should not rely on it for sensitive things
+
+The rule I use now is simple: **if someone gains anything by predicting the next value, `Math.random()` is the wrong tool.**
+
+That covers more than the obvious secrets:
+
+- Session ids, API keys, and access tokens, because predicting one is logging in as someone else.
+- Password reset and email verification links, because predicting one is account takeover without ever seeing the email.
+- One-time codes, because a six-digit code is only as strong as its unpredictability, and rate limiting does not help against someone who already knows the answer.
+- Salts, nonces, and initialization vectors, because cryptographic constructions assume these are unpredictable, and predictable inputs quietly void the guarantees.
+- Password generation, because a generated password an attacker can reproduce is not a password.
+- Raffles, giveaways, loot drops, matchmaking, and anything with money or fairness attached, because a predictable draw is a rigged draw, even if nobody rigged it on purpose.
+
+The common thread is that the value's security comes entirely from nobody being able to guess it. `Math.random()` provides the appearance of that property without the substance. The numbers look random. They are just not secret.
+
+It is also worth saying what the fix is not. The fix is not true randomness from some hardware source, and you do not need to go hunting for entropy. What sensitive code needs is a cryptographically secure pseudo-random number generator, a CSPRNG: an algorithm designed so that seeing its output gives you no practical way to compute the next output or recover the state. That is a design property, and it is exactly the property `Math.random()` never promised.
+
+## The proposed solution
+
+JavaScript already ships the right tool. You just have to reach for the other API.
+
+In the browser, use the Web Crypto API:
+
+```js
+// A 32-byte token, hex encoded
+function secureToken(bytes = 32) {
+  const values = crypto.getRandomValues(new Uint8Array(bytes));
+  return [...values].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// An unbiased integer in [0, maxExclusive)
+function secureRandomInt(maxExclusive) {
+  const limit = Math.floor(2 ** 32 / maxExclusive) * maxExclusive;
+  const draw = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(draw);
+  } while (draw[0] >= limit);
+  return draw[0] % maxExclusive;
+}
+```
+
+The rejection loop in `secureRandomInt` matters. Taking a random 32-bit value modulo a number that does not divide 2 to the power of 32 evenly makes some outcomes slightly more likely than others. That bias is called modulo bias, and the loop removes it by discarding draws in the uneven tail. For picking characters from an alphabet, use this helper for each index instead of scaling a float.
+
+In Node, use the built-in crypto module:
+
+```js
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
+
+// Session ids, API keys, reset tokens: 32 bytes is a good default
+const token = randomBytes(32).toString("base64url");
+
+// Verification codes, with the leading zeros kept
+const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+
+// Unguessable identifiers
+const id = randomUUID();
+```
+
+`randomBytes` gives you raw bytes from a cryptographically strong source, `randomInt` gives you an unbiased integer in a range, and `randomUUID` gives you a version 4 UUID built from the same strong source. Between those three, almost every sensitive use case is covered in one line.
+
+Then do the audit. Search your codebase for `Math.random` and classify every hit:
+
+1. **Cosmetic or statistical:** animations, shuffling for display, jitter, sampling. Leave it.
+2. **Unguessable:** anything from the list above. Replace it with the crypto APIs.
+3. **Already issued:** if tokens, codes, or links in production were generated with `Math.random()`, replacing the generator does not un-predict them. Rotate or revoke what you can, and shorten lifetimes for what you cannot.
+
+That third step is the one people skip, and it is the one that matters most. A predictable token stays predictable until it expires or is revoked, no matter what your code does next.
+
+## So, can you guess the next number?
+
+Yes. With four values and a solver, I can guess the next ten, and so can anyone else who reads the same public write-ups I did.
+
+`Math.random()` is not broken. It is a good generator doing the job it was designed for: fast, well-distributed numbers for simulations, games, and interfaces. The bug is never in the function. The bug is in the assumption that looking random and being unguessable are the same thing.
+
+They are not. Use `Math.random()` when nobody gains by predicting the result. The moment somebody could, use the crypto APIs. They are already on your machine, they are one line long, and unlike the next number, nobody can guess them.
