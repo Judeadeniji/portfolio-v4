@@ -1,0 +1,70 @@
+---
+title: "Your CI Token Should Not Be Able to Mint Tokens: Fixing Service-Token Authorization in zEnv"
+description: "Part two of hardening zEnv in public. A read-only CI token could mint tokens, escalate its own scope, and fetch vault material. Here is how I fixed service-token authorization without breaking the CLI that depends on it."
+date: 2026-12-29
+category: "Engineering"
+featured: false
+image: "/images/blog/fixing-service-token-authorization-in-zenv/cover.png"
+imageAlt: "Nested squares on a measured grid, each child token scope strictly inside its parent, down to a solid innermost square"
+imageCaption: "each child token lives inside its parent's scope: delegation only loses power"
+imageRatio: "natural"
+imageWidth: 1600
+imageHeight: 1600
+---
+
+Yesterday I wrote about [fixing cross-project IDORs in zEnv](https://judeadeniji.github.io/blog/fixing-cross-project-idors-in-zenv/), my zero-knowledge secret manager. The lesson was that encryption protects the contents while authorization protects access, and you need both on every request.
+
+That same day, I ran a production-readiness audit against my own codebase, and the first thing it found was the same lesson wearing a different costume. This time the broken authorization was not about users reaching other users' projects. It was about machine credentials reaching far beyond their scope.
+
+## The holes
+
+zEnv has service tokens: machine credentials scoped to one project and one environment, with a permission level like `read`, `read_write`, or granular permissions such as `create`, `update`, `delete`, and `write`. The idea is least privilege. Your CI pipeline gets a read-only token for production, and that token can do exactly one thing.
+
+That was the idea. The implementation had other plans:
+
+- **Token management had no authorization checks.** Creating, revoking, and destroying tokens did not verify that the caller had access to the project involved. A dashboard session could mint a token for a project in an organization it did not belong to.
+- **Tokens could mint tokens, with escalation.** A read-only token could create a new token for any project, with broader permissions and no expiry. The credential you hand to CI because you expect it to have limited permissions was, in fact, a skeleton key.
+- **Read scope was not enforced.** The permission model had a `CanRead()` check that nothing actually called. Write-only tokens could read secrets.
+- **Vault material was reachable by machine credentials.** A service token could fetch the creator's wrapped vault material: the salt and wrapped keys that protect the vault. That is exactly the material an attacker wants for offline attacks against a weak PIN, with no rate limit and no audit log. A leaked CI token should never yield that.
+
+None of this breaks the zero-knowledge design. The server still only ever holds ciphertext. But as I wrote yesterday, ciphertext, metadata, and integrity still need access control, and a token that can escalate itself makes the whole permission model decorative.
+
+## The design tension
+
+The obvious fix is to ban service tokens from token management and vault material entirely. I investigated that first, and it would have broken my own CLI. `zenv tokens create`, `zenv tokens list`, `zenv tokens revoke`, and `zenv unlock` all authenticate with a service token, because the CLI has no session auth yet. Banning tokens from these flows would have left the CLI with no credential at all.
+
+So instead, token management and unlock became **developer-token operations**:
+
+- Only a `read_write` token can perform them. Read-only and granular CI tokens, which are the leaked-token scenario that matters, can no longer escalate at all.
+- The operation is attenuated to the token's own project and environment. A child token cannot exceed its parent: same project, same environment, expiry no later than the parent's.
+- The token's creator must still be a member of the organization. Removing someone from the org now actually cuts off what their tokens can do, at least for management operations.
+- Read scope is enforced with middleware, so write-only tokens get a `403` on secret reads.
+- Session-based token management verifies organization membership server-side, resolving the project and org from the database instead of trusting IDs from the request. That is the IDOR lesson from yesterday, applied again.
+
+The principle underneath all of this is attenuation: **a credential should only ever lose power as it is delegated, never gain it.** A token that can mint a stronger token is not really scoped. It is just a slower path to full access.
+
+Attenuation has to cover every dimension of a token's authority, including permission itself. In this design, permission attenuation falls out of who is allowed to mint: only a `read_write` token, which is already the highest permission level, can create child tokens. So a child can never be stronger than its parent. A `read` token minting anything is denied outright. A `read_write` token minting a `read` token for CI is the normal, intended flow. Equal-permission delegation, `read_write` minting `read_write`, is allowed deliberately, because a developer needs to rotate or replace their own token from the CLI. But that equal child is still bounded on every other dimension: same project, same environment, expiry no later than the parent, and a creator who is still an org member. Equal is the ceiling, never a step up.
+
+## CodeRabbit earned its keep
+
+I opened the fix as [PR #16](https://github.com/Judeadeniji/zenv-sh/pull/16), CI went green, and then CodeRabbit reviewed it and found three things I had missed. The important one: token revoke and list checked permission and scope but not whether the token's creator was still an org member. A removed member holding a `read_write` token could still revoke same-scope tokens and list token metadata. That is squarely the class of bug this PR existed to fix, and I had left a hole in it.
+
+It also flagged that write-only tokens received secret ciphertext in the metadata PATCH response. I fixed that by stripping ciphertext and nonce from responses to tokens without read permission, and applied the same stripping to rollback. CodeRabbit came back with a follow-up I had reasoned away too quickly: Create and Update refetch the item after writing, so if another caller updates it before the refetch, a write-only token could receive that caller's ciphertext. That is a time-of-check/time-of-use style race hiding in an ordinary post-write refetch: authorization decided what the operation could do, but not what the response could contain. Narrow race, trivial fix, and exactly the kind of thing a second pair of eyes is for. I applied the stripping there too, and audited the remaining response paths to confirm they sit behind read-permission middleware.
+
+Three review rounds later, CI and CodeRabbit were both green and the PR merged.
+
+## Tests are the receipt, again
+
+Every hole got a confirmation test that reproduces the attack and asserts it now fails: cross-org token minting, read-only tokens minting stronger tokens, write-only tokens reading secrets, CI tokens fetching vault material, removed creators revoking tokens, write-only tokens receiving ciphertext. Fourteen new tests in total, alongside legitimate-flow tests proving the CLI paths still work with a developer token.
+
+There is a behavior change worth naming: `zenv unlock` and `zenv tokens` now require a `read_write` token. If you were using a read-only token on your laptop, you will get a `403` until you mint a developer token from the dashboard. That is the correct default, but it is a breaking change, so the docs say it plainly.
+
+## What is still not good enough
+
+Honesty section, same as last time. Two gaps remain, and I want to name them rather than let the fixes above imply more than they deliver.
+
+First, revocation. Removing a user from an organization now cuts off token management, key-grant, and vault-material access for tokens they created. It does not yet invalidate those tokens for ordinary secret access. Token authentication checks the hash, revocation flag, and expiry, not the creator's current membership. So the sequence a reviewer would worry about is currently possible: a developer creates a service token, leaves the organization, and the token keeps reading project secrets until someone revokes it or it expires. For a secret manager, that is a significant outstanding issue. Member removal needs to revoke or suspend the member's tokens, and that work is on the checklist before any beta.
+
+Second, a leaked `read_write` developer token can still do same-scope token management and fetch the creator's vault material while the creator remains a member. Closing that properly needs a distinct, short-lived unlock credential or real session auth in the CLI, so that the credential on your laptop is not a long-lived machine token. That is on the hardening checklist before any beta with real secrets, along with the rest of the audit findings: recovery flows, a real role model, deployment that boots from a fresh clone, backups, and CI that covers the whole product.
+
+zEnv is still pre-alpha. No production deployment, no security audit, and I would not store real secrets in it today. But the first two items on the production-readiness checklist are now ticked off, in public, with tests. That is the deal I made with myself when I started writing these posts: the standard is not "trust me," it is "here is the hole, here is the fix, here is the test that proves it."
