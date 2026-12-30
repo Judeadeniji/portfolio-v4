@@ -1,0 +1,101 @@
+---
+title: "Building VA, a systems language with nothing hidden"
+description: "I am building VA, a systems language with explicit memory, no garbage collector, no borrow checker, and a compiler that explains itself. Here is why, what exists today, and what does not."
+date: 2026-12-30
+category: "Engineering"
+featured: false
+image: "/images/blog/building-va/cover.jpg"
+imageAlt: "Engraving of a craftsman on scaffolding building a large triangular delta frame, every beam and joint exposed, with classical ruins in the background"
+imageCaption: "every beam visible: a language with nothing hidden"
+imageRatio: "natural"
+imageWidth: 1600
+imageHeight: 1600
+---
+
+I am building a programming language. It is called VA, stylized V∆, and this is the first build log.
+
+That sentence needs an honest qualifier right away: VA is not ready for your production code. There is no stability promise, the standard library is young and incomplete, and parts of the design are still being argued with. What does exist is a working compiler, a written design, and a set of decisions I think are worth defending in public. So I am going to write about it while it is still taking shape, not after the interesting tradeoffs have been smoothed over.
+
+## Why another systems language?
+
+The goal is a self-sufficient systems language: from bare metal to large, well-structured programs, in one language, without needing a different language for each environment. That is the purpose sentence I settled on, and every other decision has to answer to it.
+
+It is not trying to be a better C. C gives you control, but that control comes with responsibilities the language does not always help you manage: implicit conversions, undefined behavior, and diagnostics that often leave too much interpretation to the programmer. That is part of what pushed me toward a different design.
+
+The aim for VA is as few footguns as possible and as little ambiguity as possible, for the person reading the code and for the automated tools and AI agents that write, inspect, or repair it. That second audience is a design requirement, not marketing. More code is going to be written and reviewed with agents in the loop, and a language whose feedback is precise and machine-readable is easier for both audiences to get right.
+
+The pillars, in order, because order is what settles arguments:
+
+1. **Predictable cost.** Allocation and ownership-affecting operations should be visible in the source, and operations with significant resource costs should be explicit, with their semantics visible at the relevant call sites.
+2. **No hidden control flow.** No exceptions, no destructors, no operator overloading, no implicit conversions. Cleanup is written with `defer`, where you can see it.
+3. **Explicit memory.** Allocation is a visible act with a visible allocator. There is no garbage collector and no borrow checker. The intended memory model uses explicit allocators, lexical frame regions, and compiler analysis to detect invalid escapes. Those mechanisms are being developed and audited as part of the broader safety model, not claimed as a finished proof.
+4. **The compiler as a teacher.** A message that says "type mismatch" is a failure. A message that points at the span, names both types, and shows the fix is the product. Diagnostics are budgeted and tested like any other feature, and they never cite internal design documents the reader has not seen.
+5. **Small, boring toolchain.** One binary that builds, runs, tests, formats, and documents. No plugin ecosystem required to compile hello world.
+6. **C is a guest, not the host.** Calling C is possible and honest, through a declared boundary. But the language, its runtime, and its standard library do not depend on libc. C interop is a feature. It is not the foundation.
+
+The non-goals matter as much as the goals, because they prevent scope drift: no garbage collector, no borrow checker or lifetime inference, no class inheritance, no exceptions as control flow, no Lisp-style macros, and no package registry monoculture. Compile-time evaluation covers the macro use cases. A registry is a service, not a language feature.
+
+## What VA code looks like
+
+Hello world, which compiles and runs today:
+
+```va
+const fmt = @import("fmt")
+const io = @import("io")
+
+fn main(): void | io.IoError {
+    fmt.println("hello {}", [42])?
+    return
+}
+```
+
+A few things to notice. Imports are values bound with `const`. Printing can fail, so it returns an error union, `void | io.IoError`, and the postfix `?` propagates that error out of `main`. Errors are values. There is no `try` and no `catch` hiding somewhere. Returns are explicit: a function does not quietly return its last expression, because that is exactly the kind of ambiguity VA exists to remove. And declarations say what they are: `const` for a value that never changes, `var` for one that does, and a bare `x = 2` is only ever a reassignment.
+
+The feature I argued about most recently is generics. VA does them with type functions. A parameter of type `type` makes a function generic, and a function that returns `type` builds a type:
+
+```va
+fn List(T: type): type {
+  return struct { items: []T, len: usize }
+}
+
+const IntList = List(i32)
+
+fn main(): i32 {
+  const xs = IntList { items: [40, 2], len: 2 }
+  return xs.items[0] + xs.items[1]
+}
+```
+
+There is no `comptime` keyword on the type parameter, and that was a deliberate deletion. A type is always known at compile time, so writing `comptime T: type` says the same thing twice. VA's rule is that if the compiler already knows it, you should not have to repeat it, and if you write the longer form you get a plain diagnostic suggesting the shorter one. The same mechanism can return ordinary values: a function whose arguments are all known at compile time can compute a config struct or a string at compile time and materialize it for runtime use. One mechanism, no separate macro system.
+
+Concurrency follows the same pattern of making things visible. `thread.spawn` returns a join handle that must be consumed exactly once, on every path. Forgetting to join a thread is a compile error, not a runtime surprise. Joining returns the value or a panic error, because a child thread panicking is something your code should have to look at. Cancellation is an explicit value passed as the first parameter of blocking functions, not global state.
+
+## How it is being built
+
+The design came first. The initial foundations were settled on 19 December, the purpose sentence a couple of days later, and the design lives in 19 specification chapters with a numbered decision record for every significant choice, more than 90 of them so far. Ratified decisions are authoritative. Proposals and unresolved questions stay explicitly separate, and the safety specification is one of the areas still being settled. When the implementation hits an ambiguity in the spec, the rule is to flag it and decide it, not to silently code around it.
+
+The current implementation phase started on 28 December, building from the design docs and a walking skeleton, with agents writing code at a pace a solo human would not match. The line count below reflects that, and it is compiler code, not tests or generated files. I am building it with AI coding agents working from those design docs, under my direction, with the design decisions staying mine. That is part of the experiment, honestly: VA is designed to be legible to agents, so building it with agents is a way of testing the premise on ourselves. The compiler is written in OCaml and targets LLVM. Self-hosting comes later, as a proof, not as a requirement for getting started.
+
+The discipline that has mattered most so far is refusing to start the standard library early. I held off until the core had enough of its type system, memory model, and compiler infrastructure implemented to support a library properly. That did not mean the language was finished. It meant the foundations were developed enough that real library code would expose problems instead of baking them in. A standard library freezes whatever it touches, so the core went through repeated adversarial audits first, and the library started on top of type functions, so collections could be built on them instead of around them.
+
+## What exists today, and what does not
+
+As of this week, the compiler is roughly 43,700 lines of OCaml, with another 2,400 lines of standard library written in VA itself. The pipeline is complete end to end: lexer, parser, name resolution, typechecker, a typed high-level IR, an SSA mid-level IR with flow and escape analysis, and LLVM lowering with checked arithmetic. Ordinary integer arithmetic is checked in every build mode: overflow panics rather than wrapping silently, and wrapping or saturating arithmetic requires explicit operators. Bounds checks panic instead of reading past a slice. The promise I am working towards is that safe VA code has no undefined behavior under the language's specified execution model: a valid result, a documented error, or a documented panic. We are getting there, and that is not a guarantee I am claiming today. Checked arithmetic and bounds checking have implementations in place, and their coverage is still being audited. The unsafe boundary is under active specification and verification, with open questions like pointer provenance tracked in the safety chapter instead of hidden. Operations that cross that boundary, raw pointer dereference, certain `extern` calls, unchecked conversions, require explicit `unsafe` blocks where you have to say why they are sound. Until the last gap is closed and tested, I will not claim the promise is met.
+
+Working today: structs, enums, error unions with narrowing, general union narrowing, optionals, modules and packages, type functions that work across modules, compile-time values, threads with structured scopes, a formatter, an LSP, sanitizers, and a CLI that can dump its own intermediate representations with `va dump --mir`, `--llvm`, or `--asm`. The standard library has 15 packages so far, all written in VA with no libc underneath: `backdrop`, `collections`, `fmt`, `fs`, `heap`, `io`, `math`, `mem`, `os`, `process`, `string`, `sync`, `testing`, `thread`, and `time`. There is also a VS Code extension with language server support, because a language you cannot navigate is a language you will not write. A VA program can already open files, read arguments and environment variables, spawn child processes, and ask the machine how many CPUs it has. The current compiler and standard library test suites pass, and the latest fuzzing run completed without finding a failure. That is evidence, not proof, and the safety audit treats it that way.
+
+Not working yet, stated plainly:
+
+- **The rest of the standard library.** Fifteen packages exist and `builtin` now answers target questions at compile time, but `debug` is not finished, and there is no design yet for logging, networking beyond the basics, crypto, JSON, or HTTP. The library is real, but it is not finished, and pretending otherwise would be exactly the kind of hidden gap VA exists to remove.
+- **SIMD.** The first stage is built: fixed-size vector types lowering to LLVM vectors. The later stages, including the fuller shuffle and reduction surface, are still being landed and checked, so I would not call SIMD finished yet.
+- **Stability.** There is no source-compatibility promise before 1.0. Every 0.x release may break your code, and I would rather say that now than apologize for it later.
+
+There is also a book, modeled on how the Rust Book teaches: 20 documents including appendices, worked examples verified against the current compiler, and common mistakes shown with the actual diagnostic. The rule now is that the book updates in the same slice as any codebase change, so it always describes the language as it works today, not as it worked last week.
+
+## Why write about it now?
+
+Because the decisions are the interesting part, and they are easiest to explain while they are still being made. Why no borrow checker, and what replaces it. Why errors are unions and not exceptions. Why a type parameter needs no keyword. Why the standard library waited. Each of those is a post, and each one is a chance for someone to tell me I am wrong while being wrong is still cheap to fix.
+
+The code and the design docs are on GitHub at [github.com/Judeadeniji/va](https://github.com/Judeadeniji/va). Read the vision document first, argue with the pillars, and tell me which one you would break. That argument is the whole point of building in public.
+
+Next up is slower and more deliberate: one standard library package at a time, designed before it is coded, and closing the remaining safety gaps before I claim the promise is met. I will write about what that exposes, because a library is where a language design stops being theory.
