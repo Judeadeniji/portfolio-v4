@@ -3,7 +3,7 @@ title: "Zero-Knowledge Doesn't Excuse Broken Authorization: Fixing IDORs in zEnv
 description: "Yesterday I fixed cross-project IDOR vulnerabilities in zEnv, my zero-knowledge secret manager. Encryption doesn't paper over access control. Here's what I found, how I fixed it, and the attacker-perspective tests that now guard it."
 date: 2026-12-28
 category: "Engineering"
-featured: false
+featured: true
 image: "/images/blog/fixing-cross-project-idors-in-zenv/cover.jpg"
 imageAlt: "Black-and-white engraving of an older bearded man reading a document while a younger man looks over his shoulder, with classical ruins in the distance"
 imageCaption: "reading over someone's shoulder is only possible when nobody checks who is allowed to look"
@@ -112,3 +112,11 @@ Writing the attacker test first also changed how I think about the rest of the A
 The full change is in [PR #13](https://github.com/Judeadeniji/zenv-sh/pull/13), closing [issue #14](https://github.com/Judeadeniji/zenv-sh/issues/14). zEnv is still pre-alpha: no production deployment, no security audit yet, and I wouldn't store real secrets in it today. But every hole like this that gets found and fixed in the open is a step toward a version I *would* trust with them.
 
 More build-in-public updates as I go.
+
+---
+
+## Running a multi-tenant product?
+
+This is the exact class of bug I test for in client work. I offer a fixed-price API authorization audit for small SaaS, marketplaces, and booking platforms, from $500, with a report in 5 business days after access. Every finding comes with the proof request, the impact, and the fix. Fix work is quoted separately after the report.
+
+Staging first, written permission, no production probing. If you want me to check whether one tenant, role, or token can reach another account's data in your product, email [adenijiferanmi64@gmail.com](mailto:adenijiferanmi64@gmail.com?subject=API%20authorization%20audit).
