@@ -1,6 +1,6 @@
 {
   "name": "Saskatoon Roofing Co.",
-  "description": "A website concept for a Saskatoon roofing company: services and estimates for customers, and a dashboard for managing enquiries.",
+  "description": "Self-initiated concept project, not a real client business. A website concept for a fictional Saskatoon roofing company: services and estimates for customers, and a dashboard for managing enquiries.",
   "technologies": [
     "SvelteKit",
     "Tailwind CSS",

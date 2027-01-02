@@ -1,0 +1,53 @@
+---
+import { getEntry } from "astro:content";
+import GlyphMatrix from "./GlyphMatrix.astro";
+
+const profileEntry = await getEntry("profile", "main");
+const { email } = profileEntry!.data.contact;
+const subject = encodeURIComponent("API authorization audit");
+---
+
+<section id="audit-offer" aria-label="API authorization audit offer" class="text-left">
+  <p class="eyebrow mb-[var(--space-lg)]" data-reveal>
+    <GlyphMatrix glyph="square" class="glyph-xs shrink-0" />client work
+  </p>
+
+  <div class="grid grid-swiss gap-y-[var(--space-md)]">
+    <div class="col-span-12 min-w-0 sm:col-span-7" data-reveal>
+      <h2 class="break-words text-heading font-light leading-[1.15] text-foreground">
+        API authorization audit, from $500.
+      </h2>
+      <p class="mt-4 max-w-[60ch] text-body leading-relaxed text-muted-foreground">
+        For small SaaS, marketplaces, and booking platforms with tenants, roles, or tokens.
+        I check whether one customer, organizer, property, or token can read or change
+        another account's data by changing an ID or calling the wrong endpoint.
+      </p>
+      <p class="mt-4 max-w-[60ch] text-body leading-relaxed text-muted-foreground">
+        Report in 5 business days after access. Every finding comes with the proof
+        request, the impact, and the fix. Fix work is quoted separately after the report.
+      </p>
+    </div>
+
+    <div class="col-span-12 min-w-0 sm:col-span-4 sm:col-start-9" data-reveal style="--i:2">
+      <p class="font-mono text-caption uppercase leading-relaxed text-tertiary">
+        Tenant isolation · role boundaries<br />
+        Token scope · admin actions<br />
+        Staging first, written permission
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <a href={`mailto:${email}?subject=${subject}`} class="cta-arrow">
+          <span>Email me about an audit</span>
+          <span class="arrow-circle" aria-hidden="true">
+            <GlyphMatrix glyph="arrow" class="glyph-xs on-canvas" />
+          </span>
+        </a>
+      </div>
+      <a href={`mailto:${email}`} class="link-grow mt-2 inline-flex min-h-11 items-center break-words font-mono text-sm text-foreground">
+        {email}
+      </a>
+      <p class="mt-2 font-mono text-caption leading-relaxed text-tertiary">
+        Proof: <a href="/blog/fixing-cross-project-idors-in-zenv" class="link-grow text-foreground">fixing cross-project IDORs in my own product</a>
+      </p>
+    </div>
+  </div>
+</section>
